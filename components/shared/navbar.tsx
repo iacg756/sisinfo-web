@@ -10,7 +10,7 @@ import {ModeToggle} from "@/components/shared/mode-toggle";
 export function NavBar() {
 
     return (
-        <div className="border-b">
+        <div className="border-b fixed w-full z-20 bg-background">
             <div className="flex h-16 items-center px-4 container mx-auto">
                 <NavigationMenu>
                     <NavigationMenuList>

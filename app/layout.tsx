@@ -27,19 +27,21 @@ export default function RootLayout({
 }>) {
     return (
         <>
-            <html lang="en" suppressHydrationWarning>
-                <head />
-                <body>
-                    <ThemeProvider
-                        attribute="class"
-                        defaultTheme="system"
-                        enableSystem
-                        disableTransitionOnChange
-                    >
-                        <NavBar/>
-                        {children}
-                    </ThemeProvider>
-                </body>
+            <html lang="es" suppressHydrationWarning>
+            <head/>
+            <body className="overflow-hidden">
+            <ThemeProvider
+                attribute="class"
+                defaultTheme="system"
+                enableSystem
+                disableTransitionOnChange
+            >
+                <NavBar/>
+                <main className="absolute top-16 bottom-0 w-full overflow-y-auto z-0">
+                    {children}
+                </main>
+            </ThemeProvider>
+            </body>
             </html>
         </>
     )
