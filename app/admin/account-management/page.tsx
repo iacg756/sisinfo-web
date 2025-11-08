@@ -1,4 +1,5 @@
-import {UserTable, columns} from "../../../components/admin/user-table"
+import {UserTable} from "@/components/admin/user-table/user-table";
+import {columns} from "@/components/admin/user-table/user-table-columns";
 import {Usuario} from "../../../lib/types";
 
 async function getUsers(): Promise<Usuario[]> {
