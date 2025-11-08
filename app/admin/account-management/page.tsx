@@ -1,6 +1,6 @@
 import {UserTable} from "@/components/admin/user-table/user-table";
 import {columns} from "@/components/admin/user-table/user-table-columns";
-import {Usuario} from "../../../lib/types";
+import {Usuario} from "@/lib/types";
 
 async function getUsers(): Promise<Usuario[]> {
     // Fetch data from your API here.
