@@ -68,13 +68,7 @@ import {
 import {Popover, PopoverContent, PopoverTrigger,} from "@/components/ui/popover"
 import {Separator} from "@/components/ui/separator"
 import {Checkbox} from "@/components/ui/checkbox"
-
-type User = {
-    id: string
-    name: string
-    email: string
-    role: "admin" | "user"
-}
+import {Usuario} from "@/lib/types";
 
 const roles = [
     {
@@ -89,7 +83,7 @@ const roles = [
     },
 ]
 
-const EditUserDialog = ({user}: { user: User }) => {
+const EditUserDialog = ({user}: { user: Usuario }) => {
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -102,7 +96,7 @@ const EditUserDialog = ({user}: { user: User }) => {
                 <DialogHeader>
                     <DialogTitle>Editar Usuario</DialogTitle>
                     <DialogDescription>
-                        Haz cambios en la información de {user.name}.
+                        Haz cambios en la información de {user.nombre}.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
@@ -110,13 +104,31 @@ const EditUserDialog = ({user}: { user: User }) => {
                         <Label htmlFor="name" className="text-right">
                             Nombre
                         </Label>
-                        <Input id="name" defaultValue={user.name} className="col-span-3"/>
+                        <Input id="name" defaultValue={user.nombre} className="col-span-3"/>
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="email" className="text-right">
                             Email
                         </Label>
                         <Input id="email" defaultValue={user.email} className="col-span-3"/>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="ci" className="text-right">
+                            CI
+                        </Label>
+                        <Input id="ci" defaultValue={user.ci} className="col-span-3"/>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="telefono" className="text-right">
+                            Teléfono
+                        </Label>
+                        <Input id="telefono" defaultValue={user.telefono} className="col-span-3"/>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="direccion" className="text-right">
+                            Dirección
+                        </Label>
+                        <Input id="direccion" defaultValue={user.direccion} className="col-span-3"/>
                     </div>
                 </div>
                 <DialogFooter>
@@ -127,7 +139,7 @@ const EditUserDialog = ({user}: { user: User }) => {
     )
 }
 
-const DeleteUserDialog = ({user}: { user: User }) => {
+const DeleteUserDialog = ({user}: { user: Usuario }) => {
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -152,7 +164,7 @@ const DeleteUserDialog = ({user}: { user: User }) => {
     )
 }
 
-const AssignRoleDialog = ({user}: { user: User }) => {
+const AssignRoleDialog = ({user}: { user: Usuario }) => {
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -165,7 +177,7 @@ const AssignRoleDialog = ({user}: { user: User }) => {
                 <DialogHeader>
                     <DialogTitle>Asignar Nuevo Rol</DialogTitle>
                     <DialogDescription>
-                        Selecciona un nuevo rol para {user.name}.
+                        Selecciona un nuevo rol para {user.nombre}.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
@@ -188,7 +200,7 @@ const AssignRoleDialog = ({user}: { user: User }) => {
     )
 }
 
-export const columns: ColumnDef<User>[] = [
+export const columns: ColumnDef<Usuario>[] = [
     {
         id: "select",
         header: ({table}) => (
@@ -209,7 +221,15 @@ export const columns: ColumnDef<User>[] = [
         enableHiding: false,
     },
     {
-        accessorKey: "name",
+        accessorKey: "id",
+        header: "ID",
+    },
+    {
+        accessorKey: "ci",
+        header: "CI",
+    },
+    {
+        accessorKey: "nombre",
         header: "Nombre",
     },
     {
@@ -217,11 +237,30 @@ export const columns: ColumnDef<User>[] = [
         header: "Email",
     },
     {
-        accessorKey: "role",
+        accessorKey: "telefono",
+        header: "Teléfono",
+    },
+    {
+        accessorKey: "direccion",
+        header: "Dirección",
+    },
+    {
+        accessorFn: row => row.rol.nombre,
+        id: "role",
         header: "Rol",
         filterFn: (row, id, value) => {
             return value.includes(row.getValue(id))
         },
+    },
+    {
+        accessorFn: row => row.creador?.nombre || 'N/A',
+        id: 'creador',
+        header: "Creador",
+    },
+    {
+        accessorFn: row => new Date(row.creadoEn).toLocaleDateString(),
+        id: 'creadoEn',
+        header: "Creado En",
     },
     {
         id: "actions",
@@ -239,7 +278,7 @@ export const columns: ColumnDef<User>[] = [
                     <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Acciones</DropdownMenuLabel>
                         <DropdownMenuItem
-                            onClick={() => navigator.clipboard.writeText(user.id)}
+                            onClick={() => navigator.clipboard.writeText(user.id.toString())}
                         >
                             <UserIcon className="mr-2 h-4 w-4"/>
                             Copiar ID de Usuario

@@ -1,19 +1,35 @@
 import {UserTable, columns} from "../../../components/admin/user-table"
+import {Usuario} from "../../../lib/types";
 
-async function getUsers(): Promise<any[]> {
+async function getUsers(): Promise<Usuario[]> {
     // Fetch data from your API here.
+    const adminUser: Usuario = {
+        id: 1,
+        ci: "1234567-8",
+        email: "john.doe@example.com",
+        passwordHash: "hashedpassword",
+        nombre: "John Doe",
+        telefono: "099123456",
+        direccion: "123 Admin St",
+        rol: {id: 1, nombre: "cliente", descripcion: "Cliente de la plataforma"},
+        creador: null as any,
+        creadoEn: new Date(),
+    };
+    adminUser.creador = adminUser;
+
     return [
+        adminUser,
         {
-            id: "728ed52f",
-            name: "John Doe",
-            email: "john.doe@example.com",
-            role: "cliente",
-        },
-        {
-            id: "489e1d42",
-            name: "Jane Smith",
+            id: 2,
+            ci: "8765432-1",
             email: "jane.smith@example.com",
-            role: "administrador",
+            passwordHash: "hashedpassword",
+            nombre: "Jane Smith",
+            telefono: "098765432",
+            direccion: "456 Client Ave",
+            rol: {id: 2, nombre: "administrador", descripcion: "Administrador del sistema"},
+            creador: adminUser,
+            creadoEn: new Date(),
         },
         // ...more users
     ]
