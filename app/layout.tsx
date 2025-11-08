@@ -29,7 +29,7 @@ export default function RootLayout({
         <>
             <html lang="es" suppressHydrationWarning>
             <head/>
-            <body className="overflow-hidden">
+            <body className="h-screen">
             <ThemeProvider
                 attribute="class"
                 defaultTheme="system"
