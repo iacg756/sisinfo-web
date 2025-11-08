@@ -34,7 +34,7 @@ export function CreateCategoriaDialog({loading, handleCreate}: CreateCategoriaDi
     };
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={setOpen} modal={false}>
             <DialogTrigger asChild>
                 <Button>Crear Nueva Categoría</Button>
             </DialogTrigger>

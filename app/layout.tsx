@@ -2,9 +2,10 @@ import type {Metadata} from "next";
 import {Geist, Geist_Mono} from "next/font/google";
 import "./globals.css";
 import {ThemeProvider} from "@/components/layout/Header/ThemeProvider";
+import {cn} from "@/lib/utils/cn";
 
 
-const geistSans = Geist({
+const geist = Geist({
     variable: "--font-geist-sans",
     subsets: ["latin"],
 });
@@ -26,7 +27,7 @@ export default function RootLayout({
 }>) {
     return (
         <>
-            <html lang="es" suppressHydrationWarning>
+            <html lang="es" suppressHydrationWarning className={cn(geist.variable, geistMono.variable)}>
             <head/>
             <body className="w-screen">
             <ThemeProvider

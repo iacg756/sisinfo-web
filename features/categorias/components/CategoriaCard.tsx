@@ -1,7 +1,7 @@
 "use client";
 
-import {Categoria} from "@/types";
-import {Button} from "@/components/ui/button";
+import { Categoria } from "@/types";
+import { Button } from "@/components/ui/button";
 
 interface CategoriaCardProps {
     category: Categoria;
@@ -10,7 +10,7 @@ interface CategoriaCardProps {
     loading: boolean;
 }
 
-export function CategoriaCard({category, onEdit, onDelete, loading}: CategoriaCardProps) {
+export function CategoriaCard({ category, onEdit, onDelete, loading }: CategoriaCardProps) {
     return (
         <div
             className="border rounded-lg p-4 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow duration-200"
