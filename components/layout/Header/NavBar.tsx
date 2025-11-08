@@ -4,7 +4,7 @@ import * as React from "react"
 
 import {NavigationMenu, NavigationMenuList,} from "@/components/ui/navigation-menu"
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
-import {ModeToggle} from "@/components/shared/mode-toggle";
+import {ModeToggle} from "@/components/layout/Header/ModeToggle";
 
 
 export function NavBar() {

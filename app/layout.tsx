@@ -1,8 +1,7 @@
 import type {Metadata} from "next";
 import {Geist, Geist_Mono} from "next/font/google";
 import "./globals.css";
-import {NavBar} from "@/components/shared/navbar";
-import {ThemeProvider} from "@/components/shared/theme-provider";
+import {ThemeProvider} from "@/components/layout/Header/ThemeProvider";
 
 
 const geistSans = Geist({
@@ -29,17 +28,14 @@ export default function RootLayout({
         <>
             <html lang="es" suppressHydrationWarning>
             <head/>
-            <body className="overflow-hidden">
+            <body className="w-screen">
             <ThemeProvider
                 attribute="class"
                 defaultTheme="system"
                 enableSystem
                 disableTransitionOnChange
             >
-                <NavBar/>
-                <main className="absolute top-16 bottom-0 w-full overflow-y-auto z-0">
-                    {children}
-                </main>
+                {children}
             </ThemeProvider>
             </body>
             </html>
