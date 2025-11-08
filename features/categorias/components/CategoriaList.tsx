@@ -8,10 +8,10 @@ interface CategoriaListProps {
     loading: boolean;
     searchTerm: string;
     onEdit: (category: Categoria) => void;
-    onDelete: (id: number) => void;
+    onOpenDeleteDialog: (category: Categoria) => void;
 }
 
-export function CategoriaList({categorias, loading, searchTerm, onEdit, onDelete}: CategoriaListProps) {
+export function CategoriaList({categorias, loading, searchTerm, onEdit, onOpenDeleteDialog}: CategoriaListProps) {
     if (loading && categorias.length === 0) {
         return <div className="text-center py-8">Cargando categorías...</div>;
     }
@@ -32,7 +32,7 @@ export function CategoriaList({categorias, loading, searchTerm, onEdit, onDelete
                     key={category.id}
                     category={category}
                     onEdit={onEdit}
-                    onDelete={onDelete}
+                    onOpenDeleteDialog={onOpenDeleteDialog}
                     loading={loading}
                 />
             ))}

@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 interface CategoriaCardProps {
     category: Categoria;
     onEdit: (category: Categoria) => void;
-    onDelete: (id: number) => void;
+    onOpenDeleteDialog: (category: Categoria) => void;
     loading: boolean;
 }
 
-export function CategoriaCard({ category, onEdit, onDelete, loading }: CategoriaCardProps) {
+export function CategoriaCard({ category, onEdit, onOpenDeleteDialog, loading }: CategoriaCardProps) {
     return (
         <div
             className="border rounded-lg p-4 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow duration-200"
@@ -31,7 +31,7 @@ export function CategoriaCard({ category, onEdit, onDelete, loading }: Categoria
                 <Button
                     variant="destructive"
                     size="sm"
-                    onClick={() => onDelete(category.id)}
+                    onClick={() => onOpenDeleteDialog(category)}
                     disabled={loading}
                 >
                     Eliminar

@@ -8,6 +8,7 @@ import {SearchBar} from "@/features/categorias/components/SearchBar";
 import {CategoriaList} from "@/features/categorias/components/CategoriaList";
 import {EditCategoriaDialog} from "@/features/categorias/components/EditCategoriaDialog";
 import {ErrorAlert} from "@/features/categorias/components/ErrorAlert";
+import {DeleteCategoriaDialog} from "@/features/categorias/components/DeleteCategoriaDialog";
 
 export default function CategoriasManagementPage() {
     const {
@@ -25,6 +26,8 @@ export default function CategoriasManagementPage() {
     const [searchTerm, setSearchTerm] = useState("");
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [editingCategory, setEditingCategory] = useState<Categoria | null>(null);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+    const [deletingCategory, setDeletingCategory] = useState<Categoria | null>(null);
 
     useEffect(() => {
         fetchCategorias();
@@ -46,14 +49,20 @@ export default function CategoriasManagementPage() {
     };
 
     const handleDelete = async (id: number) => {
-        if (confirm("¿Estás seguro de que quieres eliminar esta categoría?")) {
-            await deleteCategoria(id);
-        }
+        await deleteCategoria(id);
+        setIsDeleteDialogOpen(false);
+        setDeletingCategory(null);
     };
 
     const handleEditClick = (category: Categoria) => {
         setEditingCategory(category);
         setIsEditDialogOpen(true);
+        clearError();
+    };
+
+    const handleOpenDeleteDialog = (category: Categoria) => {
+        setDeletingCategory(category);
+        setIsDeleteDialogOpen(true);
         clearError();
     };
 
@@ -74,7 +83,7 @@ export default function CategoriasManagementPage() {
                 loading={loading}
                 searchTerm={searchTerm}
                 onEdit={handleEditClick}
-                onDelete={handleDelete}
+                onOpenDeleteDialog={handleOpenDeleteDialog}
             />
 
             <EditCategoriaDialog
@@ -83,6 +92,14 @@ export default function CategoriasManagementPage() {
                 category={editingCategory}
                 loading={loading}
                 handleUpdate={handleUpdate}
+            />
+
+            <DeleteCategoriaDialog
+                open={isDeleteDialogOpen}
+                onOpenChange={setIsDeleteDialogOpen}
+                category={deletingCategory}
+                loading={loading}
+                handleDelete={handleDelete}
             />
         </div>
     );
