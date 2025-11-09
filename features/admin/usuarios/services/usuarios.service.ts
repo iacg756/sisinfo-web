@@ -1,5 +1,5 @@
 import {BaseService} from '@/services/api/base.service';
-import type {Usuario, CreateUsuarioDto, UpdateUsuarioDto} from '@/types';
+import type {Usuario, UpdateUsuarioDto} from '@/types';
 
 class UsuariosService extends BaseService {
     constructor() {

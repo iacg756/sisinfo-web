@@ -1,9 +1,44 @@
-import {Button} from "@/components/ui/button";
-import {Input} from "@/components/ui/input";
-import {Label} from "@/components/ui/label";
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import Link from "next/link";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { ErrorAlert } from "@/features/admin/categorias/components/ErrorAlert";
+import { RegisterDto } from "@/types";
 
 export default function RegisterPage() {
+    const { register, loading, error, clearError } = useAuth();
+    const [formData, setFormData] = useState<RegisterDto>({
+        nombre: "",
+        ci: "",
+        email: "",
+        telefono: "",
+        direccion: "",
+        password: "",
+    });
+    const [repeatPassword, setRepeatPassword] = useState("");
+    const [passwordError, setPasswordError] = useState<string | null>(null);
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFormData({ ...formData, [e.target.id]: e.target.value });
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        clearError();
+        setPasswordError(null);
+
+        if (formData.password !== repeatPassword) {
+            setPasswordError("Las contraseñas no coinciden.");
+            return;
+        }
+
+        await register(formData);
+    };
+
     return (
         <div className="flex items-center justify-center m-4">
             <div className="w-full max-w-md p-8 space-y-6 rounded-lg shadow-md">
@@ -13,22 +48,27 @@ export default function RegisterPage() {
                         Ingresa tus credenciales para registrarse.
                     </p>
                 </div>
-                <form className="space-y-4">
+
+                {error && <ErrorAlert message={error} />}
+                {passwordError && <ErrorAlert message={passwordError} />}
+
+
+                <form className="space-y-4" onSubmit={handleSubmit}>
                     <div className="space-y-2">
                         <Label htmlFor="nombre">Nombre Completo</Label>
-                        <Input id="nombre" placeholder="Juan Perez" type="text"/>
+                        <Input id="nombre" placeholder="Juan Perez" type="text" value={formData.nombre} onChange={handleChange} disabled={loading} required />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="ci">CI</Label>
-                        <Input id="ci" placeholder="1234567" type="text"/>
+                        <Input id="ci" placeholder="1234567" type="text" value={formData.ci} onChange={handleChange} disabled={loading} required />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="email">Email</Label>
-                        <Input id="email" placeholder="email@example.com" type="email"/>
+                        <Input id="email" placeholder="email@example.com" type="email" value={formData.email} onChange={handleChange} disabled={loading} required />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="telefono">Teléfono</Label>
-                        <Input id="telefono" placeholder="099123456" type="tel"/>
+                        <Input id="telefono" placeholder="099123456" type="tel" value={formData.telefono} onChange={handleChange} disabled={loading} required />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="direccion">Dirección</Label>
@@ -36,18 +76,22 @@ export default function RegisterPage() {
                             id="direccion"
                             placeholder="Av. 18 de Julio 1234"
                             type="text"
+                            value={formData.direccion}
+                            onChange={handleChange}
+                            disabled={loading}
+                            required
                         />
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="contrasena">Contraseña</Label>
-                        <Input id="contrasena" placeholder="********" type="password"/>
+                        <Label htmlFor="password">Contraseña</Label>
+                        <Input id="password" placeholder="********" type="password" value={formData.password} onChange={handleChange} disabled={loading} required />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="repeat-password">Repetir Contraseña</Label>
-                        <Input id="repeat-password" placeholder="********" type="password"/>
+                        <Input id="repeat-password" placeholder="********" type="password" value={repeatPassword} onChange={(e) => setRepeatPassword(e.target.value)} disabled={loading} required />
                     </div>
-                    <Button className="w-full" type="submit">
-                        Registrarse
+                    <Button className="w-full" type="submit" disabled={loading}>
+                        {loading ? "Registrando..." : "Registrarse"}
                     </Button>
                 </form>
                 <div className="mt-4 text-center text-sm">

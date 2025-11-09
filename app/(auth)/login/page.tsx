@@ -1,9 +1,24 @@
+"use client";
+
+import {useState} from "react";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
 import Link from "next/link";
+import {useAuth} from "@/features/auth/hooks/useAuth";
+import {ErrorAlert} from "@/features/admin/categorias/components/ErrorAlert";
 
 export default function LoginPage() {
+    const {login, loading, error, clearError} = useAuth();
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        clearError();
+        await login({email, password});
+    };
+
     return (
         <div className="flex items-center justify-center h-full">
             <div className="w-full max-w-md p-8 space-y-6 rounded-lg shadow-md">
@@ -13,17 +28,36 @@ export default function LoginPage() {
                         Ingresa tus credenciales para iniciar sesion.
                     </p>
                 </div>
-                <form className="space-y-6">
+
+                {error && <ErrorAlert message={error}/>}
+
+                <form className="space-y-6" onSubmit={handleSubmit}>
                     <div className="space-y-2">
                         <Label htmlFor="email">Email</Label>
-                        <Input type="email" id="email" placeholder="email@example.com"/>
+                        <Input
+                            type="email"
+                            id="email"
+                            placeholder="email@example.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            disabled={loading}
+                            required
+                        />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="password">Contraseña</Label>
-                        <Input type="password" id="password" placeholder="********"/>
+                        <Input
+                            type="password"
+                            id="password"
+                            placeholder="********"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            disabled={loading}
+                            required
+                        />
                     </div>
-                    <Button type="submit" className="w-full">
-                        Iniciar Sesion
+                    <Button type="submit" className="w-full" disabled={loading}>
+                        {loading ? "Iniciando Sesión..." : "Iniciar Sesion"}
                     </Button>
                 </form>
                 <div className="mt-4 text-center text-sm">

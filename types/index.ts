@@ -218,6 +218,10 @@ export type CreateUsuarioDto = Omit<Usuario, 'id' | 'rol' | 'creador' | 'creadoE
 // DTO para actualizar un usuario
 export type UpdateUsuarioDto = Partial<CreateUsuarioDto>;
 
+// DTOs para Autenticación
+export type LoginDto = Pick<Usuario, 'email'> & { password: string };
+export type RegisterDto = Pick<Usuario, 'nombre' | 'ci' | 'email' | 'telefono' | 'direccion'> & { password: string };
+
 // DTO para crear un nuevo pedido
 export type CreatePedidoDto = Omit<Pedido, 'id' | 'cliente' | 'repartidor' | 'zona' | 'cupon' | 'creadoEn'> & {
     clienteId: number;
