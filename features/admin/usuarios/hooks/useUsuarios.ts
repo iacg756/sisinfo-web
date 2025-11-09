@@ -59,7 +59,7 @@ export function useUsuarios() {
 
     return {
         usuarios,
-        loading,
+        loading: loading,
         error,
         fetchUsuarios,
         updateUsuario,

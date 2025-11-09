@@ -7,13 +7,17 @@ import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {DataTableViewOptions} from "@/components/shared/DataTable/DataTableViewOptions";
 import {DataTableFacetedFilter} from "@/components/shared/DataTable/DataTableFacetedFilter";
-import {roles} from "./UsuariosTableColumns";
 
-interface DataTableToolbarProps<TData> {
+interface UsuariosTableToolbarProps<TData> {
     table: Table<TData>;
+    filterOptions: {
+        label: string
+        value: string
+        icon?: React.ComponentType<{ className?: string }>
+    }[];
 }
 
-export function UsuariosTableToolbar<TData>({table}: DataTableToolbarProps<TData>) {
+export function UsuariosTableToolbar<TData>({table, filterOptions}: UsuariosTableToolbarProps<TData>) {
     const isFiltered = table.getState().columnFilters.length > 0;
 
     return (
@@ -31,7 +35,7 @@ export function UsuariosTableToolbar<TData>({table}: DataTableToolbarProps<TData
                     <DataTableFacetedFilter
                         column={table.getColumn("rol")}
                         title="Rol"
-                        options={roles}
+                        options={filterOptions}
                     />
                 )}
                 {isFiltered && (

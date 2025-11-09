@@ -7,19 +7,6 @@ import {Checkbox} from "@/components/ui/checkbox";
 import {Usuario} from "@/types";
 import {UsuariosTableRowActions} from "./UsuariosTableRowActions";
 
-export const roles = [
-    {
-        value: "Cliente",
-        label: "Cliente",
-        icon: ShieldIcon,
-    },
-    {
-        value: "Administrador",
-        label: "Administrador",
-        icon: ShieldIcon,
-    },
-]
-
 export const getColumns = (
     onEdit: (usuario: Usuario) => void,
     onDelete: (usuario: Usuario) => void

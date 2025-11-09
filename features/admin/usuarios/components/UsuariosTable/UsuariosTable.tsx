@@ -23,11 +23,17 @@ import {UsuariosTableToolbar} from "./UsuariosTableToolbar";
 interface UserTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[]
+    filterOptions: {
+        label: string
+        value: string
+        icon?: React.ComponentType<{ className?: string }>
+    }[]
 }
 
 export function UsuariosTable<TData, TValue>({
                                                  columns,
                                                  data,
+                                                 filterOptions,
                                              }: UserTableProps<TData, TValue>) {
     const [rowSelection, setRowSelection] = React.useState({})
     const [columnVisibility, setColumnVisibility] =
@@ -61,7 +67,7 @@ export function UsuariosTable<TData, TValue>({
 
     return (
         <div className="space-y-4">
-            <UsuariosTableToolbar table={table}/>
+            <UsuariosTableToolbar table={table} filterOptions={filterOptions}/>
             <div className="rounded-md border">
                 <Table>
                     <TableHeader>

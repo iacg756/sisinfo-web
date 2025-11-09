@@ -66,7 +66,7 @@ export function DataTableFacetedFilter<TData, TValue>({
                                     </Badge>
                                 ) : (
                                     options
-                                        .filter((option) => selectedValues.has(option.value))
+                                        .filter((option) => selectedValues.has(option.label))
                                         .map((option) => (
                                             <Badge
                                                 variant="secondary"
@@ -89,15 +89,15 @@ export function DataTableFacetedFilter<TData, TValue>({
                         <CommandEmpty>No results found.</CommandEmpty>
                         <CommandGroup>
                             {options.map((option) => {
-                                const isSelected = selectedValues.has(option.value)
+                                const isSelected = selectedValues.has(option.label)
                                 return (
                                     <CommandItem
-                                        key={option.value}
+                                        key={option.label}
                                         onSelect={() => {
                                             if (isSelected) {
-                                                selectedValues.delete(option.value)
+                                                selectedValues.delete(option.label)
                                             } else {
-                                                selectedValues.add(option.value)
+                                                selectedValues.add(option.label)
                                             }
                                             const filterValues = Array.from(selectedValues)
                                             column?.setFilterValue(

@@ -9,16 +9,31 @@ import {EditUsuarioDialog} from "@/features/admin/usuarios/components/EditUsuari
 import {DeleteUsuarioDialog} from "@/features/admin/usuarios/components/DeleteUsuarioDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
+import {useRoles} from "@/features/admin/usuarios/hooks/useRoles";
 
-export default function AccountManagement() {
+export default function UsuariosManagementPage() {
+    const {
+        roles,
+        loading: rolesLoading,
+        error: rolesError,
+        fetchRoles,
+        clearError: clearRolesError,
+    } = useRoles();
+
+    const [filterOptions, setFilterOptions] = useState<{
+        label: string
+        value: string
+        icon?: React.ComponentType<{ className?: string }>
+    }[]>([]);
+
     const {
         usuarios,
-        loading,
-        error,
+        loading: usuariosLoading,
+        error: usuariosError,
         fetchUsuarios,
         updateUsuario,
         deleteUsuario,
-        clearError,
+        clearError: usuariosClearError,
     } = useUsuarios();
 
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -29,6 +44,11 @@ export default function AccountManagement() {
     useEffect(() => {
         fetchUsuarios();
     }, [fetchUsuarios]);
+
+    useEffect(() => {
+        fetchRoles();
+        setFilterOptions(roles.map(role => ({label: role.nombre, value: role.id.toString()})))
+    }, [fetchRoles, roles]);
 
     const handleUpdate = async (id: number, data: UpdateUsuarioDto) => {
         await updateUsuario(id, data);
@@ -45,13 +65,13 @@ export default function AccountManagement() {
     const handleEditClick = (user: Usuario) => {
         setEditingUser(user);
         setIsEditDialogOpen(true);
-        clearError();
+        usuariosClearError();
     };
 
     const handleOpenDeleteDialog = (user: Usuario) => {
         setDeletingUser(user);
         setIsDeleteDialogOpen(true);
-        clearError();
+        usuariosClearError();
     };
 
     const columns = getColumns(handleEditClick, handleOpenDeleteDialog);
@@ -67,25 +87,25 @@ export default function AccountManagement() {
                 </div>
             </div>
 
-            {error && (
+            {usuariosError && (
                 <Alert variant="destructive">
                     <AlertCircle className="h-4 w-4"/>
                     <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{error}</AlertDescription>
+                    <AlertDescription>{usuariosError}</AlertDescription>
                 </Alert>
             )}
 
-            {loading ? (
+            {usuariosLoading ? (
                 <p>Cargando usuarios...</p>
             ) : (
-                <UsuariosTable columns={columns} data={usuarios}/>
+                <UsuariosTable columns={columns} data={usuarios} filterOptions={filterOptions}/>
             )}
 
             <EditUsuarioDialog
                 open={isEditDialogOpen}
                 onOpenChange={setIsEditDialogOpen}
                 usuario={editingUser}
-                loading={loading}
+                loading={usuariosLoading}
                 handleUpdate={handleUpdate}
             />
 
@@ -93,7 +113,7 @@ export default function AccountManagement() {
                 open={isDeleteDialogOpen}
                 onOpenChange={setIsDeleteDialogOpen}
                 usuario={deletingUser}
-                loading={loading}
+                loading={usuariosLoading}
                 handleDelete={handleDelete}
             />
         </div>
