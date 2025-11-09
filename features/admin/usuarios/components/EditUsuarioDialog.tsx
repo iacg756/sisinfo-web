@@ -1,7 +1,7 @@
 "use client";
 
 import React, {useEffect, useState} from "react";
-import {UpdateUsuarioDto, Usuario} from "@/types";
+import {Rol, UpdateUsuarioDto, Usuario} from "@/types";
 import {Button} from "@/components/ui/button";
 import {
     Dialog,
@@ -12,16 +12,18 @@ import {
 } from "@/components/ui/dialog";
 import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
 
 interface EditUsuarioDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     usuario: Usuario | null;
     loading: boolean;
+    roles: Rol[];
     handleUpdate: (id: number, data: UpdateUsuarioDto) => Promise<void>;
 }
 
-export function EditUsuarioDialog({open, onOpenChange, usuario, loading, handleUpdate}: EditUsuarioDialogProps) {
+export function EditUsuarioDialog({open, onOpenChange, usuario, loading, roles, handleUpdate}: EditUsuarioDialogProps) {
     const [formData, setFormData] = useState<UpdateUsuarioDto>({});
 
     useEffect(() => {
@@ -32,6 +34,7 @@ export function EditUsuarioDialog({open, onOpenChange, usuario, loading, handleU
                 ci: usuario.ci,
                 telefono: usuario.telefono,
                 direccion: usuario.direccion,
+                rolId: usuario.rol.id,
             });
         }
     }, [usuario]);
@@ -39,6 +42,10 @@ export function EditUsuarioDialog({open, onOpenChange, usuario, loading, handleU
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const {id, value} = e.target;
         setFormData(prev => ({...prev, [id]: value}));
+    };
+
+    const handleRoleChange = (value: string) => {
+        setFormData(prev => ({...prev, rolId: parseInt(value)}));
     };
 
     const onUpdate = async () => {
@@ -56,23 +63,47 @@ export function EditUsuarioDialog({open, onOpenChange, usuario, loading, handleU
                 <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="nombre" className="text-right">Nombre</Label>
-                        <Input id="nombre" value={formData.nombre || ''} onChange={handleChange} className="col-span-3" disabled={loading}/>
+                        <Input id="nombre" value={formData.nombre || ''} onChange={handleChange} className="col-span-3"
+                               disabled={loading}/>
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="email" className="text-right">Email</Label>
-                        <Input id="email" value={formData.email || ''} onChange={handleChange} className="col-span-3" disabled={loading}/>
+                        <Input id="email" value={formData.email || ''} onChange={handleChange} className="col-span-3"
+                               disabled={loading}/>
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="ci" className="text-right">CI</Label>
-                        <Input id="ci" value={formData.ci || ''} onChange={handleChange} className="col-span-3" disabled={loading}/>
+                        <Input id="ci" value={formData.ci || ''} onChange={handleChange} className="col-span-3"
+                               disabled={loading}/>
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="telefono" className="text-right">Teléfono</Label>
-                        <Input id="telefono" value={formData.telefono || ''} onChange={handleChange} className="col-span-3" disabled={loading}/>
+                        <Input id="telefono" value={formData.telefono || ''} onChange={handleChange}
+                               className="col-span-3" disabled={loading}/>
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="direccion" className="text-right">Dirección</Label>
-                        <Input id="direccion" value={formData.direccion || ''} onChange={handleChange} className="col-span-3" disabled={loading}/>
+                        <Input id="direccion" value={formData.direccion || ''} onChange={handleChange}
+                               className="col-span-3" disabled={loading}/>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="rolId" className="text-right">Rol</Label>
+                        <Select
+                            value={formData.rolId?.toString()}
+                            onValueChange={handleRoleChange}
+                            disabled={loading}
+                        >
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="Seleccione un rol"/>
+                            </SelectTrigger>
+                            <SelectContent>
+                                {roles.map(role => (
+                                    <SelectItem key={role.id} value={role.id.toString()}>
+                                        {role.nombre}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
                 </div>
                 <DialogFooter>

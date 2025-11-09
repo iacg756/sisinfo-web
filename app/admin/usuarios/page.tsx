@@ -128,6 +128,7 @@ export default function UsuariosManagementPage() {
                 onOpenChange={setIsEditDialogOpen}
                 usuario={editingUser}
                 loading={usuariosLoading}
+                roles={roles}
                 handleUpdate={handleUpdate}
             />
 
