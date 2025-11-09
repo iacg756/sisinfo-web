@@ -209,10 +209,10 @@ export type UpdateCategoriaDto = Partial<CreateCategoriaDto>;
 export type UpdateProductoDto = Partial<CreateProductoDto>;
 
 // DTO para crear un nuevo usuario
-export type CreateUsuarioDto = Omit<Usuario, 'id' | 'rol' | 'creador' | 'creadoEn'> & {
+export type CreateUsuarioDto = Omit<Usuario, 'id' | 'rol' | 'creador' | 'creadoEn' | 'passwordHash'> & {
     rolId: number;
     creadorId?: number;
-    password?: string; // Incluir password para creación
+    password: string;
 };
 
 // DTO para actualizar un usuario

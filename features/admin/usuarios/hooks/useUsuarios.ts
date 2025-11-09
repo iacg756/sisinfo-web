@@ -1,7 +1,7 @@
 "use client";
 
 import {useCallback, useState} from "react";
-import {Usuario, UpdateUsuarioDto} from "@/types";
+import {Usuario, UpdateUsuarioDto, CreateUsuarioDto} from "@/types";
 import {usuariosService} from "@/features/admin/usuarios/services/usuarios.service";
 
 export function useUsuarios() {
@@ -22,6 +22,21 @@ export function useUsuarios() {
             setLoading(false);
         }
     }, []);
+
+    const createUsuario = async (data: CreateUsuarioDto) => {
+        setLoading(true);
+        setError(null);
+        try {
+            await usuariosService.createUsuario(data);
+            await fetchUsuarios();
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Error al crear el usuario");
+            console.error("Error creating user:", err);
+            throw err;
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const updateUsuario = async (id: number, data: UpdateUsuarioDto) => {
         setLoading(true);
@@ -62,6 +77,7 @@ export function useUsuarios() {
         loading: loading,
         error,
         fetchUsuarios,
+        createUsuario,
         updateUsuario,
         deleteUsuario,
         clearError

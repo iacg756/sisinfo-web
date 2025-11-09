@@ -1,7 +1,7 @@
 "use client"
 
 import {Table} from "@tanstack/react-table";
-import {XIcon} from "lucide-react";
+import {PlusIcon, XIcon} from "lucide-react";
 
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
@@ -15,9 +15,10 @@ interface UsuariosTableToolbarProps<TData> {
         value: string
         icon?: React.ComponentType<{ className?: string }>
     }[];
+    handleCreate: () => void;
 }
 
-export function UsuariosTableToolbar<TData>({table, filterOptions}: UsuariosTableToolbarProps<TData>) {
+export function UsuariosTableToolbar<TData>({table, filterOptions, handleCreate}: UsuariosTableToolbarProps<TData>) {
     const isFiltered = table.getState().columnFilters.length > 0;
 
     return (
@@ -49,7 +50,18 @@ export function UsuariosTableToolbar<TData>({table, filterOptions}: UsuariosTabl
                     </Button>
                 )}
             </div>
-            <DataTableViewOptions table={table}/>
+            <div className="flex items-center space-x-2">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    className="ml-auto hidden h-8 lg:flex"
+                    onClick={handleCreate}
+                >
+                    <PlusIcon className="mr-2 h-4 w-4"/>
+                    Crear Usuario
+                </Button>
+                <DataTableViewOptions table={table}/>
+            </div>
         </div>
     );
 }

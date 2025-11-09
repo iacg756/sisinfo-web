@@ -27,13 +27,15 @@ interface UserTableProps<TData, TValue> {
         label: string
         value: string
         icon?: React.ComponentType<{ className?: string }>
-    }[]
+    }[],
+    handleCreate: () => void;
 }
 
 export function UsuariosTable<TData, TValue>({
                                                  columns,
                                                  data,
                                                  filterOptions,
+                                                 handleCreate,
                                              }: UserTableProps<TData, TValue>) {
     const [rowSelection, setRowSelection] = React.useState({})
     const [columnVisibility, setColumnVisibility] =
@@ -67,7 +69,7 @@ export function UsuariosTable<TData, TValue>({
 
     return (
         <div className="space-y-4">
-            <UsuariosTableToolbar table={table} filterOptions={filterOptions}/>
+            <UsuariosTableToolbar table={table} filterOptions={filterOptions} handleCreate={handleCreate}/>
             <div className="rounded-md border">
                 <Table>
                     <TableHeader>
@@ -109,7 +111,7 @@ export function UsuariosTable<TData, TValue>({
                             <TableRow>
                                 <TableCell
                                     colSpan={columns.length}
-                                    className="h-24 text-center"
+                                    className="h-12 text-center"
                                 >
                                     Sin resultados.
                                 </TableCell>

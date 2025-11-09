@@ -1,7 +1,7 @@
 "use client";
 
-import React, {useEffect, useState} from "react";
-import {UpdateUsuarioDto, Usuario} from "@/types";
+import React, {useCallback, useEffect, useMemo, useState} from "react";
+import {CreateUsuarioDto, UpdateUsuarioDto, Usuario} from "@/types";
 import {useUsuarios} from "@/features/admin/usuarios/hooks/useUsuarios";
 import {getColumns} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTableColumns";
 import {UsuariosTable} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTable";
@@ -10,6 +10,7 @@ import {DeleteUsuarioDialog} from "@/features/admin/usuarios/components/DeleteUs
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
 import {useRoles} from "@/features/admin/usuarios/hooks/useRoles";
+import {CreateUsuarioDialog} from "@/features/admin/usuarios/components/CreateUsuarioDialog";
 
 export default function UsuariosManagementPage() {
     const {
@@ -31,11 +32,13 @@ export default function UsuariosManagementPage() {
         loading: usuariosLoading,
         error: usuariosError,
         fetchUsuarios,
+        createUsuario,
         updateUsuario,
         deleteUsuario,
         clearError: usuariosClearError,
     } = useUsuarios();
 
+    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<Usuario | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -47,8 +50,18 @@ export default function UsuariosManagementPage() {
 
     useEffect(() => {
         fetchRoles();
-        setFilterOptions(roles.map(role => ({label: role.nombre, value: role.id.toString()})))
-    }, [fetchRoles, roles]);
+    }, [fetchRoles]);
+
+    useEffect(() => {
+        if (roles.length > 0) {
+            setFilterOptions(roles.map(role => ({label: role.nombre, value: role.id.toString()})));
+        }
+    }, [roles]);
+
+    const handleCreate = async (data: CreateUsuarioDto) => {
+        await createUsuario(data);
+        setIsCreateDialogOpen(false);
+    };
 
     const handleUpdate = async (id: number, data: UpdateUsuarioDto) => {
         await updateUsuario(id, data);
@@ -62,19 +75,19 @@ export default function UsuariosManagementPage() {
         setDeletingUser(null);
     };
 
-    const handleEditClick = (user: Usuario) => {
+    const handleEditClick = useCallback((user: Usuario) => {
         setEditingUser(user);
         setIsEditDialogOpen(true);
         usuariosClearError();
-    };
+    }, [usuariosClearError]);
 
-    const handleOpenDeleteDialog = (user: Usuario) => {
+    const handleOpenDeleteDialog = useCallback((user: Usuario) => {
         setDeletingUser(user);
         setIsDeleteDialogOpen(true);
         usuariosClearError();
-    };
+    }, [usuariosClearError]);
 
-    const columns = getColumns(handleEditClick, handleOpenDeleteDialog);
+    const columns = useMemo(() => getColumns(handleEditClick, handleOpenDeleteDialog), [handleEditClick, handleOpenDeleteDialog]);
 
     return (
         <div className="hidden h-full flex-1 flex-col space-y-8 p-8 md:flex">
@@ -98,8 +111,17 @@ export default function UsuariosManagementPage() {
             {usuariosLoading ? (
                 <p>Cargando usuarios...</p>
             ) : (
-                <UsuariosTable columns={columns} data={usuarios} filterOptions={filterOptions}/>
+                <UsuariosTable columns={columns} data={usuarios} filterOptions={filterOptions}
+                               handleCreate={() => setIsCreateDialogOpen(true)}/>
             )}
+
+            <CreateUsuarioDialog
+                open={isCreateDialogOpen}
+                onOpenChange={setIsCreateDialogOpen}
+                loading={usuariosLoading}
+                roles={roles}
+                handleCreate={handleCreate}
+            />
 
             <EditUsuarioDialog
                 open={isEditDialogOpen}
@@ -119,4 +141,3 @@ export default function UsuariosManagementPage() {
         </div>
     );
 }
-

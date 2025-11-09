@@ -1,5 +1,5 @@
 import {BaseService} from '@/services/api/base.service';
-import type {Usuario, UpdateUsuarioDto} from '@/types';
+import type {Usuario, UpdateUsuarioDto, CreateUsuarioDto} from '@/types';
 
 class UsuariosService extends BaseService {
     constructor() {
@@ -8,6 +8,10 @@ class UsuariosService extends BaseService {
 
     async getAllUsuarios(): Promise<Usuario[]> {
         return this.get<Usuario[]>('');
+    }
+
+    async createUsuario(data: CreateUsuarioDto): Promise<Usuario> {
+        return this.post<Usuario, CreateUsuarioDto>('', data);
     }
 
     async updateUsuario(id: number, data: UpdateUsuarioDto): Promise<Usuario> {
