@@ -4,37 +4,40 @@ import {ColumnDef} from "@tanstack/react-table";
 import {ShieldIcon} from "lucide-react";
 
 import {Checkbox} from "@/components/ui/checkbox";
-import {Usuario} from "@/lib/types";
+import {Usuario} from "@/types";
 import {UsuariosTableRowActions} from "./UsuariosTableRowActions";
 
 export const roles = [
     {
-        value: "cliente",
-        label: "Client",
+        value: "Cliente",
+        label: "Cliente",
         icon: ShieldIcon,
     },
     {
-        value: "administrador",
-        label: "Administrator",
+        value: "Administrador",
+        label: "Administrador",
         icon: ShieldIcon,
     },
 ]
 
-export const columns: ColumnDef<Usuario>[] = [
+export const getColumns = (
+    onEdit: (usuario: Usuario) => void,
+    onDelete: (usuario: Usuario) => void
+): ColumnDef<Usuario>[] => [
     {
         id: "select",
         header: ({table}) => (
             <Checkbox
                 checked={table.getIsAllPageRowsSelected()}
                 onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-                aria-label="Select all"
+                aria-label="Seleccionar todos"
             />
         ),
         cell: ({row}) => (
             <Checkbox
                 checked={row.getIsSelected()}
                 onCheckedChange={(value) => row.toggleSelected(!!value)}
-                aria-label="Select row"
+                aria-label="Seleccionar fila"
             />
         ),
         enableSorting: false,
@@ -50,7 +53,7 @@ export const columns: ColumnDef<Usuario>[] = [
     },
     {
         accessorKey: "nombre",
-        header: "Name",
+        header: "Nombre",
     },
     {
         accessorKey: "email",
@@ -58,16 +61,16 @@ export const columns: ColumnDef<Usuario>[] = [
     },
     {
         accessorKey: "telefono",
-        header: "Phone",
+        header: "Telefono",
     },
     {
         accessorKey: "direccion",
-        header: "Address",
+        header: "Dirección",
     },
     {
         accessorFn: row => row.rol.nombre,
-        id: "role",
-        header: "Role",
+        id: "rol",
+        header: "Rol",
         filterFn: (row, id, value) => {
             return value.includes(row.getValue(id))
         },
@@ -75,15 +78,15 @@ export const columns: ColumnDef<Usuario>[] = [
     {
         accessorFn: row => row.creador?.nombre || 'N/A',
         id: 'creator',
-        header: "Creator",
+        header: "Creador",
     },
     {
         accessorFn: row => new Date(row.creadoEn).toLocaleDateString(),
         id: 'createdAt',
-        header: "Created At",
+        header: "Creado En",
     },
     {
         id: "actions",
-        cell: ({row}) => <UsuariosTableRowActions row={row}/>,
+        cell: ({row}) => <UsuariosTableRowActions row={row.original} onEdit={onEdit} onDelete={onDelete}/>,
     },
 ]

@@ -1,0 +1,69 @@
+"use client";
+
+import {useCallback, useState} from "react";
+import {Usuario, UpdateUsuarioDto} from "@/types";
+import {usuariosService} from "@/features/admin/usuarios/services/usuarios.service";
+
+export function useUsuarios() {
+    const [usuarios, setUsuarios] = useState<Usuario[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const fetchUsuarios = useCallback(async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const data = await usuariosService.getAllUsuarios();
+            setUsuarios(data);
+        } catch (err) {
+            setError("Error al cargar los usuarios");
+            console.error("Error fetching users:", err);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const updateUsuario = async (id: number, data: UpdateUsuarioDto) => {
+        setLoading(true);
+        setError(null);
+        try {
+            await usuariosService.updateUsuario(id, data);
+            await fetchUsuarios();
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Error al actualizar el usuario");
+            console.error("Error updating user:", err);
+            throw err;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const deleteUsuario = async (id: number) => {
+        setLoading(true);
+        setError(null);
+        try {
+            await usuariosService.deleteUsuario(id);
+            await fetchUsuarios();
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Error al eliminar el usuario");
+            console.error("Error deleting user:", err);
+            throw err;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const clearError = () => {
+        setError(null);
+    }
+
+    return {
+        usuarios,
+        loading,
+        error,
+        fetchUsuarios,
+        updateUsuario,
+        deleteUsuario,
+        clearError
+    };
+}

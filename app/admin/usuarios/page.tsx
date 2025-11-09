@@ -1,43 +1,61 @@
-import {UsuariosTable} from "@/features/admin/usuarios/UsuariosTable/UsuariosTable";
-import {columns} from "@/features/admin/usuarios/UsuariosTable/UsuariosTableColumns";
-import {Usuario} from "@/lib/types";
+"use client";
 
-async function getUsers(): Promise<Usuario[]> {
-    // Fetch data from your API here.
-    const adminUser: Usuario = {
-        id: 1,
-        ci: "1234567-8",
-        email: "john.doe@example.com",
-        passwordHash: "hashedpassword",
-        nombre: "John Doe",
-        telefono: "099123456",
-        direccion: "123 Admin St",
-        rol: {id: 1, nombre: "cliente", descripcion: "Cliente de la plataforma"},
-        creador: null as any,
-        creadoEn: new Date(),
+import React, {useEffect, useState} from "react";
+import {UpdateUsuarioDto, Usuario} from "@/types";
+import {useUsuarios} from "@/features/admin/usuarios/hooks/useUsuarios";
+import {getColumns} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTableColumns";
+import {UsuariosTable} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTable";
+import {EditUsuarioDialog} from "@/features/admin/usuarios/components/EditUsuarioDialog";
+import {DeleteUsuarioDialog} from "@/features/admin/usuarios/components/DeleteUsuarioDialog";
+import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
+import {AlertCircle} from "lucide-react";
+
+export default function AccountManagement() {
+    const {
+        usuarios,
+        loading,
+        error,
+        fetchUsuarios,
+        updateUsuario,
+        deleteUsuario,
+        clearError,
+    } = useUsuarios();
+
+    const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+    const [editingUser, setEditingUser] = useState<Usuario | null>(null);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+    const [deletingUser, setDeletingUser] = useState<Usuario | null>(null);
+
+    useEffect(() => {
+        fetchUsuarios();
+    }, [fetchUsuarios]);
+
+    const handleUpdate = async (id: number, data: UpdateUsuarioDto) => {
+        await updateUsuario(id, data);
+        setIsEditDialogOpen(false);
+        setEditingUser(null);
     };
-    adminUser.creador = adminUser;
 
-    return [
-        adminUser,
-        {
-            id: 2,
-            ci: "8765432-1",
-            email: "jane.smith@example.com",
-            passwordHash: "hashedpassword",
-            nombre: "Jane Smith",
-            telefono: "098765432",
-            direccion: "456 Client Ave",
-            rol: {id: 2, nombre: "administrador", descripcion: "Administrador del sistema"},
-            creador: adminUser,
-            creadoEn: new Date(),
-        },
-        // ...more users
-    ]
-}
+    const handleDelete = async (id: number) => {
+        await deleteUsuario(id);
+        setIsDeleteDialogOpen(false);
+        setDeletingUser(null);
+    };
 
-export default async function AccountManagement() {
-    const data = await getUsers()
+    const handleEditClick = (user: Usuario) => {
+        setEditingUser(user);
+        setIsEditDialogOpen(true);
+        clearError();
+    };
+
+    const handleOpenDeleteDialog = (user: Usuario) => {
+        setDeletingUser(user);
+        setIsDeleteDialogOpen(true);
+        clearError();
+    };
+
+    const columns = getColumns(handleEditClick, handleOpenDeleteDialog);
+
     return (
         <div className="hidden h-full flex-1 flex-col space-y-8 p-8 md:flex">
             <div className="flex items-center justify-between space-y-2">
@@ -48,7 +66,37 @@ export default async function AccountManagement() {
                     </p>
                 </div>
             </div>
-            <UsuariosTable columns={columns} data={data}/>
+
+            {error && (
+                <Alert variant="destructive">
+                    <AlertCircle className="h-4 w-4"/>
+                    <AlertTitle>Error</AlertTitle>
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
+            )}
+
+            {loading ? (
+                <p>Cargando usuarios...</p>
+            ) : (
+                <UsuariosTable columns={columns} data={usuarios}/>
+            )}
+
+            <EditUsuarioDialog
+                open={isEditDialogOpen}
+                onOpenChange={setIsEditDialogOpen}
+                usuario={editingUser}
+                loading={loading}
+                handleUpdate={handleUpdate}
+            />
+
+            <DeleteUsuarioDialog
+                open={isDeleteDialogOpen}
+                onOpenChange={setIsDeleteDialogOpen}
+                usuario={deletingUser}
+                loading={loading}
+                handleDelete={handleDelete}
+            />
         </div>
-    )
+    );
 }
+

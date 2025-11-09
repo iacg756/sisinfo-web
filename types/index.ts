@@ -202,6 +202,9 @@ export type CreateProductoDto = Omit<Producto, 'id' | 'categoria'> & {
 // DTO para crear un nuevo producto
 export type CreateCategoriaDto = Omit<Categoria, 'id'>;
 
+// DTO para actualizar una categoria
+export type UpdateCategoriaDto = Partial<CreateCategoriaDto>;
+
 // DTO para actualizar un producto
 export type UpdateProductoDto = Partial<CreateProductoDto>;
 
@@ -211,6 +214,9 @@ export type CreateUsuarioDto = Omit<Usuario, 'id' | 'rol' | 'creador' | 'creadoE
     creadorId?: number;
     password?: string; // Incluir password para creación
 };
+
+// DTO para actualizar un usuario
+export type UpdateUsuarioDto = Partial<CreateUsuarioDto>;
 
 // DTO para crear un nuevo pedido
 export type CreatePedidoDto = Omit<Pedido, 'id' | 'cliente' | 'repartidor' | 'zona' | 'cupon' | 'creadoEn'> & {
