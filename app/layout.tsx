@@ -29,7 +29,7 @@ export default function RootLayout({
         <>
             <html lang="es" suppressHydrationWarning className={cn(geist.variable, geistMono.variable)}>
             <head/>
-            <body className="w-screen">
+            <body className="w-screen flex flex-col h-screen">
             <ThemeProvider
                 attribute="class"
                 defaultTheme="system"

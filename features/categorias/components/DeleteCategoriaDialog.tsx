@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Categoria } from "@/types";
+import {Categoria} from "@/types";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -12,7 +12,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import {Button} from "@/components/ui/button";
 
 interface DeleteCategoriaDialogProps {
     open: boolean;
@@ -22,7 +22,13 @@ interface DeleteCategoriaDialogProps {
     handleDelete: (id: number) => Promise<void>;
 }
 
-export function DeleteCategoriaDialog({ open, onOpenChange, category, loading, handleDelete }: DeleteCategoriaDialogProps) {
+export function DeleteCategoriaDialog({
+                                          open,
+                                          onOpenChange,
+                                          category,
+                                          loading,
+                                          handleDelete
+                                      }: DeleteCategoriaDialogProps) {
     const onDelete = async () => {
         if (category) {
             await handleDelete(category.id);

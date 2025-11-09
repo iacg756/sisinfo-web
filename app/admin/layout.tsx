@@ -15,7 +15,7 @@ export default function RootLayout({
     return (
         <>
             <NavBar/>
-            <main className="absolute top-16 bottom-0 w-full overflow-y-auto z-0">
+            <main className="flex-1 overflow-y-auto w-full z-0">
                 {children}
             </main>
         </>
