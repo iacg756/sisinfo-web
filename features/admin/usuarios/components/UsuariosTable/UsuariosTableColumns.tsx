@@ -1,8 +1,6 @@
 "use client"
 
 import {ColumnDef} from "@tanstack/react-table";
-import {ShieldIcon} from "lucide-react";
-
 import {Checkbox} from "@/components/ui/checkbox";
 import {Usuario} from "@/types";
 import {UsuariosTableRowActions} from "./UsuariosTableRowActions";

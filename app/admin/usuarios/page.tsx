@@ -15,10 +15,7 @@ import {CreateUsuarioDialog} from "@/features/admin/usuarios/components/CreateUs
 export default function UsuariosManagementPage() {
     const {
         roles,
-        loading: rolesLoading,
-        error: rolesError,
         fetchRoles,
-        clearError: clearRolesError,
     } = useRoles();
 
     const [filterOptions, setFilterOptions] = useState<{
