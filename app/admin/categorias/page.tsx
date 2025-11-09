@@ -2,13 +2,13 @@
 
 import React, {useEffect, useState} from "react";
 import {Categoria} from "@/types";
-import {useCategorias} from "@/features/categorias/hooks/useCategorias";
-import {CategoriasHeader} from "@/features/categorias/components/CategoriasHeader";
-import {SearchBar} from "@/features/categorias/components/SearchBar";
-import {CategoriaList} from "@/features/categorias/components/CategoriaList";
-import {EditCategoriaDialog} from "@/features/categorias/components/EditCategoriaDialog";
-import {ErrorAlert} from "@/features/categorias/components/ErrorAlert";
-import {DeleteCategoriaDialog} from "@/features/categorias/components/DeleteCategoriaDialog";
+import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
+import {CategoriasHeader} from "@/features/admin/categorias/components/CategoriasHeader";
+import {SearchBar} from "@/features/admin/categorias/components/SearchBar";
+import {CategoriaList} from "@/features/admin/categorias/components/CategoriaList";
+import {EditCategoriaDialog} from "@/features/admin/categorias/components/EditCategoriaDialog";
+import {ErrorAlert} from "@/features/admin/categorias/components/ErrorAlert";
+import {DeleteCategoriaDialog} from "@/features/admin/categorias/components/DeleteCategoriaDialog";
 
 export default function CategoriasManagementPage() {
     const {

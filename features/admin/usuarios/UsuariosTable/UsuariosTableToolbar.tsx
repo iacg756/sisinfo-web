@@ -5,15 +5,15 @@ import {XIcon} from "lucide-react";
 
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
-import {DataTableViewOptions} from "@/components/shared/data-table-view-options";
-import {DataTableFacetedFilter} from "@/components/shared/data-table-faceted-filter";
-import {roles} from "./user-table-columns";
+import {DataTableViewOptions} from "@/components/shared/DataTable/DataTableViewOptions";
+import {DataTableFacetedFilter} from "@/components/shared/DataTable/DataTableFacetedFilter";
+import {roles} from "./UsuariosTableColumns";
 
 interface DataTableToolbarProps<TData> {
     table: Table<TData>;
 }
 
-export function UserTableToolbar<TData>({table}: DataTableToolbarProps<TData>) {
+export function UsuariosTableToolbar<TData>({table}: DataTableToolbarProps<TData>) {
     const isFiltered = table.getState().columnFilters.length > 0;
 
     return (

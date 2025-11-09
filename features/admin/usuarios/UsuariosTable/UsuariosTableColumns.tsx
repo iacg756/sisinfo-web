@@ -5,7 +5,7 @@ import {ShieldIcon} from "lucide-react";
 
 import {Checkbox} from "@/components/ui/checkbox";
 import {Usuario} from "@/lib/types";
-import {UserTableRowActions} from "./user-table-row-actions";
+import {UsuariosTableRowActions} from "./UsuariosTableRowActions";
 
 export const roles = [
     {
@@ -84,6 +84,6 @@ export const columns: ColumnDef<Usuario>[] = [
     },
     {
         id: "actions",
-        cell: ({row}) => <UserTableRowActions row={row}/>,
+        cell: ({row}) => <UsuariosTableRowActions row={row}/>,
     },
 ]

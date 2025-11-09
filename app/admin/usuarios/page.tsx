@@ -1,5 +1,5 @@
-import {UserTable} from "@/components/admin/user-table/user-table";
-import {columns} from "@/components/admin/user-table/user-table-columns";
+import {UsuariosTable} from "@/features/admin/usuarios/UsuariosTable/UsuariosTable";
+import {columns} from "@/features/admin/usuarios/UsuariosTable/UsuariosTableColumns";
 import {Usuario} from "@/lib/types";
 
 async function getUsers(): Promise<Usuario[]> {
@@ -48,7 +48,7 @@ export default async function AccountManagement() {
                     </p>
                 </div>
             </div>
-            <UserTable columns={columns} data={data}/>
+            <UsuariosTable columns={columns} data={data}/>
         </div>
     )
 }

@@ -17,18 +17,18 @@ import {
 } from "@tanstack/react-table"
 
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow,} from "@/components/ui/table"
-import {DataTablePagination} from "@/components/shared/data-table-pagination";
-import {UserTableToolbar} from "./user-table-toolbar";
+import {DataTablePagination} from "@/components/shared/DataTable/DataTablePagination";
+import {UsuariosTableToolbar} from "./UsuariosTableToolbar";
 
 interface UserTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[]
 }
 
-export function UserTable<TData, TValue>({
-                                             columns,
-                                             data,
-                                         }: UserTableProps<TData, TValue>) {
+export function UsuariosTable<TData, TValue>({
+                                                 columns,
+                                                 data,
+                                             }: UserTableProps<TData, TValue>) {
     const [rowSelection, setRowSelection] = React.useState({})
     const [columnVisibility, setColumnVisibility] =
         React.useState<VisibilityState>({})
@@ -61,7 +61,7 @@ export function UserTable<TData, TValue>({
 
     return (
         <div className="space-y-4">
-            <UserTableToolbar table={table}/>
+            <UsuariosTableToolbar table={table}/>
             <div className="rounded-md border">
                 <Table>
                     <TableHeader>
