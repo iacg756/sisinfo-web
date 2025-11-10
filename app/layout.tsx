@@ -30,14 +30,14 @@ export default function RootLayout({
         <>
             <html lang="es" suppressHydrationWarning className={cn(geist.variable, geistMono.variable)}>
             <head/>
-            <body className="w-screen flex flex-col h-screen">
+            <body className="[--header-height:calc(--spacing(14))]">
             <ThemeProvider
                 attribute="class"
                 defaultTheme="system"
                 enableSystem
                 disableTransitionOnChange
             >
-                <SidebarProvider className="w-screen flex flex-col h-screen">
+                <SidebarProvider className="flex flex-col">
                     {children}
                 </SidebarProvider>
             </ThemeProvider>

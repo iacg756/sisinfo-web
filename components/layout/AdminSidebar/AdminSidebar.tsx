@@ -10,24 +10,24 @@ import {
     SidebarMenuButton,
     SidebarMenuItem
 } from "@/components/ui/sidebar";
-import { navLinks } from "@/config/links";
-import { usePathname } from "next/navigation";
+import {navLinks} from "@/config/links";
+import {usePathname} from "next/navigation";
 
 export function AdminSidebar() {
     const pathname = usePathname();
 
     return (
-        <Sidebar>
+        <Sidebar collapsible="icon" className="top-(--header-height) h-[calc(100svh-var(--header-height))]!">
             <SidebarContent>
                 <SidebarGroup>
-                    <SidebarGroupLabel>Application</SidebarGroupLabel>
+                    <SidebarGroupLabel>Administrador</SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
                             {navLinks.map((item) => (
                                 <SidebarMenuItem key={item.label}>
                                     <SidebarMenuButton asChild isActive={pathname === item.href}>
                                         <a href={item.href}>
-                                            <item.icon className="h-4 w-4" />
+                                            <item.icon className="h-4 w-4"/>
                                             <span>{item.label}</span>
                                         </a>
                                     </SidebarMenuButton>
