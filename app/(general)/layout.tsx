@@ -6,11 +6,11 @@ export default function GeneralLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <div className="flex flex-col h-screen">
+        <>
             <NavBar/>
-            <main className="flex-1 overflow-y-auto w-full">
+            <div className="flex flex-1">
                 {children}
-            </main>
-        </div>
+            </div>
+        </>
     );
 }

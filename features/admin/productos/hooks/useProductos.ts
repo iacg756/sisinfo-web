@@ -1,0 +1,104 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import { Producto, CreateProductoDto, UpdateProductoDto } from "@/types";
+import { productosService } from "@/features/admin/productos/services/productos.service";
+
+export function useProductos() {
+    const [productos, setProductos] = useState<Producto[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const fetchProductos = useCallback(async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const data = await productosService.getAllProductos();
+            setProductos(data);
+        } catch (err) {
+            setError("Error al cargar los productos");
+            console.error("Error fetching productos:", err);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const searchProductos = async (searchTerm: string) => {
+        if (!searchTerm.trim()) {
+            await fetchProductos();
+            return;
+        }
+        setLoading(true);
+        setError(null);
+        try {
+            const data = await productosService.searchProductos(searchTerm);
+            setProductos(data);
+        } catch (err) {
+            setError("Error al buscar productos");
+            console.error("Error searching productos:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const createProducto = async (data: CreateProductoDto) => {
+        setLoading(true);
+        setError(null);
+        try {
+            await productosService.createProducto(data);
+            await fetchProductos();
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Error al crear el producto");
+            console.error("Error creating producto:", err);
+            throw err;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const updateProducto = async (id: number, data: UpdateProductoDto) => {
+        setLoading(true);
+        setError(null);
+        try {
+            await productosService.updateProducto(id, data);
+            await fetchProductos();
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Error al actualizar el producto");
+            console.error("Error updating producto:", err);
+            throw err;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const deleteProducto = async (id: number) => {
+        setLoading(true);
+        setError(null);
+        try {
+            await productosService.deleteProducto(id);
+            await fetchProductos();
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Error al eliminar el producto");
+            console.error("Error deleting producto:", err);
+            throw err;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const clearError = () => {
+        setError(null);
+    };
+
+    return {
+        productos,
+        loading,
+        error,
+        fetchProductos,
+        searchProductos,
+        createProducto,
+        updateProducto,
+        deleteProducto,
+        clearError,
+    };
+}

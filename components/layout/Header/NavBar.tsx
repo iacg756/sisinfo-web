@@ -11,7 +11,7 @@ import {useIsMobile} from "@/hooks/use-mobile"
 export function NavBar() {
     const isMobile = useIsMobile()
     return (
-        <div className="border-b  w-full z-20 bg-background">
+        <div className="bg-background sticky top-0 z-50 flex w-full items-center border-b">
             <div className="flex h-16 items-center px-4 container mx-auto">
                 <NavigationMenu viewport={isMobile}>
                     <NavigationMenuList>
