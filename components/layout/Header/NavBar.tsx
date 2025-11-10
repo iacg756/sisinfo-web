@@ -6,13 +6,14 @@ import {NavigationMenu, NavigationMenuList,} from "@/components/ui/navigation-me
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
 import {ModeToggle} from "@/components/layout/Header/ModeToggle";
 
+import {useIsMobile} from "@/hooks/use-mobile"
 
 export function NavBar() {
-
+    const isMobile = useIsMobile()
     return (
         <div className="border-b  w-full z-20 bg-background">
             <div className="flex h-16 items-center px-4 container mx-auto">
-                <NavigationMenu>
+                <NavigationMenu viewport={isMobile}>
                     <NavigationMenuList>
                     </NavigationMenuList>
                 </NavigationMenu>
