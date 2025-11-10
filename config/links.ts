@@ -1,12 +1,4 @@
-import {
-    LayoutDashboard,
-    Users,
-    ShoppingBag,
-    Gift,
-    Settings,
-    PlusCircle,
-    Boxes
-} from "lucide-react";
+import {Boxes, Gift, LayoutDashboard, Settings, ShoppingBag, Users} from "lucide-react";
 
 export const navLinks = [
     {

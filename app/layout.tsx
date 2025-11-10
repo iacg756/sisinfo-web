@@ -3,6 +3,7 @@ import {Geist, Geist_Mono} from "next/font/google";
 import "./globals.css";
 import {ThemeProvider} from "@/components/layout/Header/ThemeProvider";
 import {cn} from "@/lib/utils/cn";
+import {SidebarProvider} from "@/components/ui/sidebar";
 
 
 const geist = Geist({
@@ -36,7 +37,9 @@ export default function RootLayout({
                 enableSystem
                 disableTransitionOnChange
             >
-                {children}
+                <SidebarProvider className="w-screen flex flex-col h-screen">
+                    {children}
+                </SidebarProvider>
             </ThemeProvider>
             </body>
             </html>

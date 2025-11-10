@@ -6,12 +6,16 @@ import {
     SidebarGroup,
     SidebarGroupContent,
     SidebarGroupLabel,
-    SidebarMenu, SidebarMenuButton,
+    SidebarMenu,
+    SidebarMenuButton,
     SidebarMenuItem
 } from "@/components/ui/sidebar";
-import {navLinks} from "@/config/links";
+import { navLinks } from "@/config/links";
+import { usePathname } from "next/navigation";
 
 export function AdminSidebar() {
+    const pathname = usePathname();
+
     return (
         <Sidebar>
             <SidebarContent>
@@ -21,9 +25,9 @@ export function AdminSidebar() {
                         <SidebarMenu>
                             {navLinks.map((item) => (
                                 <SidebarMenuItem key={item.label}>
-                                    <SidebarMenuButton asChild>
+                                    <SidebarMenuButton asChild isActive={pathname === item.href}>
                                         <a href={item.href}>
-                                            <item.icon/>
+                                            <item.icon className="h-4 w-4" />
                                             <span>{item.label}</span>
                                         </a>
                                     </SidebarMenuButton>
