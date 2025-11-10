@@ -1,14 +1,15 @@
 "use client";
 
-import React, {useEffect, useState} from "react";
-import {Categoria} from "@/types";
+import React, {useCallback, useEffect, useMemo, useState} from "react";
+import {Categoria, CreateCategoriaDto, UpdateCategoriaDto} from "@/types";
 import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
-import {CategoriasHeader} from "@/features/admin/categorias/components/CategoriasHeader";
-import {SearchBar} from "@/features/admin/categorias/components/SearchBar";
-import {CategoriaList} from "@/features/admin/categorias/components/CategoriaList";
+import {getColumns} from "@/features/admin/categorias/components/CategoriasTable/CategoriasTableColumns";
+import {CategoriasTable} from "@/features/admin/categorias/components/CategoriasTable/CategoriasTable";
 import {EditCategoriaDialog} from "@/features/admin/categorias/components/EditCategoriaDialog";
-import {ErrorAlert} from "@/features/admin/categorias/components/ErrorAlert";
 import {DeleteCategoriaDialog} from "@/features/admin/categorias/components/DeleteCategoriaDialog";
+import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
+import {AlertCircle} from "lucide-react";
+import {CreateCategoriaDialog} from "@/features/admin/categorias/components/CreateCategoriaDialog";
 
 export default function CategoriasManagementPage() {
     const {
@@ -16,14 +17,13 @@ export default function CategoriasManagementPage() {
         loading,
         error,
         fetchCategorias,
-        searchCategorias,
         createCategoria,
         updateCategoria,
         deleteCategoria,
-        clearError
+        clearError,
     } = useCategorias();
 
-    const [searchTerm, setSearchTerm] = useState("");
+    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [editingCategory, setEditingCategory] = useState<Categoria | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -33,17 +33,13 @@ export default function CategoriasManagementPage() {
         fetchCategorias();
     }, [fetchCategorias]);
 
-    const handleSearch = async (e: React.FormEvent) => {
-        e.preventDefault();
-        await searchCategorias(searchTerm);
+    const handleCreate = async (data: CreateCategoriaDto) => {
+        await createCategoria(data);
+        setIsCreateDialogOpen(false);
     };
 
-    const handleCreate = async (name: string, description: string) => {
-        await createCategoria(name, description);
-    };
-
-    const handleUpdate = async (id: number, name: string, description: string) => {
-        await updateCategoria(id, name, description);
+    const handleUpdate = async (id: number, data: UpdateCategoriaDto) => {
+        await updateCategoria(id, data);
         setIsEditDialogOpen(false);
         setEditingCategory(null);
     };
@@ -54,36 +50,50 @@ export default function CategoriasManagementPage() {
         setDeletingCategory(null);
     };
 
-    const handleEditClick = (category: Categoria) => {
+    const handleEditClick = useCallback((category: Categoria) => {
         setEditingCategory(category);
         setIsEditDialogOpen(true);
         clearError();
-    };
+    }, [clearError]);
 
-    const handleOpenDeleteDialog = (category: Categoria) => {
+    const handleOpenDeleteDialog = useCallback((category: Categoria) => {
         setDeletingCategory(category);
         setIsDeleteDialogOpen(true);
         clearError();
-    };
+    }, [clearError]);
+
+    const columns = useMemo(() => getColumns(handleEditClick, handleOpenDeleteDialog), [handleEditClick, handleOpenDeleteDialog]);
 
     return (
-        <div className="p-4 sm:p-6 md:p-8">
-            <CategoriasHeader loading={loading} handleCreate={handleCreate}/>
-            <SearchBar
-                searchTerm={searchTerm}
-                setSearchTerm={setSearchTerm}
-                handleSearch={handleSearch}
-                loading={loading}
-            />
+        <div className="flex-col space-y-8 p-4 sm:p-6 md:p-8 md:flex">
+            <div className="flex items-center justify-between space-y-2">
+                <div>
+                    <h2 className="text-2xl font-bold tracking-tight">Gestión de Categorías</h2>
+                    <p className="text-muted-foreground">
+                        Administra las categorías de la aplicación desde este panel.
+                    </p>
+                </div>
+            </div>
 
-            {error && <ErrorAlert message={error}/>}
+            {error && (
+                <Alert variant="destructive">
+                    <AlertCircle className="h-4 w-4"/>
+                    <AlertTitle>Error</AlertTitle>
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
+            )}
 
-            <CategoriaList
-                categorias={categorias}
+            {loading ? (
+                <p>Cargando categorías...</p>
+            ) : (
+                <CategoriasTable columns={columns} data={categorias} handleCreate={() => setIsCreateDialogOpen(true)}/>
+            )}
+
+            <CreateCategoriaDialog
+                open={isCreateDialogOpen}
+                onOpenChange={setIsCreateDialogOpen}
                 loading={loading}
-                searchTerm={searchTerm}
-                onEdit={handleEditClick}
-                onOpenDeleteDialog={handleOpenDeleteDialog}
+                handleCreate={handleCreate}
             />
 
             <EditCategoriaDialog

@@ -2,42 +2,30 @@
 
 import React, {useState} from "react";
 import {Button} from "@/components/ui/button";
-import {
-    Dialog,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from "@/components/ui/dialog";
+import {Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,} from "@/components/ui/dialog";
 import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
+import {CreateCategoriaDto} from "@/types";
 
 interface CreateCategoriaDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
     loading: boolean;
-    handleCreate: (name: string, description: string) => Promise<void>;
+    handleCreate: (data: CreateCategoriaDto) => Promise<void>;
 }
 
-export function CreateCategoriaDialog({loading, handleCreate}: CreateCategoriaDialogProps) {
-    const [open, setOpen] = useState(false);
-    const [name, setName] = useState("");
-    const [description, setDescription] = useState("");
+export function CreateCategoriaDialog({open, onOpenChange, loading, handleCreate}: CreateCategoriaDialogProps) {
+    const [nombre, setNombre] = useState("");
+    const [descripcion, setDescripcion] = useState("");
 
     const onCreate = async () => {
-        await handleCreate(name, description);
-        // Only close if handleCreate was successful, which we can't know from here directly.
-        // The parent component will control the error state. If no error, we assume success.
-        // A better approach might be for handleCreate to return a boolean.
-        setName("");
-        setDescription("");
-        setOpen(false);
+        await handleCreate({nombre, descripcion});
+        setNombre("");
+        setDescripcion("");
     };
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button>Crear Nueva Categoría</Button>
-            </DialogTrigger>
+        <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
                     <DialogTitle>Crear Nueva Categoría</DialogTitle>
@@ -49,8 +37,8 @@ export function CreateCategoriaDialog({loading, handleCreate}: CreateCategoriaDi
                         </Label>
                         <Input
                             id="name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
+                            value={nombre}
+                            onChange={(e) => setNombre(e.target.value)}
                             className="col-span-3"
                             placeholder="Ej. Electrónicos"
                         />
@@ -61,8 +49,8 @@ export function CreateCategoriaDialog({loading, handleCreate}: CreateCategoriaDi
                         </Label>
                         <Input
                             id="description"
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
+                            value={descripcion}
+                            onChange={(e) => setDescripcion(e.target.value)}
                             className="col-span-3"
                             placeholder="Ej. Dispositivos y gadgets"
                         />

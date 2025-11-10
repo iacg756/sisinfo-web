@@ -1,7 +1,7 @@
 "use client";
 
 import {useCallback, useState} from "react";
-import {Categoria} from "@/types";
+import {Categoria, CreateCategoriaDto, UpdateCategoriaDto} from "@/types";
 import {categoriasService} from "@/features/admin/categorias/services/categorias.service";
 
 export function useCategorias() {
@@ -41,7 +41,8 @@ export function useCategorias() {
         }
     };
 
-    const createCategoria = async (name: string, description: string) => {
+    const createCategoria = async (data: CreateCategoriaDto) => {
+        const {nombre: name, descripcion: description} = data;
         if (!name.trim() || !description.trim()) {
             setError("El nombre y la descripción no pueden estar vacíos");
             return;
@@ -60,9 +61,10 @@ export function useCategorias() {
         }
     };
 
-    const updateCategoria = async (id: number, name: string, description: string) => {
-        if (!name.trim() || !description.trim()) {
-            setError("El nombre y la descripción no pueden estar vacíos");
+    const updateCategoria = async (id: number, data: UpdateCategoriaDto) => {
+        const {nombre: name, descripcion: description} = data;
+        if (!name?.trim() && !description?.trim()) {
+            setError("El nombre o la descripción no puede");
             return;
         }
         setLoading(true);

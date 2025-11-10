@@ -52,7 +52,6 @@ export function UsuariosTableToolbar<TData>({table, filterOptions, handleCreate}
             </div>
             <div className="flex items-center space-x-2">
                 <Button
-                    variant="outline"
                     size="sm"
                     className="ml-auto hidden h-8 lg:flex"
                     onClick={handleCreate}

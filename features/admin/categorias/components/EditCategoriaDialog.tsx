@@ -1,7 +1,7 @@
 "use client";
 
 import React, {useEffect, useState} from "react";
-import {Categoria} from "@/types";
+import {Categoria, UpdateCategoriaDto} from "@/types";
 import {Button} from "@/components/ui/button";
 import {
     Dialog,
@@ -18,23 +18,23 @@ interface EditCategoriaDialogProps {
     onOpenChange: (open: boolean) => void;
     category: Categoria | null;
     loading: boolean;
-    handleUpdate: (id: number, name: string, description: string) => Promise<void>;
+    handleUpdate: (id: number, data: UpdateCategoriaDto) => Promise<void>;
 }
 
 export function EditCategoriaDialog({open, onOpenChange, category, loading, handleUpdate}: EditCategoriaDialogProps) {
-    const [name, setName] = useState("");
-    const [description, setDescription] = useState("");
+    const [nombre, setNombre] = useState("");
+    const [descripcion, setDescripcion] = useState("");
 
     useEffect(() => {
         if (category) {
-            setName(category.nombre);
-            setDescription(category.descripcion);
+            setNombre(category.nombre);
+            setDescripcion(category.descripcion);
         }
     }, [category]);
 
     const onUpdate = async () => {
         if (category) {
-            await handleUpdate(category.id, name, description);
+            await handleUpdate(category.id, {nombre, descripcion});
         }
     };
 
@@ -51,8 +51,8 @@ export function EditCategoriaDialog({open, onOpenChange, category, loading, hand
                         </Label>
                         <Input
                             id="edit-name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
+                            value={nombre}
+                            onChange={(e) => setNombre(e.target.value)}
                             className="col-span-3"
                             disabled={loading}
                         />
@@ -63,8 +63,8 @@ export function EditCategoriaDialog({open, onOpenChange, category, loading, hand
                         </Label>
                         <Input
                             id="edit-description"
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
+                            value={descripcion}
+                            onChange={(e) => setDescripcion(e.target.value)}
                             className="col-span-3"
                             disabled={loading}
                         />
