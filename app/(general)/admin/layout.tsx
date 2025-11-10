@@ -1,4 +1,6 @@
 import type {Metadata} from "next";
+import {AdminSidebar} from "@/components/layout/AdminSidebar/AdminSidebar";
+import {SidebarProvider} from "@/components/ui/sidebar";
 
 export const metadata: Metadata = {
     title: "Administrador - Mercado Lite",
@@ -11,8 +13,11 @@ export default function AdminLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <>
-            {children}
-        </>
+        <SidebarProvider>
+            <AdminSidebar/>
+            <main className="w-full">
+                {children}
+            </main>
+        </SidebarProvider>
     );
 }
