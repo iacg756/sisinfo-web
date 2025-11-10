@@ -1,15 +1,9 @@
 import type {Metadata} from "next";
-import "../globals.css";
 import {NavBar} from "@/components/layout/Header/NavBar";
 
-export const metadata: Metadata = {
-    title: "Administrador - Mercado Lite",
-    description: "Seccion de adminstrador.",
-};
-
-export default function RootLayout({
-                                       children,
-                                   }: Readonly<{
+export default function GeneralLayout({
+                                          children,
+                                      }: Readonly<{
     children: React.ReactNode;
 }>) {
     return (
