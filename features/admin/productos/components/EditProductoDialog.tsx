@@ -71,6 +71,17 @@ export function EditProductoDialog({
         }
     };
 
+    const isFormInvalid = !codigo.trim() || !nombre.trim() || precio <= 0 || !categoriaId || stock < 0 || umbral < 0 || (
+        codigo.trim() === producto?.codigo &&
+        nombre.trim() === producto?.nombre &&
+        descripcion.trim() === (producto?.descripcion || "") &&
+        precio === Number(producto?.precio) &&
+        stock === producto?.stock &&
+        umbral === producto?.umbral_minimo &&
+        disponibilidad === producto?.estado_disponibilidad &&
+        categoriaId === producto?.categoria.id
+    );
+
     return (
         <FormDialog
             open={open}
@@ -81,7 +92,7 @@ export function EditProductoDialog({
             submitText="Actualizar"
             loadingText="Actualizando..."
             onCancel={() => onOpenChange(false)}
-            submitDisabled={!categoriaId}
+            submitDisabled={isFormInvalid}
         >
             <FormInput
                 id="codigo"

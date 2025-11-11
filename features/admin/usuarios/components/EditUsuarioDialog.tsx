@@ -51,6 +51,15 @@ export function EditUsuarioDialog({ open, onOpenChange, usuario, loading, roles,
         }
     };
 
+    const isFormInvalid = !formData.nombre?.trim() || !formData.email?.trim() || !formData.ci?.trim() || !formData.telefono?.toString().trim() || !formData.direccion?.trim() || !formData.rolId || (
+        formData.nombre.trim() === usuario?.nombre &&
+        formData.email.trim() === usuario?.email &&
+        formData.ci.trim() === usuario?.ci &&
+        formData.telefono.toString().trim() === usuario?.telefono &&
+        formData.direccion.trim() === usuario?.direccion &&
+        formData.rolId === usuario?.rol.id
+    );
+
     return (
         <FormDialog
             open={open}
@@ -61,11 +70,12 @@ export function EditUsuarioDialog({ open, onOpenChange, usuario, loading, roles,
             submitText="Actualizar"
             loadingText="Actualizando..."
             onCancel={() => onOpenChange(false)}
+            submitDisabled={isFormInvalid}
         >
             <FormInput id="nombre" label="Nombre" value={formData.nombre || ''} onChange={handleChange} disabled={loading} />
             <FormInput id="email" label="Email" value={formData.email || ''} onChange={handleChange} disabled={loading} />
             <FormInput id="ci" label="CI" value={formData.ci || ''} onChange={handleChange} disabled={loading} />
-            <FormInput id="telefono" label="Teléfono" value={formData.telefono || ''} onChange={handleChange} disabled={loading} />
+            <FormInput id="telefono" label="Teléfono" value={formData.telefono?.toString() || ''} onChange={handleChange} disabled={loading} />
             <FormInput id="direccion" label="Dirección" value={formData.direccion || ''} onChange={handleChange} disabled={loading} />
             <FormSelect
                 id="rolId"

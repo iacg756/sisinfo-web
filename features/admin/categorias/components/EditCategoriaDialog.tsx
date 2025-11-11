@@ -30,6 +30,14 @@ export function EditCategoriaDialog({open, onOpenChange, category, loading, hand
         }
     };
 
+    const isFormInvalid = !nombre.trim() || !descripcion.trim() || (nombre.trim() === category?.nombre && descripcion.trim() === (category?.descripcion || ""));
+
+    console.log(
+        nombre.trim(),
+        category?.nombre,
+        descripcion.trim(),
+        category?.descripcion
+    )
     return (
         <FormDialog
             open={open}
@@ -40,6 +48,7 @@ export function EditCategoriaDialog({open, onOpenChange, category, loading, hand
             submitText="Actualizar"
             loadingText="Actualizando..."
             onCancel={() => onOpenChange(false)}
+            submitDisabled={isFormInvalid}
         >
             <FormInput
                 id="edit-name"

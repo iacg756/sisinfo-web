@@ -42,6 +42,14 @@ export function EditLoteDialog({
         }
     };
 
+    const getOriginalFechaVencimiento = () => lote?.fechaVencimiento ? new Date(lote.fechaVencimiento).toISOString().split('T')[0] : "";
+
+    const isFormInvalid = !codigoLote.trim() || cantidad <= 0 || (
+        codigoLote.trim() === lote?.codigoLote &&
+        cantidad === lote?.cantidad &&
+        fechaVencimiento === getOriginalFechaVencimiento()
+    );
+
     return (
         <FormDialog
             open={open}
@@ -52,6 +60,7 @@ export function EditLoteDialog({
             submitText="Actualizar Lote"
             loadingText="Actualizando..."
             onCancel={() => onOpenChange(false)}
+            submitDisabled={isFormInvalid}
         >
             <FormInput
                 id="producto"

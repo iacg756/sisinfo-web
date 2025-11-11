@@ -1,11 +1,11 @@
 "use client";
 
-import React, {useMemo, useState} from "react";
-import {Categoria, CreateProductoDto} from "@/types";
-import {FormDialog} from "@/components/shared/Dialogs/FormDialog";
-import {FormInput} from "@/components/shared/Form/FormInput";
-import {FormTextarea} from "@/components/shared/Form/FormTextarea";
-import {FormSelect} from "@/components/shared/Form/FormSelect";
+import React, { useMemo, useState } from "react";
+import { Categoria, CreateProductoDto } from "@/types";
+import { FormDialog } from "@/components/shared/Dialogs/FormDialog";
+import { FormInput } from "@/components/shared/Form/FormInput";
+import { FormTextarea } from "@/components/shared/Form/FormTextarea";
+import { FormSelect } from "@/components/shared/Form/FormSelect";
 
 interface CreateProductoDialogProps {
     open: boolean;
@@ -16,12 +16,12 @@ interface CreateProductoDialogProps {
 }
 
 export function CreateProductoDialog({
-                                         open,
-                                         onOpenChange,
-                                         categorias,
-                                         loading,
-                                         handleCreate
-                                     }: CreateProductoDialogProps) {
+    open,
+    onOpenChange,
+    categorias,
+    loading,
+    handleCreate
+}: CreateProductoDialogProps) {
     const [codigo, setCodigo] = useState("");
     const [nombre, setNombre] = useState("");
     const [descripcion, setDescripcion] = useState("");
@@ -32,13 +32,13 @@ export function CreateProductoDialog({
     const [categoriaId, setCategoriaId] = useState<number | null>(null);
 
     const categoriaOptions = useMemo(() =>
-            categorias.map(c => ({value: c.id.toString(), label: c.nombre})),
+        categorias.map(c => ({ value: c.id.toString(), label: c.nombre })),
         [categorias]
     );
 
     const disponibilidadOptions = [
-        {value: "disponible", label: "Disponible"},
-        {value: "agotado", label: "Agotado"},
+        { value: "disponible", label: "Disponible" },
+        { value: "agotado", label: "Agotado" },
     ];
 
     const onCreate = async () => {
@@ -64,6 +64,8 @@ export function CreateProductoDialog({
         }
     };
 
+    const isFormInvalid = !codigo.trim() || !nombre.trim() || precio <= 0 || !categoriaId || stock < 0 || umbral < 0;
+
     return (
         <FormDialog
             open={open}
@@ -73,7 +75,7 @@ export function CreateProductoDialog({
             loading={loading}
             submitText="Crear Producto"
             loadingText="Creando..."
-            submitDisabled={!categoriaId}
+            submitDisabled={isFormInvalid}
         >
             <FormInput
                 id="codigo"

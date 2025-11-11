@@ -46,6 +46,8 @@ export function CreateLoteDialog({
         }
     };
 
+    const isFormInvalid = !productoId || !codigoLote.trim() || cantidad <= 0;
+
     return (
         <FormDialog
             open={open}
@@ -55,7 +57,7 @@ export function CreateLoteDialog({
             loading={loading}
             submitText="Crear Lote"
             loadingText="Creando..."
-            submitDisabled={!productoId}
+            submitDisabled={isFormInvalid}
         >
             <FormCombobox
                 id="producto"

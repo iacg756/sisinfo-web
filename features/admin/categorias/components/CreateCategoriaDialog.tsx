@@ -22,6 +22,8 @@ export function CreateCategoriaDialog({ open, onOpenChange, loading, handleCreat
         setDescripcion("");
     };
 
+    const isFormInvalid = !nombre.trim() || !descripcion.trim();
+
     return (
         <FormDialog
             open={open}
@@ -31,6 +33,7 @@ export function CreateCategoriaDialog({ open, onOpenChange, loading, handleCreat
             loading={loading}
             submitText="Crear Categoría"
             loadingText="Creando..."
+            submitDisabled={isFormInvalid}
         >
             <FormInput
                 id="name"

@@ -51,6 +51,8 @@ export function CreateUsuarioDialog({ open, onOpenChange, loading, roles, handle
         await handleCreate(formData);
     };
 
+    const isFormInvalid = !formData.nombre.trim() || !formData.email.trim() || !formData.password.trim() || !formData.ci.trim() || !formData.telefono.trim() || !formData.direccion.trim() || formData.rolId === 0;
+
     return (
         <FormDialog
             open={open}
@@ -61,7 +63,7 @@ export function CreateUsuarioDialog({ open, onOpenChange, loading, roles, handle
             submitText="Crear Usuario"
             loadingText="Creando..."
             onCancel={() => onOpenChange(false)}
-            submitDisabled={formData.rolId === 0}
+            submitDisabled={isFormInvalid}
         >
             <FormInput id="nombre" label="Nombre" value={formData.nombre} onChange={handleChange} disabled={loading} />
             <FormInput id="email" label="Email" type="email" value={formData.email} onChange={handleChange} disabled={loading} />
