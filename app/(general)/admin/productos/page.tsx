@@ -4,7 +4,9 @@ import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {Producto, CreateProductoDto, UpdateProductoDto, Lote, CreateLoteDto, UpdateLoteDto} from "@/types";
 import {useProductos} from "@/features/admin/productos/hooks/useProductos";
 import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
-import {getColumns as getProductoColumns} from "@/features/admin/productos/components/ProductosTable/ProductosTableColumns";
+import {
+    getColumns as getProductoColumns
+} from "@/features/admin/productos/components/ProductosTable/ProductosTableColumns";
 import {ProductosTable} from "@/features/admin/productos/components/ProductosTable/ProductosTable";
 import {EditProductoDialog} from "@/features/admin/productos/components/EditProductoDialog";
 import {DeleteProductoDialog} from "@/features/admin/productos/components/DeleteProductoDialog";
@@ -73,6 +75,7 @@ export default function ProductosManagementPage() {
         await updateProducto(id, data);
         setIsEditProductoDialogOpen(false);
         setEditingProducto(null);
+        fetchLotes()
     };
 
     const handleDeleteProducto = async (id: number) => {

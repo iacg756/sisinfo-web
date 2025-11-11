@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import {NavigationMenu, NavigationMenuList,} from "@/components/ui/navigation-menu"
+import {NavigationMenu, NavigationMenuItem, NavigationMenuList,} from "@/components/ui/navigation-menu"
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
 import {ModeToggle} from "@/components/layout/Header/ModeToggle";
 
@@ -15,6 +15,9 @@ export function NavBar() {
             <div className="flex h-16 items-center px-4 container mx-auto">
                 <NavigationMenu viewport={isMobile}>
                     <NavigationMenuList>
+                        <NavigationMenuItem>
+                            Mercado Lite
+                        </NavigationMenuItem>
                     </NavigationMenuList>
                 </NavigationMenu>
                 <div className="ml-auto flex items-center space-x-4">
