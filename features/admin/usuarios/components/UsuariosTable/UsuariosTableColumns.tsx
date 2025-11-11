@@ -57,7 +57,7 @@ export const getColumns = (
         id: "rol",
         header: "Rol",
         filterFn: (row, id, value) => {
-            return value.includes(row.getValue(id))
+            return value.includes(row.getValue(id));
         },
     },
     {

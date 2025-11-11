@@ -86,18 +86,18 @@ export function DataTableFacetedFilter<TData, TValue>({
                 <Command>
                     <CommandInput placeholder={title}/>
                     <CommandList>
-                        <CommandEmpty>No results found.</CommandEmpty>
+                        <CommandEmpty>Sin resultados.</CommandEmpty>
                         <CommandGroup>
                             {options.map((option) => {
-                                const isSelected = selectedValues.has(option.label)
+                                const isSelected = selectedValues.has(option.value)
                                 return (
                                     <CommandItem
                                         key={option.label}
                                         onSelect={() => {
                                             if (isSelected) {
-                                                selectedValues.delete(option.label)
+                                                selectedValues.delete(option.value)
                                             } else {
-                                                selectedValues.add(option.label)
+                                                selectedValues.add(option.value)
                                             }
                                             const filterValues = Array.from(selectedValues)
                                             column?.setFilterValue(

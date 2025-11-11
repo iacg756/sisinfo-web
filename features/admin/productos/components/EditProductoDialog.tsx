@@ -32,30 +32,39 @@ export function EditProductoDialog({
                                        loading,
                                        handleUpdate
                                    }: EditProductoDialogProps) {
+    const [codigo, setCodigo] = useState("");
     const [nombre, setNombre] = useState("");
     const [descripcion, setDescripcion] = useState<string>("");
     const [precio, setPrecio] = useState(0);
-    const [disponibilidad, setDisponibilidad] = useState("");
-    const [categoria, setCategoria] = useState<string | null>(null);
+    const [stock, setStock] = useState(0);
+    const [umbral, setUmbral] = useState(0);
+    const [disponibilidad, setDisponibilidad] = useState<"disponible" | "agotado">("disponible");
+    const [categoriaId, setCategoriaId] = useState<number | null>(null);
 
     useEffect(() => {
         if (producto) {
+            setCodigo(producto.codigo);
             setNombre(producto.nombre);
             setDescripcion(producto.descripcion || "");
-            setPrecio(producto.precio);
+            setPrecio(Number(producto.precio));
+            setStock(producto.stock);
+            setUmbral(producto.umbral_minimo);
             setDisponibilidad(producto.estado_disponibilidad);
-            setCategoria(producto.categoria.nombre);
+            setCategoriaId(producto.categoria.id);
         }
     }, [producto]);
 
     const onUpdate = async () => {
-        if (producto && categoria) {
+        if (producto && categoriaId) {
             await handleUpdate(producto.id, {
+                codigo,
                 nombre,
                 descripcion,
                 precio,
                 estado_disponibilidad: disponibilidad,
-                categoria
+                categoriaId,
+                stock,
+                umbral_minimo: umbral,
             });
         }
     };
@@ -67,6 +76,18 @@ export function EditProductoDialog({
                     <DialogTitle>Editar Producto</DialogTitle>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="codigo" className="text-right">
+                            Codigo
+                        </Label>
+                        <Input
+                            id="codigo"
+                            value={codigo}
+                            onChange={(e) => setCodigo(e.target.value)}
+                            className="col-span-3"
+                            placeholder="Ej. 882949122"
+                        />
+                    </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="edit-name" className="text-right">
                             Nombre
@@ -110,7 +131,7 @@ export function EditProductoDialog({
                         </Label>
                         <Select
                             value={disponibilidad?.toString()}
-                            onValueChange={(value) => setDisponibilidad(value)}
+                            onValueChange={(value: "disponible" | "agotado") => setDisponibilidad(value)}
                         >
                             <SelectTrigger className="col-span-3">
                                 <SelectValue placeholder="Selecciona una opción"/>
@@ -130,20 +151,44 @@ export function EditProductoDialog({
                             Categoría
                         </Label>
                         <Select
-                            value={categoria?.toString()}
-                            onValueChange={(value) => setCategoria(value)}
+                            value={categoriaId?.toString()}
+                            onValueChange={(value) => setCategoriaId(parseInt(value))}
                         >
                             <SelectTrigger className="col-span-3">
                                 <SelectValue placeholder="Selecciona una categoría"/>
                             </SelectTrigger>
                             <SelectContent>
                                 {categorias.map((categoria) => (
-                                    <SelectItem key={categoria.id} value={categoria.nombre}>
+                                    <SelectItem key={categoria.id} value={categoria.id.toString()}>
                                         {categoria.nombre}
                                     </SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="stock" className="text-right">
+                            Stock Inicial
+                        </Label>
+                        <Input
+                            id="stock"
+                            type="number"
+                            value={stock}
+                            onChange={(e) => setStock(Number(e.target.value))}
+                            className="col-span-3"
+                        />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="umbral" className="text-right">
+                            Umbral Mínimo
+                        </Label>
+                        <Input
+                            id="umbral"
+                            type="number"
+                            value={umbral}
+                            onChange={(e) => setUmbral(Number(e.target.value))}
+                            className="col-span-3"
+                        />
                     </div>
                 </div>
                 <DialogFooter>

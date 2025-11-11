@@ -34,8 +34,8 @@ export const getColumns = (
         header: "ID",
     },
     {
-        accessorKey: "sku",
-        header: "SKU",
+        accessorKey: "codigo",
+        header: "Código",
     },
     {
         accessorKey: "nombre",
@@ -70,6 +70,14 @@ export const getColumns = (
         filterFn: (row, id, value) => {
             return value.includes(row.getValue(id))
         }
+    },
+    {
+        accessorKey: "stock",
+        header: "Stock",
+    },
+    {
+        accessorKey: "umbral_minimo",
+        header: "Umbral Mínimo",
     },
     {
         id: "actions",

@@ -1,7 +1,11 @@
 export interface UpdateProductoDto {
+    codigo: string;
     nombre: string;
-    descripcion: string;
+    descripcion?: string;
     precio: number;
-    categoria: string;
-    estado_disponibilidad: string;
+    foto_url?: string;
+    estado_disponibilidad: 'disponible' | 'agotado';
+    categoriaId: number;
+    stock: number;
+    umbral_minimo: number;
 }

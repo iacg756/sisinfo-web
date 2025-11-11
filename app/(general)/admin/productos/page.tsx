@@ -1,16 +1,16 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Producto, CreateProductoDto, UpdateProductoDto } from "@/types";
-import { useProductos } from "@/features/admin/productos/hooks/useProductos";
-import { useCategorias } from "@/features/admin/categorias/hooks/useCategorias";
-import { getColumns } from "@/features/admin/productos/components/ProductosTable/ProductosTableColumns";
-import { ProductosTable } from "@/features/admin/productos/components/ProductosTable/ProductosTable";
-import { EditProductoDialog } from "@/features/admin/productos/components/EditProductoDialog";
-import { DeleteProductoDialog } from "@/features/admin/productos/components/DeleteProductoDialog";
-import { CreateProductoDialog } from "@/features/admin/productos/components/CreateProductoDialog";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
+import React, {useCallback, useEffect, useMemo, useState} from "react";
+import {Producto, CreateProductoDto, UpdateProductoDto} from "@/types";
+import {useProductos} from "@/features/admin/productos/hooks/useProductos";
+import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
+import {getColumns} from "@/features/admin/productos/components/ProductosTable/ProductosTableColumns";
+import {ProductosTable} from "@/features/admin/productos/components/ProductosTable/ProductosTable";
+import {EditProductoDialog} from "@/features/admin/productos/components/EditProductoDialog";
+import {DeleteProductoDialog} from "@/features/admin/productos/components/DeleteProductoDialog";
+import {CreateProductoDialog} from "@/features/admin/productos/components/CreateProductoDialog";
+import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
+import {AlertCircle} from "lucide-react";
 
 export default function ProductosManagementPage() {
     const {
@@ -72,12 +72,12 @@ export default function ProductosManagementPage() {
     const columns = useMemo(() => getColumns(handleEditClick, handleOpenDeleteDialog), [handleEditClick, handleOpenDeleteDialog]);
 
     const categoriaFilterOptions = useMemo(() => {
-        return categorias.map(categoria => ({ label: categoria.nombre, value: categoria.nombre }));
+        return categorias.map(categoria => ({label: categoria.nombre, value: categoria.nombre}));
     }, [categorias]);
 
     const disponibilidadFilterOptions = [
-        { label: "Disponible", value: "Disponible" },
-        { label: "Agotado", value: "Agotado" },
+        {label: "Disponible", value: "disponible"},
+        {label: "Agotado", value: "agotado"},
     ];
 
     return (
@@ -93,7 +93,7 @@ export default function ProductosManagementPage() {
 
             {productosError && (
                 <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4" />
+                    <AlertCircle className="h-4 w-4"/>
                     <AlertTitle>Error</AlertTitle>
                     <AlertDescription>{productosError}</AlertDescription>
                 </Alert>

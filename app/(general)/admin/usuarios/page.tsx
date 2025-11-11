@@ -51,7 +51,7 @@ export default function UsuariosManagementPage() {
 
     useEffect(() => {
         if (roles.length > 0) {
-            setFilterOptions(roles.map(role => ({label: role.nombre, value: role.id.toString()})));
+            setFilterOptions(roles.map(role => ({label: role.nombre, value: role.nombre})));
         }
     }, [roles]);
 
