@@ -1,11 +1,6 @@
-import type {Metadata} from "next";
 import {AdminSidebar} from "@/components/layout/AdminSidebar/AdminSidebar";
 import {SidebarInset, SidebarTrigger} from "@/components/ui/sidebar";
 
-export const metadata: Metadata = {
-    title: "Administrador - Mercado Lite",
-    description: "Seccion de adminstrador.",
-};
 
 export default function AdminLayout({
                                         children,
@@ -16,8 +11,8 @@ export default function AdminLayout({
         <>
             <AdminSidebar/>
             <SidebarInset>
-                <SidebarTrigger className="w-10 h-10 mt-2 ml-2 bg-background fixed"/>
-                <div className="h-5"></div>
+                <div className="h-10 md:hidden"></div>
+                <SidebarTrigger variant="secondary" className="fixed w-10 h-10 mt-2 ml-2 md:hidden"/>
                 {children}
             </SidebarInset>
         </>

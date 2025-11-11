@@ -30,7 +30,7 @@ export default function RootLayout({
         <>
             <html lang="es" suppressHydrationWarning className={cn(geist.variable, geistMono.variable)}>
             <head/>
-            <body className="[--header-height:calc(--spacing(14))]">
+            <body className="[--header-height:calc(--spacing(16))]">
             <ThemeProvider
                 attribute="class"
                 defaultTheme="system"

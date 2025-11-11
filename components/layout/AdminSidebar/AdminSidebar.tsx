@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/sidebar";
 import {navLinks} from "@/config/links";
 import {usePathname} from "next/navigation";
+import {CustomSidebarTrigger} from "@/components/layout/AdminSidebar/CustomSidebarTrigger";
+import {Separator} from "@/components/ui/separator";
 
 export function AdminSidebar() {
     const pathname = usePathname();
@@ -19,9 +21,11 @@ export function AdminSidebar() {
     return (
         <Sidebar collapsible="icon" className="top-(--header-height) h-[calc(100svh-var(--header-height))]!">
             <SidebarContent>
-                <SidebarGroup className="mt-2">
+                <SidebarGroup>
                     <SidebarGroupLabel><strong>Administrador</strong></SidebarGroupLabel>
                     <SidebarGroupContent>
+                        <CustomSidebarTrigger/>
+                        <Separator className={"my-2"}/>
                         <SidebarMenu>
                             {navLinks.map((item) => (
                                 <SidebarMenuItem key={item.label}>
