@@ -1,18 +1,8 @@
 "use client";
 
 import React from "react";
-import {Usuario} from "@/types";
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import {Button} from "@/components/ui/button";
+import { Usuario } from "@/types";
+import { ConfirmationDialog } from "@/components/shared/Dialogs/ConfirmationDialog";
 
 interface DeleteUsuarioDialogProps {
     open: boolean;
@@ -23,37 +13,35 @@ interface DeleteUsuarioDialogProps {
 }
 
 export function DeleteUsuarioDialog({
-                                          open,
-                                          onOpenChange,
-                                          usuario,
-                                          loading,
-                                          handleDelete
-                                      }: DeleteUsuarioDialogProps) {
+    open,
+    onOpenChange,
+    usuario,
+    loading,
+    handleDelete
+}: DeleteUsuarioDialogProps) {
     const onDelete = async () => {
         if (usuario) {
             await handleDelete(usuario.id);
         }
     };
 
+    const description = (
+        <>
+            Esta acción no se puede deshacer. Esto eliminará permanentemente al usuario{" "}
+            <span className="font-bold">{usuario?.nombre}</span>.
+        </>
+    );
+
     return (
-        <AlertDialog open={open} onOpenChange={onOpenChange}>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        Esta acción no se puede deshacer. Esto eliminará permanentemente al usuario
-                        <span className="font-bold"> {usuario?.nombre}</span>.
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel disabled={loading}>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction onClick={onDelete} disabled={loading} asChild>
-                        <Button variant="destructive">
-                            {loading ? "Eliminando..." : "Eliminar"}
-                        </Button>
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+        <ConfirmationDialog
+            open={open}
+            onOpenChange={onOpenChange}
+            title="¿Estás seguro?"
+            description={description}
+            onConfirm={onDelete}
+            loading={loading}
+            confirmText="Eliminar"
+            loadingText="Eliminando..."
+        />
     );
 }

@@ -1,11 +1,9 @@
 "use client";
 
-import React, {useState} from "react";
-import {Button} from "@/components/ui/button";
-import {Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,} from "@/components/ui/dialog";
-import {Input} from "@/components/ui/input";
-import {Label} from "@/components/ui/label";
-import {CreateCategoriaDto} from "@/types";
+import React, { useState } from "react";
+import { CreateCategoriaDto } from "@/types";
+import { FormDialog } from "@/components/shared/Dialogs/FormDialog";
+import { FormInput } from "@/components/shared/Form/FormInput";
 
 interface CreateCategoriaDialogProps {
     open: boolean;
@@ -14,54 +12,42 @@ interface CreateCategoriaDialogProps {
     handleCreate: (data: CreateCategoriaDto) => Promise<void>;
 }
 
-export function CreateCategoriaDialog({open, onOpenChange, loading, handleCreate}: CreateCategoriaDialogProps) {
+export function CreateCategoriaDialog({ open, onOpenChange, loading, handleCreate }: CreateCategoriaDialogProps) {
     const [nombre, setNombre] = useState("");
     const [descripcion, setDescripcion] = useState("");
 
     const onCreate = async () => {
-        await handleCreate({nombre, descripcion});
+        await handleCreate({ nombre, descripcion });
         setNombre("");
         setDescripcion("");
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                    <DialogTitle>Crear Nueva Categoría</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="name" className="text-right">
-                            Nombre
-                        </Label>
-                        <Input
-                            id="name"
-                            value={nombre}
-                            onChange={(e) => setNombre(e.target.value)}
-                            className="col-span-3"
-                            placeholder="Ej. Electrónicos"
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="description" className="text-right">
-                            Descripción
-                        </Label>
-                        <Input
-                            id="description"
-                            value={descripcion}
-                            onChange={(e) => setDescripcion(e.target.value)}
-                            className="col-span-3"
-                            placeholder="Ej. Dispositivos y gadgets"
-                        />
-                    </div>
-                </div>
-                <DialogFooter>
-                    <Button onClick={onCreate} disabled={loading}>
-                        {loading ? "Creando..." : "Crear Categoría"}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+        <FormDialog
+            open={open}
+            onOpenChange={onOpenChange}
+            title="Crear Nueva Categoría"
+            onSubmit={onCreate}
+            loading={loading}
+            submitText="Crear Categoría"
+            loadingText="Creando..."
+        >
+            <FormInput
+                id="name"
+                label="Nombre"
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                placeholder="Ej. Electrónicos"
+                disabled={loading}
+            />
+            <FormInput
+                id="description"
+                label="Descripción"
+                value={descripcion}
+                onChange={(e) => setDescripcion(e.target.value)}
+                placeholder="Ej. Dispositivos y gadgets"
+                disabled={loading}
+            />
+        </FormDialog>
     );
 }

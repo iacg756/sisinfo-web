@@ -2,17 +2,7 @@
 
 import React from "react";
 import { Producto } from "@/types";
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { ConfirmationDialog } from "@/components/shared/Dialogs/ConfirmationDialog";
 
 interface DeleteProductoDialogProps {
     open: boolean;
@@ -35,25 +25,23 @@ export function DeleteProductoDialog({
         }
     };
 
+    const description = (
+        <>
+            Esta acción no se puede deshacer. Esto eliminará permanentemente el producto{" "}
+            <span className="font-bold">{producto?.nombre}</span>.
+        </>
+    );
+
     return (
-        <AlertDialog open={open} onOpenChange={onOpenChange}>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        Esta acción no se puede deshacer. Esto eliminará permanentemente el producto
-                        <span className="font-bold"> {producto?.nombre}</span>.
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel disabled={loading}>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction onClick={onDelete} disabled={loading} asChild>
-                        <Button variant="destructive">
-                            {loading ? "Eliminando..." : "Eliminar"}
-                        </Button>
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+        <ConfirmationDialog
+            open={open}
+            onOpenChange={onOpenChange}
+            title="¿Estás seguro?"
+            description={description}
+            onConfirm={onDelete}
+            loading={loading}
+            confirmText="Eliminar"
+            loadingText="Eliminando..."
+        />
     );
 }

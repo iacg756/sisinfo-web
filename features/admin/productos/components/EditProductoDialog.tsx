@@ -1,19 +1,11 @@
 "use client";
 
-import React, {useEffect, useState} from "react";
-import {Categoria, Producto, UpdateProductoDto} from "@/types";
-import {Button} from "@/components/ui/button";
-import {
-    Dialog,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
-import {Input} from "@/components/ui/input";
-import {Label} from "@/components/ui/label";
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
-import {Textarea} from "@/components/ui/textarea";
+import React, { useEffect, useMemo, useState } from "react";
+import { Categoria, Producto, UpdateProductoDto } from "@/types";
+import { FormDialog } from "@/components/shared/Dialogs/FormDialog";
+import { FormInput } from "@/components/shared/Form/FormInput";
+import { FormTextarea } from "@/components/shared/Form/FormTextarea";
+import { FormSelect } from "@/components/shared/Form/FormSelect";
 
 interface EditProductoDialogProps {
     open: boolean;
@@ -25,13 +17,13 @@ interface EditProductoDialogProps {
 }
 
 export function EditProductoDialog({
-                                       open,
-                                       onOpenChange,
-                                       producto,
-                                       categorias,
-                                       loading,
-                                       handleUpdate
-                                   }: EditProductoDialogProps) {
+    open,
+    onOpenChange,
+    producto,
+    categorias,
+    loading,
+    handleUpdate
+}: EditProductoDialogProps) {
     const [codigo, setCodigo] = useState("");
     const [nombre, setNombre] = useState("");
     const [descripcion, setDescripcion] = useState<string>("");
@@ -40,6 +32,16 @@ export function EditProductoDialog({
     const [umbral, setUmbral] = useState(0);
     const [disponibilidad, setDisponibilidad] = useState<"disponible" | "agotado">("disponible");
     const [categoriaId, setCategoriaId] = useState<number | null>(null);
+
+    const categoriaOptions = useMemo(() =>
+        categorias.map(c => ({ value: c.id.toString(), label: c.nombre })),
+        [categorias]
+    );
+
+    const disponibilidadOptions = [
+        { value: "disponible", label: "Disponible" },
+        { value: "agotado", label: "Agotado" },
+    ];
 
     useEffect(() => {
         if (producto) {
@@ -70,136 +72,81 @@ export function EditProductoDialog({
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                    <DialogTitle>Editar Producto</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="codigo" className="text-right">
-                            Codigo
-                        </Label>
-                        <Input
-                            id="codigo"
-                            value={codigo}
-                            onChange={(e) => setCodigo(e.target.value)}
-                            className="col-span-3"
-                            placeholder="Ej. 882949122"
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="edit-name" className="text-right">
-                            Nombre
-                        </Label>
-                        <Input
-                            id="edit-name"
-                            value={nombre}
-                            onChange={(e) => setNombre(e.target.value)}
-                            className="col-span-3"
-                            disabled={loading}
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="edit-description" className="text-right">
-                            Descripción
-                        </Label>
-                        <Textarea
-                            id="edit-description"
-                            value={descripcion}
-                            onChange={(e) => setDescripcion(e.target.value)}
-                            className="col-span-3"
-                            disabled={loading}
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="edit-price" className="text-right">
-                            Precio
-                        </Label>
-                        <Input
-                            id="edit-price"
-                            type="number"
-                            value={precio}
-                            onChange={(e) => setPrecio(Number(e.target.value))}
-                            className="col-span-3"
-                            disabled={loading}
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="stock" className="text-right">
-                            Disponibilidad
-                        </Label>
-                        <Select
-                            value={disponibilidad?.toString()}
-                            onValueChange={(value: "disponible" | "agotado") => setDisponibilidad(value)}
-                        >
-                            <SelectTrigger className="col-span-3">
-                                <SelectValue placeholder="Selecciona una opción"/>
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="disponible">
-                                    Disponible
-                                </SelectItem>
-                                <SelectItem value="agotado">
-                                    Agotado
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="edit-category" className="text-right">
-                            Categoría
-                        </Label>
-                        <Select
-                            value={categoriaId?.toString()}
-                            onValueChange={(value) => setCategoriaId(parseInt(value))}
-                        >
-                            <SelectTrigger className="col-span-3">
-                                <SelectValue placeholder="Selecciona una categoría"/>
-                            </SelectTrigger>
-                            <SelectContent>
-                                {categorias.map((categoria) => (
-                                    <SelectItem key={categoria.id} value={categoria.id.toString()}>
-                                        {categoria.nombre}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="stock" className="text-right">
-                            Stock Inicial
-                        </Label>
-                        <Input
-                            id="stock"
-                            type="number"
-                            value={stock}
-                            onChange={(e) => setStock(Number(e.target.value))}
-                            className="col-span-3"
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="umbral" className="text-right">
-                            Umbral Mínimo
-                        </Label>
-                        <Input
-                            id="umbral"
-                            type="number"
-                            value={umbral}
-                            onChange={(e) => setUmbral(Number(e.target.value))}
-                            className="col-span-3"
-                        />
-                    </div>
-                </div>
-                <DialogFooter>
-                    <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-                        Cancelar
-                    </Button>
-                    <Button onClick={onUpdate} disabled={loading}>
-                        {loading ? "Actualizando..." : "Actualizar"}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+        <FormDialog
+            open={open}
+            onOpenChange={onOpenChange}
+            title="Editar Producto"
+            onSubmit={onUpdate}
+            loading={loading}
+            submitText="Actualizar"
+            loadingText="Actualizando..."
+            onCancel={() => onOpenChange(false)}
+            submitDisabled={!categoriaId}
+        >
+            <FormInput
+                id="codigo"
+                label="Código"
+                value={codigo}
+                onChange={(e) => setCodigo(e.target.value)}
+                placeholder="Ej. 882949122"
+                disabled={loading}
+            />
+            <FormInput
+                id="edit-name"
+                label="Nombre"
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                disabled={loading}
+            />
+            <FormTextarea
+                id="edit-description"
+                label="Descripción"
+                value={descripcion}
+                onChange={(e) => setDescripcion(e.target.value)}
+                disabled={loading}
+            />
+            <FormInput
+                id="edit-price"
+                label="Precio"
+                type="number"
+                value={precio}
+                onChange={(e) => setPrecio(Number(e.target.value))}
+                disabled={loading}
+            />
+            <FormSelect
+                id="disponibilidad"
+                label="Disponibilidad"
+                value={disponibilidad}
+                onValueChange={(value) => setDisponibilidad(value as "disponible" | "agotado")}
+                options={disponibilidadOptions}
+                placeholder="Selecciona una opción"
+                disabled={loading}
+            />
+            <FormSelect
+                id="edit-category"
+                label="Categoría"
+                value={categoriaId?.toString()}
+                onValueChange={(value) => setCategoriaId(parseInt(value))}
+                options={categoriaOptions}
+                placeholder="Selecciona una categoría"
+                disabled={loading}
+            />
+            <FormInput
+                id="stock"
+                label="Stock"
+                type="number"
+                value={stock}
+                onChange={(e) => setStock(Number(e.target.value))}
+                disabled={loading}
+            />
+            <FormInput
+                id="umbral"
+                label="Umbral Mínimo"
+                type="number"
+                value={umbral}
+                onChange={(e) => setUmbral(Number(e.target.value))}
+                disabled={loading}
+            />
+        </FormDialog>
     );
 }

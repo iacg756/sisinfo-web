@@ -1,18 +1,10 @@
 "use client";
 
-import React, {useEffect, useState} from "react";
-import {Rol, UpdateUsuarioDto, Usuario} from "@/types";
-import {Button} from "@/components/ui/button";
-import {
-    Dialog,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
-import {Input} from "@/components/ui/input";
-import {Label} from "@/components/ui/label";
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
+import React, { useEffect, useMemo, useState } from "react";
+import { Rol, UpdateUsuarioDto, Usuario } from "@/types";
+import { FormDialog } from "@/components/shared/Dialogs/FormDialog";
+import { FormInput } from "@/components/shared/Form/FormInput";
+import { FormSelect } from "@/components/shared/Form/FormSelect";
 
 interface EditUsuarioDialogProps {
     open: boolean;
@@ -23,8 +15,13 @@ interface EditUsuarioDialogProps {
     handleUpdate: (id: number, data: UpdateUsuarioDto) => Promise<void>;
 }
 
-export function EditUsuarioDialog({open, onOpenChange, usuario, loading, roles, handleUpdate}: EditUsuarioDialogProps) {
+export function EditUsuarioDialog({ open, onOpenChange, usuario, loading, roles, handleUpdate }: EditUsuarioDialogProps) {
     const [formData, setFormData] = useState<UpdateUsuarioDto>({});
+
+    const roleOptions = useMemo(() =>
+        roles.map(r => ({ value: r.id.toString(), label: r.nombre })),
+        [roles]
+    );
 
     useEffect(() => {
         if (usuario) {
@@ -40,12 +37,12 @@ export function EditUsuarioDialog({open, onOpenChange, usuario, loading, roles, 
     }, [usuario]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const {id, value} = e.target;
-        setFormData(prev => ({...prev, [id]: value}));
+        const { id, value } = e.target;
+        setFormData(prev => ({ ...prev, [id]: value }));
     };
 
     const handleRoleChange = (value: string) => {
-        setFormData(prev => ({...prev, rolId: parseInt(value)}));
+        setFormData(prev => ({ ...prev, rolId: parseInt(value) }));
     };
 
     const onUpdate = async () => {
@@ -55,66 +52,30 @@ export function EditUsuarioDialog({open, onOpenChange, usuario, loading, roles, 
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                    <DialogTitle>Editar Usuario</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="nombre" className="text-right">Nombre</Label>
-                        <Input id="nombre" value={formData.nombre || ''} onChange={handleChange} className="col-span-3"
-                               disabled={loading}/>
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="email" className="text-right">Email</Label>
-                        <Input id="email" value={formData.email || ''} onChange={handleChange} className="col-span-3"
-                               disabled={loading}/>
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="ci" className="text-right">CI</Label>
-                        <Input id="ci" value={formData.ci || ''} onChange={handleChange} className="col-span-3"
-                               disabled={loading}/>
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="telefono" className="text-right">Teléfono</Label>
-                        <Input id="telefono" value={formData.telefono || ''} onChange={handleChange}
-                               className="col-span-3" disabled={loading}/>
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="direccion" className="text-right">Dirección</Label>
-                        <Input id="direccion" value={formData.direccion || ''} onChange={handleChange}
-                               className="col-span-3" disabled={loading}/>
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="rolId" className="text-right">Rol</Label>
-                        <Select
-                            value={formData.rolId?.toString()}
-                            onValueChange={handleRoleChange}
-                            disabled={loading}
-                        >
-                            <SelectTrigger className="col-span-3">
-                                <SelectValue placeholder="Seleccione un rol"/>
-                            </SelectTrigger>
-                            <SelectContent>
-                                {roles.map(role => (
-                                    <SelectItem key={role.id} value={role.id.toString()}>
-                                        {role.nombre}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-                <DialogFooter>
-                    <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-                        Cancelar
-                    </Button>
-                    <Button onClick={onUpdate} disabled={loading}>
-                        {loading ? "Actualizando..." : "Actualizar"}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+        <FormDialog
+            open={open}
+            onOpenChange={onOpenChange}
+            title="Editar Usuario"
+            onSubmit={onUpdate}
+            loading={loading}
+            submitText="Actualizar"
+            loadingText="Actualizando..."
+            onCancel={() => onOpenChange(false)}
+        >
+            <FormInput id="nombre" label="Nombre" value={formData.nombre || ''} onChange={handleChange} disabled={loading} />
+            <FormInput id="email" label="Email" value={formData.email || ''} onChange={handleChange} disabled={loading} />
+            <FormInput id="ci" label="CI" value={formData.ci || ''} onChange={handleChange} disabled={loading} />
+            <FormInput id="telefono" label="Teléfono" value={formData.telefono || ''} onChange={handleChange} disabled={loading} />
+            <FormInput id="direccion" label="Dirección" value={formData.direccion || ''} onChange={handleChange} disabled={loading} />
+            <FormSelect
+                id="rolId"
+                label="Rol"
+                value={formData.rolId?.toString()}
+                onValueChange={handleRoleChange}
+                options={roleOptions}
+                placeholder="Seleccione un rol"
+                disabled={loading}
+            />
+        </FormDialog>
     );
 }

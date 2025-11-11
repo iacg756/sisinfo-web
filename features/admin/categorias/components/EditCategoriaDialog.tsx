@@ -2,16 +2,8 @@
 
 import React, {useEffect, useState} from "react";
 import {Categoria, UpdateCategoriaDto} from "@/types";
-import {Button} from "@/components/ui/button";
-import {
-    Dialog,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
-import {Input} from "@/components/ui/input";
-import {Label} from "@/components/ui/label";
+import {FormDialog} from "@/components/shared/Dialogs/FormDialog";
+import {FormInput} from "@/components/shared/Form/FormInput";
 
 interface EditCategoriaDialogProps {
     open: boolean;
@@ -28,7 +20,7 @@ export function EditCategoriaDialog({open, onOpenChange, category, loading, hand
     useEffect(() => {
         if (category) {
             setNombre(category.nombre);
-            setDescripcion(category.descripcion);
+            setDescripcion(category.descripcion || "");
         }
     }, [category]);
 
@@ -39,46 +31,30 @@ export function EditCategoriaDialog({open, onOpenChange, category, loading, hand
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                    <DialogTitle>Editar Categoría</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="edit-name" className="text-right">
-                            Nombre
-                        </Label>
-                        <Input
-                            id="edit-name"
-                            value={nombre}
-                            onChange={(e) => setNombre(e.target.value)}
-                            className="col-span-3"
-                            disabled={loading}
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="edit-description" className="text-right">
-                            Descripción
-                        </Label>
-                        <Input
-                            id="edit-description"
-                            value={descripcion}
-                            onChange={(e) => setDescripcion(e.target.value)}
-                            className="col-span-3"
-                            disabled={loading}
-                        />
-                    </div>
-                </div>
-                <DialogFooter>
-                    <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-                        Cancelar
-                    </Button>
-                    <Button onClick={onUpdate} disabled={loading}>
-                        {loading ? "Actualizando..." : "Actualizar"}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+        <FormDialog
+            open={open}
+            onOpenChange={onOpenChange}
+            title="Editar Categoría"
+            onSubmit={onUpdate}
+            loading={loading}
+            submitText="Actualizar"
+            loadingText="Actualizando..."
+            onCancel={() => onOpenChange(false)}
+        >
+            <FormInput
+                id="edit-name"
+                label="Nombre"
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                disabled={loading}
+            />
+            <FormInput
+                id="edit-description"
+                label="Descripción"
+                value={descripcion}
+                onChange={(e) => setDescripcion(e.target.value)}
+                disabled={loading}
+            />
+        </FormDialog>
     );
 }
