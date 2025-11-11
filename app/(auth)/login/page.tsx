@@ -6,7 +6,6 @@ import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
 import Link from "next/link";
 import {useAuth} from "@/features/auth/hooks/useAuth";
-import {ErrorAlert} from "@/features/admin/categorias/components/ErrorAlert";
 
 export default function LoginPage() {
     const {login, loading, error, clearError} = useAuth();
@@ -29,7 +28,6 @@ export default function LoginPage() {
                     </p>
                 </div>
 
-                {error && <ErrorAlert message={error}/>}
 
                 <form className="space-y-6" onSubmit={handleSubmit}>
                     <div className="space-y-2">
