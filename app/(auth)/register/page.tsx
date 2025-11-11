@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { ErrorAlert } from "@/features/admin/categorias/components/ErrorAlert";
 import { RegisterDto } from "@/types";
 
 export default function RegisterPage() {
@@ -48,9 +47,6 @@ export default function RegisterPage() {
                         Ingresa tus credenciales para registrarse.
                     </p>
                 </div>
-
-                {error && <ErrorAlert message={error} />}
-                {passwordError && <ErrorAlert message={passwordError} />}
 
 
                 <form className="space-y-4" onSubmit={handleSubmit}>
