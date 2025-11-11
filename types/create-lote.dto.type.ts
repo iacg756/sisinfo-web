@@ -1,7 +1,5 @@
-import {Producto} from './producto.type';
-
 export interface CreateLoteDto {
-    producto: Producto;
+    productoId: number;
     fechaVencimiento?: Date;
     cantidad: number;
     codigoLote: string;
