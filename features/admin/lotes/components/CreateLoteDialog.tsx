@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { CreateLoteDto, Producto } from "@/types";
-import { FormDialog } from "@/components/shared/Dialogs/FormDialog";
-import { FormInput } from "@/components/shared/Form/FormInput";
-import { FormCombobox } from "@/components/shared/Form/FormCombobox";
+import React, {useMemo, useState} from "react";
+import {CreateLoteDto, Producto} from "@/types";
+import {FormDialog} from "@/components/shared/Dialogs/FormDialog";
+import {FormInput} from "@/components/shared/Form/FormInput";
+import {FormCombobox} from "@/components/shared/Form/FormCombobox";
 
 interface CreateLoteDialogProps {
     open: boolean;
@@ -15,19 +15,19 @@ interface CreateLoteDialogProps {
 }
 
 export function CreateLoteDialog({
-    open,
-    onOpenChange,
-    productos,
-    loading,
-    handleCreate
-}: CreateLoteDialogProps) {
+                                     open,
+                                     onOpenChange,
+                                     productos,
+                                     loading,
+                                     handleCreate
+                                 }: CreateLoteDialogProps) {
     const [codigoLote, setCodigoLote] = useState("");
-    const [cantidad, setCantidad] = useState(0);
+    const [cantidad, setCantidad] = useState("0");
     const [fechaVencimiento, setFechaVencimiento] = useState("");
     const [productoId, setProductoId] = useState<number | null>(null);
 
     const productoOptions = useMemo(() =>
-        productos.map(p => ({ value: p.id.toString(), label: p.nombre })),
+            productos.map(p => ({value: p.id.toString(), label: p.nombre})),
         [productos]
     );
 
@@ -35,18 +35,18 @@ export function CreateLoteDialog({
         if (productoId) {
             await handleCreate({
                 codigoLote,
-                cantidad,
+                cantidad: parseInt(cantidad),
                 productoId,
-                ...(fechaVencimiento && { fechaVencimiento: new Date(fechaVencimiento) }),
+                ...(fechaVencimiento && {fechaVencimiento: new Date(fechaVencimiento)}),
             });
             setCodigoLote("");
-            setCantidad(0);
+            setCantidad("0");
             setFechaVencimiento("");
             setProductoId(null);
         }
     };
 
-    const isFormInvalid = !productoId || !codigoLote.trim() || cantidad <= 0;
+    const isFormInvalid = !productoId || !codigoLote.trim() || parseInt(cantidad) <= 0;
 
     return (
         <FormDialog
@@ -83,7 +83,7 @@ export function CreateLoteDialog({
                 label="Cantidad"
                 type="number"
                 value={cantidad}
-                onChange={(e) => setCantidad(Number(e.target.value))}
+                onChange={(e) => setCantidad(e.target.value)}
                 disabled={loading}
             />
             <FormInput

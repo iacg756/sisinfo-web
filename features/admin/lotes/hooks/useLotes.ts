@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { Lote, CreateLoteDto, UpdateLoteDto } from "@/types";
-import { lotesService } from "@/features/admin/lotes/services/lotes.service";
+import {useCallback, useState} from "react";
+import {Lote, CreateLoteDto, UpdateLoteDto} from "@/types";
+import {lotesService} from "@/features/admin/lotes/services/lotes.service";
 
 export function useLotes() {
     const [lotes, setLotes] = useState<Lote[]>([]);

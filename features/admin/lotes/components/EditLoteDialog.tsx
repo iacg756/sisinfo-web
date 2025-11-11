@@ -21,13 +21,13 @@ export function EditLoteDialog({
     handleUpdate
 }: EditLoteDialogProps) {
     const [codigoLote, setCodigoLote] = useState("");
-    const [cantidad, setCantidad] = useState(0);
+    const [cantidad, setCantidad] = useState("0");
     const [fechaVencimiento, setFechaVencimiento] = useState("");
 
     useEffect(() => {
         if (lote) {
             setCodigoLote(lote.codigoLote);
-            setCantidad(lote.cantidad);
+            setCantidad(String(lote.cantidad));
             setFechaVencimiento(lote.fechaVencimiento ? new Date(lote.fechaVencimiento).toISOString().split('T')[0] : "");
         }
     }, [lote]);
@@ -36,7 +36,7 @@ export function EditLoteDialog({
         if (lote) {
             await handleUpdate(lote.id, {
                 codigoLote,
-                cantidad,
+                cantidad: parseInt(cantidad),
                 ...(fechaVencimiento && { fechaVencimiento: new Date(fechaVencimiento) }),
             });
         }
@@ -44,9 +44,9 @@ export function EditLoteDialog({
 
     const getOriginalFechaVencimiento = () => lote?.fechaVencimiento ? new Date(lote.fechaVencimiento).toISOString().split('T')[0] : "";
 
-    const isFormInvalid = !codigoLote.trim() || cantidad <= 0 || (
+    const isFormInvalid = !codigoLote.trim() || parseInt(cantidad) <= 0 || (
         codigoLote.trim() === lote?.codigoLote &&
-        cantidad === lote?.cantidad &&
+        parseInt(cantidad) === lote?.cantidad &&
         fechaVencimiento === getOriginalFechaVencimiento()
     );
 
@@ -81,7 +81,7 @@ export function EditLoteDialog({
                 label="Cantidad"
                 type="number"
                 value={cantidad}
-                onChange={(e) => setCantidad(Number(e.target.value))}
+                onChange={(e) => setCantidad(e.target.value)}
                 disabled={loading}
             />
             <FormInput

@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { Categoria, CreateProductoDto } from "@/types";
-import { FormDialog } from "@/components/shared/Dialogs/FormDialog";
-import { FormInput } from "@/components/shared/Form/FormInput";
-import { FormTextarea } from "@/components/shared/Form/FormTextarea";
-import { FormSelect } from "@/components/shared/Form/FormSelect";
+import React, {useMemo, useState} from "react";
+import {Categoria, CreateProductoDto} from "@/types";
+import {FormDialog} from "@/components/shared/Dialogs/FormDialog";
+import {FormInput} from "@/components/shared/Form/FormInput";
+import {FormTextarea} from "@/components/shared/Form/FormTextarea";
+import {FormSelect} from "@/components/shared/Form/FormSelect";
 
 interface CreateProductoDialogProps {
     open: boolean;
@@ -16,29 +16,29 @@ interface CreateProductoDialogProps {
 }
 
 export function CreateProductoDialog({
-    open,
-    onOpenChange,
-    categorias,
-    loading,
-    handleCreate
-}: CreateProductoDialogProps) {
+                                         open,
+                                         onOpenChange,
+                                         categorias,
+                                         loading,
+                                         handleCreate
+                                     }: CreateProductoDialogProps) {
     const [codigo, setCodigo] = useState("");
     const [nombre, setNombre] = useState("");
     const [descripcion, setDescripcion] = useState("");
-    const [precio, setPrecio] = useState(0);
-    const [stock, setStock] = useState(0);
-    const [umbral, setUmbral] = useState(0);
+    const [precio, setPrecio] = useState("0");
+    const [stock, setStock] = useState("0");
+    const [umbral, setUmbral] = useState("0");
     const [disponibilidad, setDisponibilidad] = useState<"disponible" | "agotado">("disponible");
     const [categoriaId, setCategoriaId] = useState<number | null>(null);
 
     const categoriaOptions = useMemo(() =>
-        categorias.map(c => ({ value: c.id.toString(), label: c.nombre })),
+            categorias.map(c => ({value: c.id.toString(), label: c.nombre})),
         [categorias]
     );
 
     const disponibilidadOptions = [
-        { value: "disponible", label: "Disponible" },
-        { value: "agotado", label: "Agotado" },
+        {value: "disponible", label: "Disponible"},
+        {value: "agotado", label: "Agotado"},
     ];
 
     const onCreate = async () => {
@@ -47,24 +47,24 @@ export function CreateProductoDialog({
                 nombre,
                 codigo,
                 descripcion,
-                precio,
+                precio: parseFloat(precio),
                 estado_disponibilidad: disponibilidad,
                 categoriaId,
-                stock,
-                umbral_minimo: umbral,
+                stock: parseInt(stock),
+                umbral_minimo: parseInt(umbral),
             });
             setCodigo("");
             setNombre("");
             setDescripcion("");
-            setPrecio(0);
-            setStock(0);
-            setUmbral(0);
+            setPrecio("0");
+            setStock("0");
+            setUmbral("0");
             setDisponibilidad("disponible");
             setCategoriaId(null);
         }
     };
 
-    const isFormInvalid = !codigo.trim() || !nombre.trim() || precio <= 0 || !categoriaId || stock < 0 || umbral < 0;
+    const isFormInvalid = !codigo.trim() || !nombre.trim() || parseFloat(precio) <= 0 || !categoriaId || parseInt(stock) < 0 || parseInt(umbral) < 0;
 
     return (
         <FormDialog
@@ -106,7 +106,7 @@ export function CreateProductoDialog({
                 label="Precio"
                 type="number"
                 value={precio}
-                onChange={(e) => setPrecio(Number(e.target.value))}
+                onChange={(e) => setPrecio(e.target.value)}
                 disabled={loading}
             />
             <FormSelect
@@ -132,7 +132,7 @@ export function CreateProductoDialog({
                 label="Stock Inicial"
                 type="number"
                 value={stock}
-                onChange={(e) => setStock(Number(e.target.value))}
+                onChange={(e) => setStock(e.target.value)}
                 disabled={loading}
             />
             <FormInput
@@ -140,7 +140,7 @@ export function CreateProductoDialog({
                 label="Umbral Mínimo"
                 type="number"
                 value={umbral}
-                onChange={(e) => setUmbral(Number(e.target.value))}
+                onChange={(e) => setUmbral(e.target.value)}
                 disabled={loading}
             />
         </FormDialog>

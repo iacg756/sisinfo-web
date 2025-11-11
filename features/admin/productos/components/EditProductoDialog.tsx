@@ -27,9 +27,9 @@ export function EditProductoDialog({
     const [codigo, setCodigo] = useState("");
     const [nombre, setNombre] = useState("");
     const [descripcion, setDescripcion] = useState<string>("");
-    const [precio, setPrecio] = useState(0);
-    const [stock, setStock] = useState(0);
-    const [umbral, setUmbral] = useState(0);
+    const [precio, setPrecio] = useState("0");
+    const [stock, setStock] = useState("0");
+    const [umbral, setUmbral] = useState("0");
     const [disponibilidad, setDisponibilidad] = useState<"disponible" | "agotado">("disponible");
     const [categoriaId, setCategoriaId] = useState<number | null>(null);
 
@@ -48,9 +48,9 @@ export function EditProductoDialog({
             setCodigo(producto.codigo);
             setNombre(producto.nombre);
             setDescripcion(producto.descripcion || "");
-            setPrecio(Number(producto.precio));
-            setStock(producto.stock);
-            setUmbral(producto.umbral_minimo);
+            setPrecio(String(producto.precio));
+            setStock(String(producto.stock));
+            setUmbral(String(producto.umbral_minimo));
             setDisponibilidad(producto.estado_disponibilidad);
             setCategoriaId(producto.categoria.id);
         }
@@ -62,22 +62,22 @@ export function EditProductoDialog({
                 codigo,
                 nombre,
                 descripcion,
-                precio,
+                precio: parseFloat(precio),
                 estado_disponibilidad: disponibilidad,
                 categoriaId,
-                stock,
-                umbral_minimo: umbral,
+                stock: parseInt(stock),
+                umbral_minimo: parseInt(umbral),
             });
         }
     };
 
-    const isFormInvalid = !codigo.trim() || !nombre.trim() || precio <= 0 || !categoriaId || stock < 0 || umbral < 0 || (
+    const isFormInvalid = !codigo.trim() || !nombre.trim() || parseFloat(precio) <= 0 || !categoriaId || parseInt(stock) < 0 || parseInt(umbral) < 0 || (
         codigo.trim() === producto?.codigo &&
         nombre.trim() === producto?.nombre &&
         descripcion.trim() === (producto?.descripcion || "") &&
-        precio === Number(producto?.precio) &&
-        stock === producto?.stock &&
-        umbral === producto?.umbral_minimo &&
+        parseFloat(precio) === Number(producto?.precio) &&
+        parseInt(stock) === producto?.stock &&
+        parseInt(umbral) === producto?.umbral_minimo &&
         disponibilidad === producto?.estado_disponibilidad &&
         categoriaId === producto?.categoria.id
     );
@@ -121,7 +121,7 @@ export function EditProductoDialog({
                 label="Precio"
                 type="number"
                 value={precio}
-                onChange={(e) => setPrecio(Number(e.target.value))}
+                onChange={(e) => setPrecio(e.target.value)}
                 disabled={loading}
             />
             <FormSelect
@@ -147,7 +147,7 @@ export function EditProductoDialog({
                 label="Stock"
                 type="number"
                 value={stock}
-                onChange={(e) => setStock(Number(e.target.value))}
+                onChange={(e) => setStock(e.target.value)}
                 disabled={loading}
             />
             <FormInput
@@ -155,7 +155,7 @@ export function EditProductoDialog({
                 label="Umbral Mínimo"
                 type="number"
                 value={umbral}
-                onChange={(e) => setUmbral(Number(e.target.value))}
+                onChange={(e) => setUmbral(e.target.value)}
                 disabled={loading}
             />
         </FormDialog>
