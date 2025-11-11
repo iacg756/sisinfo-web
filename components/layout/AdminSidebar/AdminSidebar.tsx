@@ -19,8 +19,8 @@ export function AdminSidebar() {
     return (
         <Sidebar collapsible="icon" className="top-(--header-height) h-[calc(100svh-var(--header-height))]!">
             <SidebarContent>
-                <SidebarGroup>
-                    <SidebarGroupLabel>Administrador</SidebarGroupLabel>
+                <SidebarGroup className="mt-2">
+                    <SidebarGroupLabel><strong>Administrador</strong></SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
                             {navLinks.map((item) => (

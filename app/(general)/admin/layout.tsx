@@ -16,7 +16,8 @@ export default function AdminLayout({
         <>
             <AdminSidebar/>
             <SidebarInset>
-                <SidebarTrigger className="w-10 h-10 mt-2 ml-2"/>
+                <SidebarTrigger className="w-10 h-10 mt-2 ml-2 bg-background fixed"/>
+                <div className="h-5"></div>
                 {children}
             </SidebarInset>
         </>
