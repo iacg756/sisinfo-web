@@ -1,5 +1,11 @@
 import {AdminSidebar} from "@/components/layout/AdminSidebar/AdminSidebar";
 import {SidebarInset, SidebarTrigger} from "@/components/ui/sidebar";
+import {Metadata} from "next";
+
+export const metadata: Metadata = {
+    title: "Administrador - Mercado Lite",
+    description: "Una plataforma de comercio electrónico ligera y eficiente.",
+};
 
 
 export default function AdminLayout({
