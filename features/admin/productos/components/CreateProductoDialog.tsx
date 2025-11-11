@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
-import { Categoria, CreateProductoDto } from "@/types";
-import { Button } from "@/components/ui/button";
+import React, {useState} from "react";
+import {Categoria, CreateProductoDto} from "@/types";
+import {Button} from "@/components/ui/button";
 import {
     Dialog,
     DialogContent,
@@ -10,10 +10,10 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
+import {Input} from "@/components/ui/input";
+import {Label} from "@/components/ui/label";
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
+import {Textarea} from "@/components/ui/textarea";
 
 interface CreateProductoDialogProps {
     open: boolean;
@@ -23,21 +23,27 @@ interface CreateProductoDialogProps {
     handleCreate: (data: CreateProductoDto) => Promise<void>;
 }
 
-export function CreateProductoDialog({ open, onOpenChange, categorias, loading, handleCreate }: CreateProductoDialogProps) {
+export function CreateProductoDialog({
+                                         open,
+                                         onOpenChange,
+                                         categorias,
+                                         loading,
+                                         handleCreate
+                                     }: CreateProductoDialogProps) {
     const [nombre, setNombre] = useState("");
     const [descripcion, setDescripcion] = useState("");
     const [precio, setPrecio] = useState(0);
-    const [stock, setStock] = useState(0);
-    const [categoriaId, setCategoriaId] = useState<number | null>(null);
+    const [disponibilidad, setDisponibilidad] = useState("disponible");
+    const [categoria, setCategoria] = useState<string | null>(null);
 
     const onCreate = async () => {
-        if (categoriaId) {
-            await handleCreate({ nombre, descripcion, precio, stock, categoriaId });
+        if (categoria) {
+            await handleCreate({nombre, descripcion, precio, estado_disponibilidad: disponibilidad, categoria});
             setNombre("");
             setDescripcion("");
             setPrecio(0);
-            setStock(0);
-            setCategoriaId(null);
+            setDisponibilidad("disponible");
+            setCategoria("");
         }
     };
 
@@ -86,29 +92,37 @@ export function CreateProductoDialog({ open, onOpenChange, categorias, loading, 
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="stock" className="text-right">
-                            Stock
+                            Disponibilidad
                         </Label>
-                        <Input
-                            id="stock"
-                            type="number"
-                            value={stock}
-                            onChange={(e) => setStock(Number(e.target.value))}
-                            className="col-span-3"
-                        />
+                        <Select
+                            onValueChange={(value) => setDisponibilidad(value)}
+                        >
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="Selecciona una opción"/>
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="disponible">
+                                    Disponible
+                                </SelectItem>
+                                <SelectItem value="agotado">
+                                    Agotado
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="category" className="text-right">
                             Categoría
                         </Label>
                         <Select
-                            onValueChange={(value) => setCategoriaId(Number(value))}
+                            onValueChange={(value) => setCategoria(value)}
                         >
                             <SelectTrigger className="col-span-3">
-                                <SelectValue placeholder="Selecciona una categoría" />
+                                <SelectValue placeholder="Selecciona una categoría"/>
                             </SelectTrigger>
                             <SelectContent>
                                 {categorias.map((categoria) => (
-                                    <SelectItem key={categoria.id} value={categoria.id.toString()}>
+                                    <SelectItem key={categoria.id} value={categoria.nombre}>
                                         {categoria.nombre}
                                     </SelectItem>
                                 ))}

@@ -1,10 +1,10 @@
 "use client"
 
-import { ColumnDef } from "@tanstack/react-table";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Producto } from "@/types";
-import { ProductosTableRowActions } from "./ProductosTableRowActions";
-import { Badge } from "@/components/ui/badge";
+import {ColumnDef} from "@tanstack/react-table";
+import {Checkbox} from "@/components/ui/checkbox";
+import {Producto} from "@/types";
+import {ProductosTableRowActions} from "./ProductosTableRowActions";
+import {Badge} from "@/components/ui/badge";
 
 export const getColumns = (
     onEdit: (producto: Producto) => void,
@@ -12,14 +12,14 @@ export const getColumns = (
 ): ColumnDef<Producto>[] => [
     {
         id: "select",
-        header: ({ table }) => (
+        header: ({table}) => (
             <Checkbox
                 checked={table.getIsAllPageRowsSelected()}
                 onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
                 aria-label="Seleccionar todos"
             />
         ),
-        cell: ({ row }) => (
+        cell: ({row}) => (
             <Checkbox
                 checked={row.getIsSelected()}
                 onCheckedChange={(value) => row.toggleSelected(!!value)}
@@ -34,6 +34,10 @@ export const getColumns = (
         header: "ID",
     },
     {
+        accessorKey: "sku",
+        header: "SKU",
+    },
+    {
         accessorKey: "nombre",
         header: "Nombre",
     },
@@ -44,11 +48,7 @@ export const getColumns = (
     {
         accessorKey: "precio",
         header: "Precio",
-        cell: ({ row }) => `Bs. ${row.original.precio}`,
-    },
-    {
-        accessorKey: "stock",
-        header: "Stock",
+        cell: ({row}) => `Bs. ${row.original.precio}`,
     },
     {
         accessorFn: row => row.categoria.nombre,
@@ -59,12 +59,12 @@ export const getColumns = (
         },
     },
     {
-        accessorFn: row => row.disponibilidad ? "Disponible" : "Agotado",
-        id: "disponibilidad",
+        accessorFn: row => row.estado_disponibilidad == "disponible" ? "disponible" : "agotado",
+        id: "estado_disponibilidad",
         header: "Disponibilidad",
-        cell: ({ row }) => (
-            <Badge variant={row.original.disponibilidad ? "default" : "secondary"}>
-                {row.original.disponibilidad ? "Disponible" : "Agotado"}
+        cell: ({row}) => (
+            <Badge variant={row.original.estado_disponibilidad == "disponible" ? "default" : "secondary"}>
+                {row.original.estado_disponibilidad == "disponible" ? "Disponible" : "Agotado"}
             </Badge>
         ),
         filterFn: (row, id, value) => {
@@ -72,17 +72,7 @@ export const getColumns = (
         }
     },
     {
-        accessorFn: row => row.creador?.nombre || 'N/A',
-        id: 'creator',
-        header: "Creador",
-    },
-    {
-        accessorFn: row => new Date(row.creadoEn).toLocaleDateString(),
-        id: 'createdAt',
-        header: "Creado En",
-    },
-    {
         id: "actions",
-        cell: ({ row }) => <ProductosTableRowActions row={row.original} onEdit={onEdit} onDelete={onDelete} />,
+        cell: ({row}) => <ProductosTableRowActions row={row.original} onEdit={onEdit} onDelete={onDelete}/>,
     },
 ]

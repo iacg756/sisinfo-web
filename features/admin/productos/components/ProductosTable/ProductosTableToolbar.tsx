@@ -1,12 +1,12 @@
 "use client"
 
-import { Table } from "@tanstack/react-table";
-import { PlusIcon, XIcon } from "lucide-react";
+import {Table} from "@tanstack/react-table";
+import {PlusIcon, XIcon} from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { DataTableViewOptions } from "@/components/shared/DataTable/DataTableViewOptions";
-import { DataTableFacetedFilter } from "@/components/shared/DataTable/DataTableFacetedFilter";
+import {Button} from "@/components/ui/button";
+import {Input} from "@/components/ui/input";
+import {DataTableViewOptions} from "@/components/shared/DataTable/DataTableViewOptions";
+import {DataTableFacetedFilter} from "@/components/shared/DataTable/DataTableFacetedFilter";
 
 interface ProductosTableToolbarProps<TData> {
     table: Table<TData>;
@@ -23,7 +23,12 @@ interface ProductosTableToolbarProps<TData> {
     handleCreate: () => void;
 }
 
-export function ProductosTableToolbar<TData>({ table, categoriaFilterOptions, disponibilidadFilterOptions, handleCreate }: ProductosTableToolbarProps<TData>) {
+export function ProductosTableToolbar<TData>({
+                                                 table,
+                                                 categoriaFilterOptions,
+                                                 disponibilidadFilterOptions,
+                                                 handleCreate
+                                             }: ProductosTableToolbarProps<TData>) {
     const isFiltered = table.getState().columnFilters.length > 0;
 
     return (
@@ -44,9 +49,9 @@ export function ProductosTableToolbar<TData>({ table, categoriaFilterOptions, di
                         options={categoriaFilterOptions}
                     />
                 )}
-                {table.getColumn("disponibilidad") && (
+                {table.getColumn("estado_disponibilidad") && (
                     <DataTableFacetedFilter
-                        column={table.getColumn("disponibilidad")}
+                        column={table.getColumn("estado_disponibilidad")}
                         title="Disponibilidad"
                         options={disponibilidadFilterOptions}
                     />
@@ -58,7 +63,7 @@ export function ProductosTableToolbar<TData>({ table, categoriaFilterOptions, di
                         className="h-8 px-2 lg:px-3"
                     >
                         Limpiar
-                        <XIcon className="ml-2 h-4 w-4" />
+                        <XIcon className="ml-2 h-4 w-4"/>
                     </Button>
                 )}
             </div>
@@ -68,10 +73,10 @@ export function ProductosTableToolbar<TData>({ table, categoriaFilterOptions, di
                     className="ml-auto hidden h-8 lg:flex"
                     onClick={handleCreate}
                 >
-                    <PlusIcon className="mr-2 h-4 w-4" />
+                    <PlusIcon className="mr-2 h-4 w-4"/>
                     Crear Producto
                 </Button>
-                <DataTableViewOptions table={table} />
+                <DataTableViewOptions table={table}/>
             </div>
         </div>
     );
