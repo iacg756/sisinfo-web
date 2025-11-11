@@ -70,7 +70,7 @@ export function ProductosTableToolbar<TData>({
             <div className="flex items-center space-x-2">
                 <Button
                     size="sm"
-                    className="ml-auto hidden h-8 lg:flex"
+                    className="ml-auto h-8 flex"
                     onClick={handleCreate}
                 >
                     <PlusIcon className="mr-2 h-4 w-4"/>

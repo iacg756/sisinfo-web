@@ -41,7 +41,7 @@ export function CategoriasTableToolbar<TData>({table, handleCreate}: CategoriasT
                 <Button
 
                     size="sm"
-                    className="ml-auto hidden h-8 lg:flex"
+                    className="ml-auto h-8 flex"
                     onClick={handleCreate}
                 >
                     <PlusIcon className="mr-2 h-4 w-4"/>
