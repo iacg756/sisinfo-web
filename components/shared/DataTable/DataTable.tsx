@@ -22,6 +22,8 @@ import {DataTableContent} from "@/components/shared/DataTable/DataTableContent";
 interface TableToolbarProps<TData> {
     table: Table<TData>;
     handleCreate: () => void;
+    onSearchChange?: (value: string) => void;
+    searchTerm?: string;
 }
 
 
@@ -32,7 +34,9 @@ interface DataTableProps<TData, TValue> {
     paginationMeta?: PaginationMeta;
     onPageChange?: (page: number) => void;
     onPageSizeChange?: (pageSize: number) => void;
-    Toolbar: <TData>({table, handleCreate}: TableToolbarProps<TData>) => React.ReactNode,
+    onSearchChange?: (value: string) => void;
+    searchTerm?: string;
+    Toolbar: <TData>({table, handleCreate, onSearchChange, searchTerm}: TableToolbarProps<TData>) => React.ReactNode,
 }
 
 export function DataTable<TData, TValue>({
@@ -42,6 +46,8 @@ export function DataTable<TData, TValue>({
                                              paginationMeta,
                                              onPageChange,
                                              onPageSizeChange,
+                                             onSearchChange,
+                                             searchTerm,
                                              Toolbar,
                                          }: DataTableProps<TData, TValue>) {
 
@@ -76,7 +82,7 @@ export function DataTable<TData, TValue>({
 
     return (
         <div className="space-y-4">
-            <Toolbar table={table} handleCreate={handleCreate}/>
+            <Toolbar table={table} handleCreate={handleCreate} onSearchChange={onSearchChange} searchTerm={searchTerm}/>
             <DataTableContent table={table} columns={columns}/>
             <DataTablePagination
                 table={table}

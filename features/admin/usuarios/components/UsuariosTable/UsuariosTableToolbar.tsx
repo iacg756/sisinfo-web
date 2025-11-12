@@ -1,8 +1,7 @@
 "use client"
 
 import {Table} from "@tanstack/react-table";
-import {PlusIcon, XIcon} from "lucide-react";
-import {useState} from "react";
+import {PlusIcon} from "lucide-react";
 
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
@@ -14,7 +13,6 @@ interface UsuariosTableToolbarProps<TData> {
 }
 
 export function UsuariosTableToolbar<TData>({table, handleCreate}: UsuariosTableToolbarProps<TData>) {
-    const [searchValue, setSearchValue] = useState("");
 
     return (
         <div className="flex items-center justify-between">
@@ -23,15 +21,6 @@ export function UsuariosTableToolbar<TData>({table, handleCreate}: UsuariosTable
                     placeholder="Buscar usuarios..."
                     className="h-8 w-[150px] lg:w-[250px]"
                 />
-                {searchValue && (
-                    <Button
-                        variant="ghost"
-                        className="h-8 px-2 lg:px-3"
-                    >
-                        Limpiar
-                        <XIcon className="ml-2 h-4 w-4"/>
-                    </Button>
-                )}
             </div>
             <div className="flex items-center space-x-2">
                 <Button

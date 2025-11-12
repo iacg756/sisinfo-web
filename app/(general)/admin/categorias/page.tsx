@@ -1,6 +1,7 @@
 "use client";
 
 import React, {useCallback, useEffect, useMemo, useState} from "react";
+import {useDebounce} from "@/hooks/use-debounce";
 import {Categoria, CreateCategoriaDto, UpdateCategoriaDto} from "@/types";
 import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
 import {getColumns} from "@/features/admin/categorias/components/CategoriasTable/CategoriasTableColumns";
@@ -30,11 +31,16 @@ export default function CategoriasManagementPage() {
     const [editingCategory, setEditingCategory] = useState<Categoria | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingCategory, setDeletingCategory] = useState<Categoria | null>(null);
+    const [searchTerm, setSearchTerm] = useState("");
+    const debouncedSearchTerm = useDebounce(searchTerm, 500);
+
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
 
     useEffect(() => {
-        fetchCategorias();
+        fetchCategorias({page: currentPage, limit: pageSize, search: debouncedSearchTerm, searchFields: "nombre"});
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [debouncedSearchTerm, currentPage, pageSize]);
 
     const handleCreate = async (data: CreateCategoriaDto) => {
         await createCategoria(data);
@@ -54,12 +60,18 @@ export default function CategoriasManagementPage() {
     };
 
     const handlePageChange = (page: number) => {
-        fetchCategorias({page, limit: paginationMeta.itemsPerPage});
+        setCurrentPage(page);
     };
 
-    const handlePageSizeChange = (pageSize: number) => {
-        fetchCategorias({page: 1, limit: pageSize});
+    const handlePageSizeChange = (newPageSize: number) => {
+        setPageSize(newPageSize);
+        setCurrentPage(1);
     };
+
+    const handleSearchChange = (value: string) => {
+        setSearchTerm(value);
+        setCurrentPage(1);
+    }
 
     const handleEditClick = useCallback((category: Categoria) => {
         setEditingCategory(category);
@@ -101,6 +113,8 @@ export default function CategoriasManagementPage() {
                 handleCreate={() => setIsCreateDialogOpen(true)}
                 onPageChange={handlePageChange}
                 onPageSizeChange={handlePageSizeChange}
+                onSearchChange={handleSearchChange}
+                searchTerm={searchTerm}
                 Toolbar={CategoriasTableToolbar}
             >
             </DataTable>
