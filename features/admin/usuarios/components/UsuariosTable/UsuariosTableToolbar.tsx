@@ -2,11 +2,11 @@
 
 import {Table} from "@tanstack/react-table";
 import {PlusIcon, XIcon} from "lucide-react";
+import {useState} from "react";
 
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {DataTableViewOptions} from "@/components/shared/DataTable/DataTableViewOptions";
-import {DataTableFacetedFilter} from "@/components/shared/DataTable/DataTableFacetedFilter";
 
 interface UsuariosTableToolbarProps<TData> {
     table: Table<TData>;
@@ -16,33 +16,35 @@ interface UsuariosTableToolbarProps<TData> {
         icon?: React.ComponentType<{ className?: string }>
     }[];
     handleCreate: () => void;
+    onSearchChange: (search: string) => void;
 }
 
-export function UsuariosTableToolbar<TData>({table, filterOptions, handleCreate}: UsuariosTableToolbarProps<TData>) {
-    const isFiltered = table.getState().columnFilters.length > 0;
+export function UsuariosTableToolbar<TData>({table, filterOptions, handleCreate, onSearchChange}: UsuariosTableToolbarProps<TData>) {
+    const [searchValue, setSearchValue] = useState("");
+
+    const handleSearchChange = (value: string) => {
+        setSearchValue(value);
+        onSearchChange(value);
+    };
+
+    const handleClear = () => {
+        setSearchValue("");
+        onSearchChange("");
+    };
 
     return (
         <div className="flex items-center justify-between">
             <div className="flex flex-1 items-center space-x-2">
                 <Input
-                    placeholder="Filtrar por nombre..."
-                    value={(table.getColumn("nombre")?.getFilterValue() as string) ?? ""}
-                    onChange={(event) =>
-                        table.getColumn("nombre")?.setFilterValue(event.target.value)
-                    }
+                    placeholder="Buscar usuarios..."
+                    value={searchValue}
+                    onChange={(event) => handleSearchChange(event.target.value)}
                     className="h-8 w-[150px] lg:w-[250px]"
                 />
-                {table.getColumn("rol") && (
-                    <DataTableFacetedFilter
-                        column={table.getColumn("rol")}
-                        title="Rol"
-                        options={filterOptions}
-                    />
-                )}
-                {isFiltered && (
+                {searchValue && (
                     <Button
                         variant="ghost"
-                        onClick={() => table.resetColumnFilters()}
+                        onClick={handleClear}
                         className="h-8 px-2 lg:px-3"
                     >
                         Limpiar

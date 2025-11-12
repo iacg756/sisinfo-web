@@ -1,20 +1,28 @@
 "use client";
 
 import {useCallback, useState} from "react";
-import {Usuario, UpdateUsuarioDto, CreateUsuarioDto} from "@/types";
+import {Usuario, UpdateUsuarioDto, CreateUsuarioDto, PaginationMeta, PaginationQueryDto} from "@/types";
 import {usuariosService} from "@/features/admin/usuarios/services/usuarios.service";
 
 export function useUsuarios() {
     const [usuarios, setUsuarios] = useState<Usuario[]>([]);
+    const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
+        totalItems: 0,
+        itemCount: 0,
+        itemsPerPage: 10,
+        totalPages: 0,
+        currentPage: 1,
+    });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const fetchUsuarios = useCallback(async () => {
+    const fetchUsuarios = useCallback(async (params?: PaginationQueryDto) => {
         setLoading(true);
         setError(null);
         try {
-            const data = await usuariosService.getAllUsuarios();
-            setUsuarios(data);
+            const response = await usuariosService.getAllUsuarios(params);
+            setUsuarios(response.data);
+            setPaginationMeta(response.meta);
         } catch (err) {
             setError("Error al cargar los usuarios");
             console.error("Error fetching users:", err);
@@ -28,7 +36,7 @@ export function useUsuarios() {
         setError(null);
         try {
             await usuariosService.createUsuario(data);
-            await fetchUsuarios();
+            await fetchUsuarios({ page: paginationMeta.currentPage, limit: paginationMeta.itemsPerPage });
         } catch (err) {
             setError(err instanceof Error ? err.message : "Error al crear el usuario");
             console.error("Error creating user:", err);
@@ -43,7 +51,7 @@ export function useUsuarios() {
         setError(null);
         try {
             await usuariosService.updateUsuario(id, data);
-            await fetchUsuarios();
+            await fetchUsuarios({ page: paginationMeta.currentPage, limit: paginationMeta.itemsPerPage });
         } catch (err) {
             setError(err instanceof Error ? err.message : "Error al actualizar el usuario");
             console.error("Error updating user:", err);
@@ -58,7 +66,7 @@ export function useUsuarios() {
         setError(null);
         try {
             await usuariosService.deleteUsuario(id);
-            await fetchUsuarios();
+            await fetchUsuarios({ page: paginationMeta.currentPage, limit: paginationMeta.itemsPerPage });
         } catch (err) {
             setError(err instanceof Error ? err.message : "Error al eliminar el usuario");
             console.error("Error deleting user:", err);
@@ -74,6 +82,7 @@ export function useUsuarios() {
 
     return {
         usuarios,
+        paginationMeta,
         loading: loading,
         error,
         fetchUsuarios,

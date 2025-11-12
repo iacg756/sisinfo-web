@@ -28,6 +28,7 @@ export default function UsuariosManagementPage() {
         usuarios,
         loading: usuariosLoading,
         error: usuariosError,
+        paginationMeta,
         fetchUsuarios,
         createUsuario,
         updateUsuario,
@@ -109,6 +110,7 @@ export default function UsuariosManagementPage() {
                 <p>Cargando usuarios...</p>
             ) : (
                 <UsuariosTable columns={columns} data={usuarios} filterOptions={filterOptions}
+                               paginationMeta={paginationMeta}
                                handleCreate={() => setIsCreateDialogOpen(true)}/>
             )}
 

@@ -3,22 +3,17 @@
 import * as React from "react"
 import {
     ColumnDef,
-    ColumnFiltersState,
     flexRender,
     getCoreRowModel,
-    getFacetedRowModel,
-    getFacetedUniqueValues,
-    getFilteredRowModel,
-    getPaginationRowModel,
-    getSortedRowModel,
-    SortingState,
     useReactTable,
-    VisibilityState,
+    PaginationState,
+    SortingState,
 } from "@tanstack/react-table"
 
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow,} from "@/components/ui/table"
 import {DataTablePagination} from "@/components/shared/DataTable/DataTablePagination";
 import {UsuariosTableToolbar} from "./UsuariosTableToolbar";
+import {PaginationMeta} from "@/types";
 
 interface UserTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -29,47 +24,76 @@ interface UserTableProps<TData, TValue> {
         icon?: React.ComponentType<{ className?: string }>
     }[],
     handleCreate: () => void;
+    paginationMeta: PaginationMeta;
+    onPaginationChange: (pagination: PaginationState) => void;
+    onSearchChange: (search: string) => void;
+    onSortingChange?: (sorting: SortingState) => void;
 }
 
 export function UsuariosTable<TData, TValue>({
-                                                 columns,
-                                                 data,
-                                                 filterOptions,
-                                                 handleCreate,
-                                             }: UserTableProps<TData, TValue>) {
-    const [rowSelection, setRowSelection] = React.useState({})
-    const [columnVisibility, setColumnVisibility] =
-        React.useState<VisibilityState>({})
-    const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-        []
-    )
+    columns,
+    data,
+    filterOptions,
+    handleCreate,
+    paginationMeta,
+    onPaginationChange,
+    onSearchChange,
+    onSortingChange,
+}: UserTableProps<TData, TValue>) {
     const [sorting, setSorting] = React.useState<SortingState>([])
+    const [pagination, setPagination] = React.useState<PaginationState>({
+        pageIndex: paginationMeta.currentPage - 1,
+        pageSize: paginationMeta.itemsPerPage,
+    })
+
+    React.useEffect(() => {
+        setPagination({
+            pageIndex: paginationMeta.currentPage - 1,
+            pageSize: paginationMeta.itemsPerPage,
+        })
+    }, [paginationMeta.currentPage, paginationMeta.itemsPerPage])
+
+    const handlePaginationChange = (updaterOrValue: PaginationState | ((old: PaginationState) => PaginationState)) => {
+        const newPagination = typeof updaterOrValue === 'function' 
+            ? updaterOrValue(pagination) 
+            : updaterOrValue;
+        setPagination(newPagination);
+        onPaginationChange(newPagination);
+    }
+
+    const handleSortingChange = (updaterOrValue: SortingState | ((old: SortingState) => SortingState)) => {
+        const newSorting = typeof updaterOrValue === 'function' 
+            ? updaterOrValue(sorting) 
+            : updaterOrValue;
+        setSorting(newSorting);
+        if (onSortingChange) {
+            onSortingChange(newSorting);
+        }
+    }
 
     const table = useReactTable({
         data,
         columns,
         state: {
             sorting,
-            columnVisibility,
-            rowSelection,
-            columnFilters,
+            pagination,
         },
-        enableRowSelection: true,
-        onRowSelectionChange: setRowSelection,
-        onSortingChange: setSorting,
-        onColumnFiltersChange: setColumnFilters,
-        onColumnVisibilityChange: setColumnVisibility,
+        pageCount: paginationMeta.totalPages,
+        onPaginationChange: handlePaginationChange,
+        onSortingChange: handleSortingChange,
         getCoreRowModel: getCoreRowModel(),
-        getFilteredRowModel: getFilteredRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
-        getSortedRowModel: getSortedRowModel(),
-        getFacetedRowModel: getFacetedRowModel(),
-        getFacetedUniqueValues: getFacetedUniqueValues(),
+        manualPagination: true,
+        manualSorting: true,
     })
 
     return (
         <div className="space-y-4">
-            <UsuariosTableToolbar table={table} filterOptions={filterOptions} handleCreate={handleCreate}/>
+            <UsuariosTableToolbar 
+                table={table} 
+                filterOptions={filterOptions} 
+                handleCreate={handleCreate}
+                onSearchChange={onSearchChange}
+            />
             <div className="rounded-md border">
                 <Table>
                     <TableHeader>

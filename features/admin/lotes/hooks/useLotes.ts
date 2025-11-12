@@ -1,20 +1,28 @@
 "use client";
 
 import {useCallback, useState} from "react";
-import {Lote, CreateLoteDto, UpdateLoteDto} from "@/types";
+import {Lote, CreateLoteDto, UpdateLoteDto, PaginationMeta, PaginationQueryDto} from "@/types";
 import {lotesService} from "@/features/admin/lotes/services/lotes.service";
 
 export function useLotes() {
     const [lotes, setLotes] = useState<Lote[]>([]);
+    const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
+        totalItems: 0,
+        itemCount: 0,
+        itemsPerPage: 10,
+        totalPages: 0,
+        currentPage: 1,
+    });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const fetchLotes = useCallback(async () => {
+    const fetchLotes = useCallback(async (params?: PaginationQueryDto) => {
         setLoading(true);
         setError(null);
         try {
-            const data = await lotesService.getAllLotes();
-            setLotes(data);
+            const response = await lotesService.getAllLotes(params);
+            setLotes(response.data);
+            setPaginationMeta(response.meta);
         } catch (err) {
             setError("Error al cargar los lotes");
             console.error("Error fetching lotes:", err);
@@ -28,7 +36,7 @@ export function useLotes() {
         setError(null);
         try {
             await lotesService.createLote(data);
-            await fetchLotes();
+            await fetchLotes({ page: paginationMeta.currentPage, limit: paginationMeta.itemsPerPage });
         } catch (err) {
             setError(err instanceof Error ? err.message : "Error al crear el lote");
             console.error("Error creating lote:", err);
@@ -43,7 +51,7 @@ export function useLotes() {
         setError(null);
         try {
             await lotesService.updateLote(id, data);
-            await fetchLotes();
+            await fetchLotes({ page: paginationMeta.currentPage, limit: paginationMeta.itemsPerPage });
         } catch (err) {
             setError(err instanceof Error ? err.message : "Error al actualizar el lote");
             console.error("Error updating lote:", err);
@@ -58,7 +66,7 @@ export function useLotes() {
         setError(null);
         try {
             await lotesService.deleteLote(id);
-            await fetchLotes();
+            await fetchLotes({ page: paginationMeta.currentPage, limit: paginationMeta.itemsPerPage });
         } catch (err) {
             setError(err instanceof Error ? err.message : "Error al eliminar el lote");
             console.error("Error deleting lote:", err);
@@ -74,6 +82,7 @@ export function useLotes() {
 
     return {
         lotes,
+        paginationMeta,
         loading,
         error,
         fetchLotes,

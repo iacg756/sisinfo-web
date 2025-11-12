@@ -14,6 +14,7 @@ import {CreateCategoriaDialog} from "@/features/admin/categorias/components/Crea
 export default function CategoriasManagementPage() {
     const {
         categorias,
+        paginationMeta,
         loading,
         error,
         fetchCategorias,
@@ -86,7 +87,8 @@ export default function CategoriasManagementPage() {
             {loading ? (
                 <p>Cargando categorías...</p>
             ) : (
-                <CategoriasTable columns={columns} data={categorias} handleCreate={() => setIsCreateDialogOpen(true)}/>
+                <CategoriasTable columns={columns} data={categorias} paginationMeta={paginationMeta}
+                                 handleCreate={() => setIsCreateDialogOpen(true)}/>
             )}
 
             <CreateCategoriaDialog
