@@ -24,8 +24,9 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { DataTablePagination } from "@/components/shared/DataTable/DataTablePagination";
-import { LotesTableToolbar } from "./LotesTableToolbar";
+import {DataTablePagination} from "@/components/shared/DataTable/DataTablePagination";
+import {LotesTableToolbar} from "./LotesTableToolbar";
+import {DataTableContent} from "@/components/shared/DataTable/DataTableContent";
 
 interface LoteTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -34,10 +35,10 @@ interface LoteTableProps<TData, TValue> {
 }
 
 export function LotesTable<TData, TValue>({
-    columns,
-    data,
-    handleCreate,
-}: LoteTableProps<TData, TValue>) {
+                                              columns,
+                                              data,
+                                              handleCreate,
+                                          }: LoteTableProps<TData, TValue>) {
     const [rowSelection, setRowSelection] = React.useState({})
     const [columnVisibility, setColumnVisibility] =
         React.useState<VisibilityState>({})
@@ -70,58 +71,9 @@ export function LotesTable<TData, TValue>({
 
     return (
         <div className="space-y-4">
-            <LotesTableToolbar table={table} handleCreate={handleCreate} />
-            <div className="rounded-md border">
-                <Table>
-                    <TableHeader>
-                        {table.getHeaderGroups().map((headerGroup) => (
-                            <TableRow key={headerGroup.id}>
-                                {headerGroup.headers.map((header) => {
-                                    return (
-                                        <TableHead key={header.id} colSpan={header.colSpan}>
-                                            {header.isPlaceholder
-                                                ? null
-                                                : flexRender(
-                                                    header.column.columnDef.header,
-                                                    header.getContext()
-                                                )}
-                                        </TableHead>
-                                    )
-                                })}
-                            </TableRow>
-                        ))}
-                    </TableHeader>
-                    <TableBody>
-                        {table.getRowModel().rows?.length ? (
-                            table.getRowModel().rows.map((row) => (
-                                <TableRow
-                                    key={row.id}
-                                    data-state={row.getIsSelected() && "selected"}
-                                >
-                                    {row.getVisibleCells().map((cell) => (
-                                        <TableCell key={cell.id}>
-                                            {flexRender(
-                                                cell.column.columnDef.cell,
-                                                cell.getContext()
-                                            )}
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            ))
-                        ) : (
-                            <TableRow>
-                                <TableCell
-                                    colSpan={columns.length}
-                                    className="h-12 text-center"
-                                >
-                                    Sin resultados.
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
-            </div>
-            <DataTablePagination table={table} />
+            <LotesTableToolbar table={table} handleCreate={handleCreate}/>
+            <DataTableContent table={table} columns={columns}/>
+            <DataTablePagination table={table}/>
         </div>
     )
 }

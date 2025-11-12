@@ -87,11 +87,11 @@ export default function ProductosManagementPage() {
     };
 
     const handlePageChange = (page: number) => {
-        fetchProductos(page, paginationMeta.itemsPerPage);
+        fetchProductos({page, limit: paginationMeta.itemsPerPage});
     };
 
     const handlePageSizeChange = (pageSize: number) => {
-        fetchProductos(1, pageSize);
+        fetchProductos({page: 1, limit: pageSize});
     };
 
     const handleEditProductoClick = useCallback((producto: Producto) => {
@@ -107,15 +107,6 @@ export default function ProductosManagementPage() {
     }, [productosClearError]);
 
     const productoColumns = useMemo(() => getProductoColumns(handleEditProductoClick, handleOpenDeleteProductoDialog), [handleEditProductoClick, handleOpenDeleteProductoDialog]);
-
-    const categoriaFilterOptions = useMemo(() => {
-        return categorias.map(categoria => ({label: categoria.nombre, value: categoria.nombre}));
-    }, [categorias]);
-
-    const disponibilidadFilterOptions = [
-        {label: "Disponible", value: "disponible"},
-        {label: "Agotado", value: "agotado"},
-    ];
 
     const handleCreateLote = async (data: CreateLoteDto) => {
         await createLote(data);
@@ -176,8 +167,6 @@ export default function ProductosManagementPage() {
                 <ProductosTable
                     columns={productoColumns}
                     data={productos}
-                    categoriaFilterOptions={categoriaFilterOptions}
-                    disponibilidadFilterOptions={disponibilidadFilterOptions}
                     handleCreate={() => setIsCreateProductoDialogOpen(true)}
                     paginationMeta={paginationMeta}
                     onPageChange={handlePageChange}

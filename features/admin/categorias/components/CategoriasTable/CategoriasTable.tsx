@@ -18,9 +18,10 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { DataTablePagination } from "@/components/shared/DataTable/DataTablePagination";
-import { CategoriasTableToolbar } from "./CategoriasTableToolbar";
+import {DataTablePagination} from "@/components/shared/DataTable/DataTablePagination";
+import {CategoriasTableToolbar} from "./CategoriasTableToolbar";
 import {PaginationMeta} from "@/types";
+import {DataTableContent} from "@/components/shared/DataTable/DataTableContent";
 
 interface CategoriaTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -33,14 +34,14 @@ interface CategoriaTableProps<TData, TValue> {
 }
 
 export function CategoriasTable<TData, TValue>({
-    columns,
-    data,
-    handleCreate,
-    paginationMeta,
-    onPaginationChange,
-    onSearchChange,
-    onSortingChange,
-}: CategoriaTableProps<TData, TValue>) {
+                                                   columns,
+                                                   data,
+                                                   handleCreate,
+                                                   paginationMeta,
+                                                   onPaginationChange,
+                                                   onSearchChange,
+                                                   onSortingChange,
+                                               }: CategoriaTableProps<TData, TValue>) {
     const [sorting, setSorting] = React.useState<SortingState>([])
     const [pagination, setPagination] = React.useState<PaginationState>({
         pageIndex: paginationMeta.currentPage - 1,
@@ -55,16 +56,16 @@ export function CategoriasTable<TData, TValue>({
     }, [paginationMeta.currentPage, paginationMeta.itemsPerPage])
 
     const handlePaginationChange = (updaterOrValue: PaginationState | ((old: PaginationState) => PaginationState)) => {
-        const newPagination = typeof updaterOrValue === 'function' 
-            ? updaterOrValue(pagination) 
+        const newPagination = typeof updaterOrValue === 'function'
+            ? updaterOrValue(pagination)
             : updaterOrValue;
         setPagination(newPagination);
         onPaginationChange(newPagination);
     }
 
     const handleSortingChange = (updaterOrValue: SortingState | ((old: SortingState) => SortingState)) => {
-        const newSorting = typeof updaterOrValue === 'function' 
-            ? updaterOrValue(sorting) 
+        const newSorting = typeof updaterOrValue === 'function'
+            ? updaterOrValue(sorting)
             : updaterOrValue;
         setSorting(newSorting);
         if (onSortingChange) {
@@ -89,62 +90,13 @@ export function CategoriasTable<TData, TValue>({
 
     return (
         <div className="space-y-4">
-            <CategoriasTableToolbar 
-                table={table} 
+            <CategoriasTableToolbar
+                table={table}
                 handleCreate={handleCreate}
                 onSearchChange={onSearchChange}
             />
-            <div className="rounded-md border">
-                <Table>
-                    <TableHeader>
-                        {table.getHeaderGroups().map((headerGroup) => (
-                            <TableRow key={headerGroup.id}>
-                                {headerGroup.headers.map((header) => {
-                                    return (
-                                        <TableHead key={header.id} colSpan={header.colSpan}>
-                                            {header.isPlaceholder
-                                                ? null
-                                                : flexRender(
-                                                    header.column.columnDef.header,
-                                                    header.getContext()
-                                                )}
-                                        </TableHead>
-                                    )
-                                })}
-                            </TableRow>
-                        ))}
-                    </TableHeader>
-                    <TableBody>
-                        {table.getRowModel().rows?.length ? (
-                            table.getRowModel().rows.map((row) => (
-                                <TableRow
-                                    key={row.id}
-                                    data-state={row.getIsSelected() && "selected"}
-                                >
-                                    {row.getVisibleCells().map((cell) => (
-                                        <TableCell key={cell.id}>
-                                            {flexRender(
-                                                cell.column.columnDef.cell,
-                                                cell.getContext()
-                                            )}
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            ))
-                        ) : (
-                            <TableRow>
-                                <TableCell
-                                    colSpan={columns.length}
-                                    className="h-12 text-center"
-                                >
-                                    Sin resultados.
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
-            </div>
-            <DataTablePagination table={table} />
+            <DataTableContent table={table} columns={columns}/>
+            <DataTablePagination table={table}/>
         </div>
     )
 }

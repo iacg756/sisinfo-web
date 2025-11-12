@@ -6,27 +6,14 @@ import {PlusIcon, XIcon} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {DataTableViewOptions} from "@/components/shared/DataTable/DataTableViewOptions";
-import {DataTableFacetedFilter} from "@/components/shared/DataTable/DataTableFacetedFilter";
 
 interface ProductosTableToolbarProps<TData> {
     table: Table<TData>;
-    categoriaFilterOptions: {
-        label: string
-        value: string
-        icon?: React.ComponentType<{ className?: string }>
-    }[];
-    disponibilidadFilterOptions: {
-        label: string
-        value: string
-        icon?: React.ComponentType<{ className?: string }>
-    }[];
     handleCreate: () => void;
 }
 
 export function ProductosTableToolbar<TData>({
                                                  table,
-                                                 categoriaFilterOptions,
-                                                 disponibilidadFilterOptions,
                                                  handleCreate
                                              }: ProductosTableToolbarProps<TData>) {
     const isFiltered = table.getState().columnFilters.length > 0;
@@ -42,20 +29,6 @@ export function ProductosTableToolbar<TData>({
                     }
                     className="h-8 w-[150px] lg:w-[250px]"
                 />
-                {table.getColumn("categoria") && (
-                    <DataTableFacetedFilter
-                        column={table.getColumn("categoria")}
-                        title="Categoría"
-                        options={categoriaFilterOptions}
-                    />
-                )}
-                {table.getColumn("estado_disponibilidad") && (
-                    <DataTableFacetedFilter
-                        column={table.getColumn("estado_disponibilidad")}
-                        title="Disponibilidad"
-                        options={disponibilidadFilterOptions}
-                    />
-                )}
                 {isFiltered && (
                     <Button
                         variant="ghost"
