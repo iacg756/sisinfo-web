@@ -1,16 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-    ColumnDef,
-    flexRender,
-    getCoreRowModel,
-    useReactTable,
-    PaginationState,
-    SortingState,
-} from "@tanstack/react-table"
-
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow,} from "@/components/ui/table"
+import {ColumnDef, getCoreRowModel, PaginationState, SortingState, useReactTable,} from "@tanstack/react-table"
 import {DataTablePagination} from "@/components/shared/DataTable/DataTablePagination";
 import {UsuariosTableToolbar} from "./UsuariosTableToolbar";
 import {PaginationMeta} from "@/types";

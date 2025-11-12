@@ -4,7 +4,6 @@ import * as React from "react"
 import {
     ColumnDef,
     ColumnFiltersState,
-    flexRender,
     getCoreRowModel,
     getFacetedRowModel,
     getFacetedUniqueValues,
@@ -15,15 +14,6 @@ import {
     useReactTable,
     VisibilityState,
 } from "@tanstack/react-table"
-
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table"
 import {DataTablePagination} from "@/components/shared/DataTable/DataTablePagination";
 import {ProductosTableToolbar} from "./ProductosTableToolbar";
 import {PaginationMeta} from "@/types";
