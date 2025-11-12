@@ -1,9 +1,17 @@
 "use client";
 
 import React, {useCallback, useEffect, useMemo, useState} from "react";
-import {CreateLoteDto, CreateProductoDto, Lote, Producto, UpdateLoteDto, UpdateProductoDto} from "@/types";
+import {
+    CreateLoteDto,
+    CreateProductoDto,
+    Lote,
+    Producto,
+    UpdateLoteDto,
+    UpdateProductoDto
+} from "@/types";
 import {useProductos} from "@/features/admin/productos/hooks/useProductos";
 import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
+import {useProveedores} from "@/features/admin/proveedores/hooks/useProveedores";
 import {
     getColumns as getProductoColumns
 } from "@/features/admin/productos/components/ProductosTable/ProductosTableColumns";
@@ -42,6 +50,9 @@ export default function ProductosManagementPage() {
 
     // Categorias state (for dropdowns)
     const {categorias, fetchCategorias} = useCategorias();
+    
+    // Proveedores state (for dropdowns)
+    const {proveedores, fetchProveedores} = useProveedores();
 
     // Lotes state
     const {
@@ -77,6 +88,7 @@ export default function ProductosManagementPage() {
     // Data fetching effects
     useEffect(() => {
         fetchCategorias({page: 1, limit: 100}); //TODO Infinite limit option
+        fetchProveedores({page: 1, limit: 100}); //TODO Infinite limit option
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -85,7 +97,7 @@ export default function ProductosManagementPage() {
             page: productosCurrentPage,
             limit: productosPageSize,
             search: debouncedProductosSearchTerm,
-            searchFields: "nombre"
+            searchFields: ["nombre"]
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [debouncedProductosSearchTerm, productosCurrentPage, productosPageSize]);
@@ -95,7 +107,7 @@ export default function ProductosManagementPage() {
             page: lotesCurrentPage,
             limit: lotesPageSize,
             search: debouncedLotesSearchTerm,
-            searchFields: "codigoLote"
+            searchFields: ["codigoLote"]
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [debouncedLotesSearchTerm, lotesCurrentPage, lotesPageSize]);
@@ -263,6 +275,7 @@ export default function ProductosManagementPage() {
                 open={isCreateProductoDialogOpen}
                 onOpenChange={setIsCreateProductoDialogOpen}
                 categorias={categorias}
+                proveedores={proveedores}
                 loading={productosLoading}
                 handleCreate={handleCreateProducto}
             />
@@ -271,6 +284,7 @@ export default function ProductosManagementPage() {
                 onOpenChange={setIsEditProductoDialogOpen}
                 producto={editingProducto}
                 categorias={categorias}
+                proveedores={proveedores}
                 loading={productosLoading}
                 handleUpdate={handleUpdateProducto}
             />

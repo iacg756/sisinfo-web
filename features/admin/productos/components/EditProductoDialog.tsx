@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Categoria, Producto, UpdateProductoDto } from "@/types";
+import {Categoria, Producto, Proveedor, UpdateProductoDto} from "@/types";
 import { FormDialog } from "@/components/shared/Dialogs/FormDialog";
 import { FormInput } from "@/components/shared/Form/FormInput";
 import { FormTextarea } from "@/components/shared/Form/FormTextarea";
@@ -12,6 +12,7 @@ interface EditProductoDialogProps {
     onOpenChange: (open: boolean) => void;
     producto: Producto | null;
     categorias: Categoria[];
+    proveedores: Proveedor[];
     loading: boolean;
     handleUpdate: (id: number, data: UpdateProductoDto) => Promise<void>;
 }
@@ -21,6 +22,7 @@ export function EditProductoDialog({
     onOpenChange,
     producto,
     categorias,
+    proveedores,
     loading,
     handleUpdate
 }: EditProductoDialogProps) {
@@ -32,10 +34,16 @@ export function EditProductoDialog({
     const [umbral, setUmbral] = useState("0");
     const [disponibilidad, setDisponibilidad] = useState<"disponible" | "agotado">("disponible");
     const [categoriaId, setCategoriaId] = useState<number | null>(null);
+    const [proveedorId, setProveedorId] = useState<number | null>(null);
 
     const categoriaOptions = useMemo(() =>
         categorias.map(c => ({ value: c.id.toString(), label: c.nombre })),
         [categorias]
+    );
+
+    const proveedorOptions = useMemo(() =>
+            proveedores.map(p => ({value: p.id.toString(), label: p.nombre})),
+        [proveedores]
     );
 
     const disponibilidadOptions = [
@@ -53,11 +61,12 @@ export function EditProductoDialog({
             setUmbral(String(producto.umbral_minimo));
             setDisponibilidad(producto.estado_disponibilidad);
             setCategoriaId(producto.categoria.id);
+            setProveedorId(producto.proveedor.id);
         }
     }, [producto]);
 
     const onUpdate = async () => {
-        if (producto && categoriaId) {
+        if (producto && categoriaId && proveedorId) {
             await handleUpdate(producto.id, {
                 codigo,
                 nombre,
@@ -65,13 +74,14 @@ export function EditProductoDialog({
                 precio: parseFloat(precio),
                 estado_disponibilidad: disponibilidad,
                 categoriaId,
+                proveedorId,
                 stock: parseInt(stock),
                 umbral_minimo: parseInt(umbral),
             });
         }
     };
 
-    const isFormInvalid = !codigo.trim() || !nombre.trim() || parseFloat(precio) <= 0 || !categoriaId || parseInt(stock) < 0 || parseInt(umbral) < 0 || (
+    const isFormInvalid = !codigo.trim() || !nombre.trim() || parseFloat(precio) <= 0 || !categoriaId || !proveedorId || parseInt(stock) < 0 || parseInt(umbral) < 0 || (
         codigo.trim() === producto?.codigo &&
         nombre.trim() === producto?.nombre &&
         descripcion.trim() === (producto?.descripcion || "") &&
@@ -79,7 +89,8 @@ export function EditProductoDialog({
         parseInt(stock) === producto?.stock &&
         parseInt(umbral) === producto?.umbral_minimo &&
         disponibilidad === producto?.estado_disponibilidad &&
-        categoriaId === producto?.categoria.id
+        categoriaId === producto?.categoria.id &&
+        proveedorId === producto?.proveedor.id
     );
 
     return (
@@ -142,6 +153,15 @@ export function EditProductoDialog({
                 placeholder="Selecciona una categoría"
                 disabled={loading}
             />
+            <FormSelect
+                id="proveedor"
+                label="Proveedor"
+                value={proveedorId?.toString()}
+                onValueChange={(value) => setProveedorId(parseInt(value))}
+                options={proveedorOptions}
+                placeholder="Selecciona un proveedor"
+                disabled={loading}
+            />
             <FormInput
                 id="stock"
                 label="Stock"
@@ -161,3 +181,4 @@ export function EditProductoDialog({
         </FormDialog>
     );
 }
+

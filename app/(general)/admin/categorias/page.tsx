@@ -38,7 +38,7 @@ export default function CategoriasManagementPage() {
     const [pageSize, setPageSize] = useState(10);
 
     useEffect(() => {
-        fetchCategorias({page: currentPage, limit: pageSize, search: debouncedSearchTerm, searchFields: "nombre"});
+        fetchCategorias({page: currentPage, limit: pageSize, search: debouncedSearchTerm, searchFields: ["nombre"]});
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [debouncedSearchTerm, currentPage, pageSize]);
 

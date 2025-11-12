@@ -36,7 +36,6 @@ export function DataTablePagination<TData>({
     const currentPage = isServerSide ? paginationMeta.currentPage : table.getState().pagination.pageIndex + 1;
     const totalPages = isServerSide ? paginationMeta.totalPages : table.getPageCount();
     const pageSize = isServerSide ? paginationMeta.itemsPerPage : table.getState().pagination.pageSize;
-    const totalItems = isServerSide ? paginationMeta.totalItems : table.getFilteredRowModel().rows.length;
 
     const handlePageSizeChange = (value: string) => {
         const newPageSize = Number(value);

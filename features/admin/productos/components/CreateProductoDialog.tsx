@@ -1,7 +1,7 @@
 "use client";
 
 import React, {useMemo, useState} from "react";
-import {Categoria, CreateProductoDto} from "@/types";
+import {Categoria, CreateProductoDto, Proveedor} from "@/types";
 import {FormDialog} from "@/components/shared/Dialogs/FormDialog";
 import {FormInput} from "@/components/shared/Form/FormInput";
 import {FormTextarea} from "@/components/shared/Form/FormTextarea";
@@ -11,6 +11,7 @@ interface CreateProductoDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     categorias: Categoria[];
+    proveedores: Proveedor[];
     loading: boolean;
     handleCreate: (data: CreateProductoDto) => Promise<void>;
 }
@@ -19,6 +20,7 @@ export function CreateProductoDialog({
                                          open,
                                          onOpenChange,
                                          categorias,
+                                         proveedores,
                                          loading,
                                          handleCreate
                                      }: CreateProductoDialogProps) {
@@ -30,10 +32,16 @@ export function CreateProductoDialog({
     const [umbral, setUmbral] = useState("0");
     const [disponibilidad, setDisponibilidad] = useState<"disponible" | "agotado">("disponible");
     const [categoriaId, setCategoriaId] = useState<number | null>(null);
+    const [proveedorId, setProveedorId] = useState<number | null>(null);
 
     const categoriaOptions = useMemo(() =>
             categorias.map(c => ({value: c.id.toString(), label: c.nombre})),
         [categorias]
+    );
+
+    const proveedorOptions = useMemo(() =>
+            proveedores.map(p => ({value: p.id.toString(), label: p.nombre})),
+        [proveedores]
     );
 
     const disponibilidadOptions = [
@@ -42,7 +50,7 @@ export function CreateProductoDialog({
     ];
 
     const onCreate = async () => {
-        if (categoriaId) {
+        if (categoriaId && proveedorId) {
             await handleCreate({
                 nombre,
                 codigo,
@@ -50,6 +58,7 @@ export function CreateProductoDialog({
                 precio: parseFloat(precio),
                 estado_disponibilidad: disponibilidad,
                 categoriaId,
+                proveedorId,
                 stock: parseInt(stock),
                 umbral_minimo: parseInt(umbral),
             });
@@ -61,10 +70,11 @@ export function CreateProductoDialog({
             setUmbral("0");
             setDisponibilidad("disponible");
             setCategoriaId(null);
+            setProveedorId(null);
         }
     };
 
-    const isFormInvalid = !codigo.trim() || !nombre.trim() || parseFloat(precio) <= 0 || !categoriaId || parseInt(stock) < 0 || parseInt(umbral) < 0;
+    const isFormInvalid = !codigo.trim() || !nombre.trim() || parseFloat(precio) <= 0 || !categoriaId || !proveedorId || parseInt(stock) < 0 || parseInt(umbral) < 0;
 
     return (
         <FormDialog
@@ -127,6 +137,15 @@ export function CreateProductoDialog({
                 placeholder="Selecciona una categoría"
                 disabled={loading}
             />
+            <FormSelect
+                id="proveedor"
+                label="Proveedor"
+                value={proveedorId?.toString()}
+                onValueChange={(value) => setProveedorId(parseInt(value))}
+                options={proveedorOptions}
+                placeholder="Selecciona un proveedor"
+                disabled={loading}
+            />
             <FormInput
                 id="stock"
                 label="Stock Inicial"
@@ -146,3 +165,4 @@ export function CreateProductoDialog({
         </FormDialog>
     );
 }
+
