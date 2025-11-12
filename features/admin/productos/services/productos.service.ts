@@ -12,7 +12,7 @@ class ProductosService extends BaseService {
         if (params?.page) queryParams.append('page', params.page.toString());
         if (params?.limit) queryParams.append('limit', params.limit.toString());
         if (params?.search) queryParams.append('search', params.search);
-        if (params?.searchFields) queryParams.append('searchFields', params.searchFields);
+        if (params?.searchFields) queryParams.append('searchFields', params.searchFields.join(','));
         if (params?.sortField) queryParams.append('sortField', params.sortField);
         if (params?.sortOrder) queryParams.append('sortOrder', params.sortOrder);
 

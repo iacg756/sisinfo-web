@@ -9,6 +9,6 @@ export interface PaginationQueryDto {
     sortField?: string;
     sortOrder?: SortOrder;
     search?: string;
-    searchFields?: string;
+    searchFields?: string[];
 }
 

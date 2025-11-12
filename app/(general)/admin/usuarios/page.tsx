@@ -54,7 +54,7 @@ export default function UsuariosManagementPage() {
             page: currentPage,
             limit: pageSize,
             search: debouncedSearchTerm,
-            searchFields: ["nombre", "email", "ci"]
+            searchFields: ["nombre"]
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [debouncedSearchTerm, currentPage, pageSize]);
