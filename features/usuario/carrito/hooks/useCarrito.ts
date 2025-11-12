@@ -83,18 +83,6 @@ export const useCarrito = () => {
     }
   };
 
-  const limpiarCarrito = async () => {
-    try {
-      setError(null);
-      await carritoService.limpiarCarrito();
-      setDetallesCarrito([]);
-    } catch (err) {
-      setError('Error al limpiar el carrito');
-      console.error('Error clearing cart:', err);
-      throw err;
-    }
-  };
-
   const clearError = () => {
     setError(null);
   };
@@ -117,13 +105,11 @@ export const useCarrito = () => {
     actualizarCantidad,
     eliminarProducto,
     eliminarProductos,
-    limpiarCarrito,
     reloadCarrito: loadCarrito,
     clearError,
     
     // Calculados
     totalItems,
     totalPrecio,
-    estaVacio: detallesCarrito.length === 0
   };
 };

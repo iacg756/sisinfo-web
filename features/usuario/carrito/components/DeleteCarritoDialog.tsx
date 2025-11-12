@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { Detalle_Carrito } from "@/types"
+import React from "react";
+import { Detalle_Carrito } from "@/types";
+import { ConfirmationDialog } from "@/components/shared/Dialogs/ConfirmationDialog";
 
 interface DeleteCarritoDialogProps {
   open: boolean;
@@ -16,24 +16,23 @@ export function DeleteCarritoDialog({ open, onOpenChange, detalle, loading, onDe
 
   if (!detalle) return null
 
-  const handleDelete = async () => {
-    await onDelete();
-  }
+  const description = (
+      <>
+          Esta acción no se puede deshacer. Esto eliminará permanentemente el producto{" "}
+          <span className="font-bold">{detalle.producto.nombre}</span> de tu carrito.
+      </>
+  );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Eliminar producto del carrito</DialogTitle>
-        </DialogHeader>
-        <p>¿Seguro que deseas eliminar <b>{detalle.producto.nombre}</b> del carrito?</p>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>Cancelar</Button>
-          <Button variant="destructive" onClick={handleDelete} disabled={loading}>
-            {loading ? "Eliminando..." : "Eliminar"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmationDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        title="¿Estás seguro?"
+        description={description}
+        onConfirm={onDelete}
+        loading={loading}
+        confirmText="Eliminar"
+        loadingText="Eliminando..."
+    />
   )
 }

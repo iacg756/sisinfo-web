@@ -4,7 +4,6 @@ import {useCallback, useMemo, useState} from "react"
 import {useCarrito} from "@/features/usuario/carrito/hooks/useCarrito"
 import {CarritoTable} from "@/features/usuario/carrito/components/carritoTable/CarritoTable"
 import {DeleteCarritoDialog} from "@/features/usuario/carrito/components/DeleteCarritoDialog"
-import {ClearCartDialog} from "@/features/usuario/carrito/components/ClearCartDialog"
 import {Button} from "@/components/ui/button"
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert"
@@ -19,17 +18,14 @@ export default function CarritoPage() {
         actualizarCantidad,
         eliminarProducto,
         eliminarProductos,
-        limpiarCarrito,
         loading,
         error,
         totalPrecio,
-        estaVacio,
         clearError,
     } = useCarrito()
 
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
     const [deletingDetail, setDeletingDetail] = useState<Detalle_Carrito | null>(null)
-    const [isClearCartDialogOpen, setIsClearCartDialogOpen] = useState(false)
     const [loadingDetailId, setLoadingDetailId] = useState<number | null>(null)
     const [isDeleteSelectedDialogOpen, setIsDeleteSelectedDialogOpen] = useState(false)
     const [deletingDetails, setDeletingDetails] = useState<Detalle_Carrito[]>([])
@@ -59,21 +55,11 @@ export default function CarritoPage() {
         }
     }
 
-    const handleOpenClearCartDialog = useCallback(() => {
-        setIsClearCartDialogOpen(true)
-        clearError()
-    }, [clearError])
-
-    const handleClearCart = async () => {
-        await limpiarCarrito()
-        setIsClearCartDialogOpen(false)
-    }
-
-    const handleOpenDeleteSelectedDialog = (detalles: Detalle_Carrito[]) => {
+    const handleOpenDeleteSelectedDialog = useCallback((detalles: Detalle_Carrito[]) => {
         setDeletingDetails(detalles);
         setIsDeleteSelectedDialogOpen(true);
         clearError();
-    }
+    }, [clearError]);
 
     const handleDeleteSelected = async () => {
         const idsToDelete = deletingDetails.map(d => d.id);
@@ -115,8 +101,6 @@ export default function CarritoPage() {
                         <CarritoTable
                             columns={columns}
                             data={detallesCarrito}
-                            onClearCart={handleOpenClearCartDialog}
-                            estaVacio={estaVacio}
                             loadingDetailId={loadingDetailId}
                             onDeleteSelected={handleOpenDeleteSelectedDialog}
                         />
@@ -142,7 +126,7 @@ export default function CarritoPage() {
 
                                 <Button
                                     className="w-full text-lg py-6 shadow-lg hover:shadow-xl transition-all"
-                                    disabled={estaVacio}
+                                    disabled={detallesCarrito.length === 0}
                                     onClick={() => alert("Función 'Proceder al Pago' no implementada. Total: $" + totalPrecio.toFixed(2))}
                                 >
                                     Proceder al Pago
@@ -161,16 +145,9 @@ export default function CarritoPage() {
                 onDelete={handleDelete}
             />
 
-            <ClearCartDialog
-                open={isClearCartDialogOpen}
-                onClose={() => setIsClearCartDialogOpen(false)}
-                onConfirm={handleClearCart}
-                loading={loading}
-            />
-
             <DeleteSelectedCarritoDialog
                 open={isDeleteSelectedDialogOpen}
-                onClose={() => setIsDeleteSelectedDialogOpen(false)}
+                onOpenChange={setIsDeleteSelectedDialogOpen}
                 onConfirm={handleDeleteSelected}
                 loading={loading}
                 selectedCount={deletingDetails.length}

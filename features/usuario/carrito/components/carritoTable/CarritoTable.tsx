@@ -29,8 +29,6 @@ import { Detalle_Carrito } from "@/types";
 interface CarritoTableProps {
     columns: ColumnDef<Detalle_Carrito>[]
     data: Detalle_Carrito[]
-    onClearCart: () => void;
-    estaVacio: boolean;
     loadingDetailId: number | null;
     onDeleteSelected: (detalles: Detalle_Carrito[]) => void;
 }
@@ -38,8 +36,6 @@ interface CarritoTableProps {
 export function CarritoTable({
     columns,
     data,
-    onClearCart,
-    estaVacio,
     loadingDetailId,
     onDeleteSelected,
 }: CarritoTableProps) {
@@ -79,8 +75,6 @@ export function CarritoTable({
         <div className="space-y-4">
             <CarritoTableToolbar
                 table={table}
-                onClearCart={onClearCart}
-                estaVacio={estaVacio}
                 onDeleteSelected={handleRequestDeleteSelected}
             />
             <div className="rounded-md border">
