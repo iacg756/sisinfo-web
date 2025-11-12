@@ -1,0 +1,22 @@
+import React from "react";
+import { Producto } from "@/types";
+import { ProductoCard } from "./ProductoCard";
+
+interface ProductoListProps {
+    productos: Producto[];
+    onViewDetails: (producto: Producto) => void;
+}
+
+export const ProductoList: React.FC<ProductoListProps> = ({ productos, onViewDetails }) => {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {productos.map((producto) => (
+                <ProductoCard
+                    key={producto.id}
+                    producto={producto}
+                    onViewDetails={onViewDetails}
+                />
+            ))}
+        </div>
+    );
+};
