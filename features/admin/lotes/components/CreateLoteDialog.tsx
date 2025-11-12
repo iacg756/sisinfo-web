@@ -33,11 +33,15 @@ export function CreateLoteDialog({
 
     const onCreate = async () => {
         if (productoId) {
+            const fechaVencimientoDate = fechaVencimiento 
+                ? new Date(fechaVencimiento + 'T12:00:00') 
+                : undefined;
+            
             await handleCreate({
                 codigoLote,
                 cantidad: parseInt(cantidad),
                 producto_id: productoId,
-                ...(fechaVencimiento && {fechaVencimiento: new Date(fechaVencimiento)}),
+                ...(fechaVencimientoDate && {fechaVencimiento: fechaVencimientoDate}),
             });
             setCodigoLote("");
             setCantidad("0");

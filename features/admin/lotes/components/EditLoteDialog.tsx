@@ -36,23 +36,42 @@ export function EditLoteDialog({
         if (lote) {
             setCodigoLote(lote.codigoLote);
             setCantidad(String(lote.cantidad));
-            setFechaVencimiento(lote.fechaVencimiento ? new Date(lote.fechaVencimiento) : "");
+            if (lote.fechaVencimiento) {
+                const date = new Date(lote.fechaVencimiento);
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                setFechaVencimiento(`${year}-${month}-${day}`);
+            } else {
+                setFechaVencimiento("");
+            }
             setProductoId(lote.producto.id)
         }
     }, [lote]);
 
     const onUpdate = async () => {
-        if (lote) {
+        if (lote && productoId) {
+            const fechaVencimientoDate = fechaVencimiento 
+                ? new Date(fechaVencimiento + 'T12:00:00') 
+                : undefined;
+            
             await handleUpdate(lote.id, {
                 codigoLote,
                 cantidad: parseInt(cantidad),
-                ...(fechaVencimiento && {fechaVencimiento: new Date(fechaVencimiento)}),
+                ...(fechaVencimientoDate && {fechaVencimiento: fechaVencimientoDate}),
                 producto_id: productoId
             });
         }
     };
 
-    const getOriginalFechaVencimiento = () => lote?.fechaVencimiento ? new Date(lote.fechaVencimiento) : "";
+    const getOriginalFechaVencimiento = () => {
+        if (!lote?.fechaVencimiento) return "";
+        const date = new Date(lote.fechaVencimiento);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
 
     const isFormInvalid = !codigoLote.trim() || parseInt(cantidad) <= 0 || (
         codigoLote.trim() === lote?.codigoLote &&
