@@ -71,6 +71,18 @@ export const useCarrito = () => {
     }
   };
 
+  const eliminarProductos = async (detalleIds: number[]) => {
+    try {
+      setError(null);
+      await carritoService.eliminarProductos(detalleIds);
+      setDetallesCarrito(prev => prev.filter(detalle => !detalleIds.includes(detalle.id)));
+    } catch (err) {
+      setError('Error al eliminar los productos seleccionados');
+      console.error('Error removing selected items from cart:', err);
+      throw err;
+    }
+  };
+
   const limpiarCarrito = async () => {
     try {
       setError(null);
@@ -81,6 +93,10 @@ export const useCarrito = () => {
       console.error('Error clearing cart:', err);
       throw err;
     }
+  };
+
+  const clearError = () => {
+    setError(null);
   };
 
   // Cálculos útiles
@@ -100,8 +116,10 @@ export const useCarrito = () => {
     agregarProducto,
     actualizarCantidad,
     eliminarProducto,
+    eliminarProductos,
     limpiarCarrito,
     reloadCarrito: loadCarrito,
+    clearError,
     
     // Calculados
     totalItems,

@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 
@@ -8,19 +7,14 @@ interface ClearCartDialogProps {
     open: boolean
     onClose: () => void
     onConfirm: () => Promise<void> | void
+    loading: boolean
 }
 
-export function ClearCartDialog({ open, onClose, onConfirm }: ClearCartDialogProps) {
-    const [loading, setLoading] = useState(false)
+export function ClearCartDialog({ open, onClose, onConfirm, loading }: ClearCartDialogProps) {
 
     const handleConfirm = async () => {
-        setLoading(true)
-        try {
-            await onConfirm()
-            onClose()
-        } finally {
-            setLoading(false)
-        }
+        await onConfirm()
+        onClose()
     }
 
     return (

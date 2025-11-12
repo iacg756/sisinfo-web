@@ -32,6 +32,7 @@ interface CarritoTableProps {
     onClearCart: () => void;
     estaVacio: boolean;
     loadingDetailId: number | null;
+    onDeleteSelected: (detalles: Detalle_Carrito[]) => void;
 }
 
 export function CarritoTable({
@@ -40,6 +41,7 @@ export function CarritoTable({
     onClearCart,
     estaVacio,
     loadingDetailId,
+    onDeleteSelected,
 }: CarritoTableProps) {
     const [rowSelection, setRowSelection] = React.useState({})
     const [columnVisibility, setColumnVisibility] =
@@ -56,7 +58,7 @@ export function CarritoTable({
             rowSelection,
             columnFilters,
         },
-        enableRowSelection: false,
+        enableRowSelection: true,
         onRowSelectionChange: setRowSelection,
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,
@@ -67,12 +69,19 @@ export function CarritoTable({
         getSortedRowModel: getSortedRowModel(),
     })
 
+    const handleRequestDeleteSelected = () => {
+        const selectedRowsOriginalData = table.getFilteredSelectedRowModel().rows.map(row => row.original);
+        onDeleteSelected(selectedRowsOriginalData);
+        table.resetRowSelection();
+    }
+
     return (
         <div className="space-y-4">
             <CarritoTableToolbar
                 table={table}
                 onClearCart={onClearCart}
                 estaVacio={estaVacio}
+                onDeleteSelected={handleRequestDeleteSelected}
             />
             <div className="rounded-md border">
                 <Table>
@@ -99,8 +108,7 @@ export function CarritoTable({
                             table.getRowModel().rows.map((row) => (
                                 <TableRow
                                     key={row.id}
-                                    data-state={row.original.id === loadingDetailId ? "loading" : ""}
-                                    className={row.original.id === loadingDetailId ? "opacity-60 transition-opacity" : ""}
+                                    data-state={row.getIsSelected() && "selected"}
                                 >
                                     {row.getVisibleCells().map((cell) => (
                                         <TableCell key={cell.id}>

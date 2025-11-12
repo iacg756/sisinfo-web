@@ -10,13 +10,16 @@ interface CarritoTableToolbarProps {
     table: Table<Detalle_Carrito>
     onClearCart: () => void // Nuevo prop para vaciar el carrito
     estaVacio: boolean // Nuevo prop para habilitar/deshabilitar el botón
+    onDeleteSelected: () => void
 }
 
 export function CarritoTableToolbar({
     table,
     onClearCart,
     estaVacio,
+    onDeleteSelected,
 }: CarritoTableToolbarProps) {
+    const selectedRowsCount = table.getFilteredSelectedRowModel().rows.length;
     // La funcionalidad de handleCreate (Agregar Producto) se elimina
     return (
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -37,6 +40,14 @@ export function CarritoTableToolbar({
 
             {/* Acciones Globales */}
             <div className="flex items-center space-x-2">
+                <Button
+                    onClick={onDeleteSelected}
+                    variant="destructive"
+                    disabled={selectedRowsCount === 0}
+                >
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Eliminar Seleccionados
+                </Button>
                 <Button
                     onClick={onClearCart}
                     variant="outline"

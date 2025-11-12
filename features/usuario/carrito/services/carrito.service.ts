@@ -112,4 +112,10 @@ export const carritoService = {
         await this.simulateDelay(500);
         MOCK_DETALLES = [];
     },
+
+    // Eliminar productos seleccionados del carrito (Simulado)
+    async eliminarProductos(detalleIds: number[]): Promise<void> {
+        await this.simulateDelay(400);
+        MOCK_DETALLES = MOCK_DETALLES.filter(detalle => !detalleIds.includes(detalle.id));
+    },
 };
