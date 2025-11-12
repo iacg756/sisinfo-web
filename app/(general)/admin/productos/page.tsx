@@ -23,6 +23,7 @@ import {DeleteLoteDialog} from "@/features/admin/lotes/components/DeleteLoteDial
 export default function ProductosManagementPage() {
     const {
         productos,
+        paginationMeta,
         loading: productosLoading,
         error: productosError,
         fetchProductos,
@@ -64,7 +65,7 @@ export default function ProductosManagementPage() {
         fetchProductos();
         fetchCategorias();
         fetchLotes();
-    }, [fetchProductos, fetchCategorias, fetchLotes]);
+    }, [fetchCategorias, fetchLotes]);
 
     const handleCreateProducto = async (data: CreateProductoDto) => {
         await createProducto(data);
@@ -82,6 +83,14 @@ export default function ProductosManagementPage() {
         await deleteProducto(id);
         setIsDeleteProductoDialogOpen(false);
         setDeletingProducto(null);
+    };
+
+    const handlePageChange = (page: number) => {
+        fetchProductos(page, paginationMeta.itemsPerPage);
+    };
+
+    const handlePageSizeChange = (pageSize: number) => {
+        fetchProductos(1, pageSize);
     };
 
     const handleEditProductoClick = useCallback((producto: Producto) => {
@@ -110,21 +119,21 @@ export default function ProductosManagementPage() {
     const handleCreateLote = async (data: CreateLoteDto) => {
         await createLote(data);
         setIsCreateLoteDialogOpen(false);
-        fetchProductos(); // Refresh products to show updated stock
+        fetchProductos();
     };
 
     const handleUpdateLote = async (id: number, data: UpdateLoteDto) => {
         await updateLote(id, data);
         setIsEditLoteDialogOpen(false);
         setEditingLote(null);
-        fetchProductos(); // Refresh products to show updated stock
+        fetchProductos();
     };
 
     const handleDeleteLote = async (id: number) => {
         await deleteLote(id);
         setIsDeleteLoteDialogOpen(false);
         setDeletingLote(null);
-        fetchProductos(); // Refresh products to show updated stock
+        fetchProductos();
     };
 
     const handleEditLoteClick = useCallback((lote: Lote) => {
@@ -169,6 +178,9 @@ export default function ProductosManagementPage() {
                     categoriaFilterOptions={categoriaFilterOptions}
                     disponibilidadFilterOptions={disponibilidadFilterOptions}
                     handleCreate={() => setIsCreateProductoDialogOpen(true)}
+                    paginationMeta={paginationMeta}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
                 />
             )}
 

@@ -1,5 +1,5 @@
 import { BaseService } from '@/services/api/base.service';
-import type { Producto, CreateProductoDto, UpdateProductoDto } from '@/types';
+import type { Producto, CreateProductoDto, UpdateProductoDto, PaginatedResponse } from '@/types';
 
 class ProductosService extends BaseService {
     constructor() {
@@ -10,8 +10,8 @@ class ProductosService extends BaseService {
         return this.get<Producto[]>(`/like/${query}`);
     }
 
-    async getAllProductos(): Promise<Producto[]> {
-        return this.get<Producto[]>('');
+    async getAllProductos(page: number = 1, limit: number = 10): Promise<PaginatedResponse<Producto>> {
+        return this.get<PaginatedResponse<Producto>>(`?page=${page}&limit=${limit}`);
     }
 
     async createProducto(data: CreateProductoDto): Promise<Producto> {

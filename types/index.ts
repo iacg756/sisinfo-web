@@ -15,6 +15,7 @@ export * from './inventario.type';
 export * from './login.dto.type';
 export * from './lote.type';
 export * from './orden_compra.type';
+export * from './paginated-response.type';
 export * from './pedido.type';
 export * from './producto.type';
 export * from './proveedor.type';

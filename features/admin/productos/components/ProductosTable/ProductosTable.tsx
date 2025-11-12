@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/table"
 import { DataTablePagination } from "@/components/shared/DataTable/DataTablePagination";
 import { ProductosTableToolbar } from "./ProductosTableToolbar";
+import { PaginationMeta } from "@/types";
 
 interface ProductoTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -41,6 +42,9 @@ interface ProductoTableProps<TData, TValue> {
         icon?: React.ComponentType<{ className?: string }>
     }[];
     handleCreate: () => void;
+    paginationMeta?: PaginationMeta;
+    onPageChange?: (page: number) => void;
+    onPageSizeChange?: (pageSize: number) => void;
 }
 
 export function ProductosTable<TData, TValue>({
@@ -49,6 +53,9 @@ export function ProductosTable<TData, TValue>({
     categoriaFilterOptions,
     disponibilidadFilterOptions,
     handleCreate,
+    paginationMeta,
+    onPageChange,
+    onPageSizeChange,
 }: ProductoTableProps<TData, TValue>) {
     const [rowSelection, setRowSelection] = React.useState({})
     const [columnVisibility, setColumnVisibility] =
@@ -78,6 +85,8 @@ export function ProductosTable<TData, TValue>({
         getSortedRowModel: getSortedRowModel(),
         getFacetedRowModel: getFacetedRowModel(),
         getFacetedUniqueValues: getFacetedUniqueValues(),
+        manualPagination: !!paginationMeta,
+        pageCount: paginationMeta?.totalPages ?? -1,
     })
 
     return (
@@ -133,7 +142,12 @@ export function ProductosTable<TData, TValue>({
                     </TableBody>
                 </Table>
             </div>
-            <DataTablePagination table={table} />
+            <DataTablePagination 
+                table={table} 
+                paginationMeta={paginationMeta}
+                onPageChange={onPageChange}
+                onPageSizeChange={onPageSizeChange}
+            />
         </div>
     )
 }
