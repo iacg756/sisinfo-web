@@ -32,7 +32,7 @@ export default function CategoriasManagementPage() {
     const [deletingCategory, setDeletingCategory] = useState<Categoria | null>(null);
 
     useEffect(() => {
-        fetchCategorias({page: 1, limit: 100});//TODO all categories
+        fetchCategorias();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 

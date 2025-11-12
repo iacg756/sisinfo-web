@@ -40,7 +40,7 @@ export default function UsuariosManagementPage() {
 
     useEffect(() => {
         fetchRoles();
-        fetchUsuarios({page: 1, limit: 10});
+        fetchUsuarios();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
