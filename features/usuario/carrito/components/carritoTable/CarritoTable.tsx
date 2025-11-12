@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import {
+    ColumnDef,
     ColumnFiltersState,
     flexRender,
     getCoreRowModel,
@@ -21,28 +22,21 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { DataTablePagination } from "@/components/shared/DataTable/DataTablePagination"; // Asumiendo que esta ruta existe
+import { DataTablePagination } from "@/components/shared/DataTable/DataTablePagination";
 import { CarritoTableToolbar } from "./CarritoTableToolbar";
 import { Detalle_Carrito } from "@/types";
-import { getCarritoColumns } from "./CarritoTableColumns";
-
-
 
 interface CarritoTableProps {
+    columns: ColumnDef<Detalle_Carrito>[]
     data: Detalle_Carrito[]
-    // Acciones para las columnas
-    onUpdateQuantity: (detalleId: number, newQuantity: number) => void;
-    onDelete: (detalle: Detalle_Carrito) => void;
-    loadingDetailId: number | null; // ID del detalle que está en proceso de actualización
-    // Acciones para la barra de herramientas
     onClearCart: () => void;
     estaVacio: boolean;
+    loadingDetailId: number | null;
 }
 
 export function CarritoTable({
+    columns,
     data,
-    onUpdateQuantity,
-    onDelete,
     onClearCart,
     estaVacio,
     loadingDetailId,
@@ -50,12 +44,8 @@ export function CarritoTable({
     const [rowSelection, setRowSelection] = React.useState({})
     const [columnVisibility, setColumnVisibility] =
         React.useState<VisibilityState>({})
-    // El filtro ahora apunta a 'producto_nombre' según la columna definida
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
     const [sorting, setSorting] = React.useState<SortingState>([])
-
-    // Las columnas se obtienen con los nuevos handlers y el estado de carga
-    const columns = getCarritoColumns({ onDelete, onUpdateQuantity, loadingDetailId })
 
     const table = useReactTable({
         data,
@@ -66,7 +56,7 @@ export function CarritoTable({
             rowSelection,
             columnFilters,
         },
-        enableRowSelection: false, // Desactivar selección de fila si no se usa
+        enableRowSelection: false,
         onRowSelectionChange: setRowSelection,
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,
@@ -75,12 +65,10 @@ export function CarritoTable({
         getFilteredRowModel: getFilteredRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
         getSortedRowModel: getSortedRowModel(),
-        // Se pueden omitir getFacetedRowModel y getFacetedUniqueValues si no se usan
     })
 
     return (
         <div className="space-y-4">
-            {/* Toolbar con búsqueda y botón "Vaciar Carrito" */}
             <CarritoTableToolbar
                 table={table}
                 onClearCart={onClearCart}
