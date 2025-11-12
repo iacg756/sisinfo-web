@@ -13,7 +13,7 @@ export const useProductos = () => {
         setLoading(true);
         setError(null);
         try {
-            const data = await productosClienteService.getProductos();
+            const data = await productosClienteService.getAllProductos();
             setProductos(data);
         } catch (err) {
             setError("No se pudieron cargar los productos. Por favor, intente de nuevo más tarde.");

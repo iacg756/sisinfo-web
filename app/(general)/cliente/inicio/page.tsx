@@ -42,7 +42,7 @@ export default function InicioPage() {
             <div className="mb-8">
                 <h1 className="text-3xl font-bold tracking-tight">Productos</h1>
                 <p className="text-muted-foreground">
-                    Explora nuestro catálogo de productos frescos y de alta calidad.
+                    Explora el catálogo completo de productos.
                 </p>
             </div>
 

@@ -6,7 +6,7 @@ class ProductosClienteService extends BaseService {
         super("/producto");
     }
 
-    async getProductos(): Promise<Producto[]> {
+    async getAllProductos(): Promise<Producto[]> {
         return this.get<Producto[]>("/");
     }
 }
