@@ -4,12 +4,13 @@ import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {Categoria, CreateCategoriaDto, UpdateCategoriaDto} from "@/types";
 import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
 import {getColumns} from "@/features/admin/categorias/components/CategoriasTable/CategoriasTableColumns";
-import {CategoriasTable} from "@/features/admin/categorias/components/CategoriasTable/CategoriasTable";
 import {EditCategoriaDialog} from "@/features/admin/categorias/components/EditCategoriaDialog";
 import {DeleteCategoriaDialog} from "@/features/admin/categorias/components/DeleteCategoriaDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
 import {CreateCategoriaDialog} from "@/features/admin/categorias/components/CreateCategoriaDialog";
+import {DataTable} from "@/components/shared/DataTable/DataTable";
+import {CategoriasTableToolbar} from "@/features/admin/categorias/components/CategoriasTable/CategoriasTableToolbar";
 
 export default function CategoriasManagementPage() {
     const {
@@ -31,8 +32,9 @@ export default function CategoriasManagementPage() {
     const [deletingCategory, setDeletingCategory] = useState<Categoria | null>(null);
 
     useEffect(() => {
-        fetchCategorias();
-    }, [fetchCategorias]);
+        fetchCategorias({page: 1, limit: 100});//TODO all categories
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const handleCreate = async (data: CreateCategoriaDto) => {
         await createCategoria(data);
@@ -49,6 +51,14 @@ export default function CategoriasManagementPage() {
         await deleteCategoria(id);
         setIsDeleteDialogOpen(false);
         setDeletingCategory(null);
+    };
+
+    const handlePageChange = (page: number) => {
+        fetchCategorias({page, limit: paginationMeta.itemsPerPage});
+    };
+
+    const handlePageSizeChange = (pageSize: number) => {
+        fetchCategorias({page: 1, limit: pageSize});
     };
 
     const handleEditClick = useCallback((category: Categoria) => {
@@ -84,12 +94,16 @@ export default function CategoriasManagementPage() {
                 </Alert>
             )}
 
-            {loading ? (
-                <p>Cargando categorías...</p>
-            ) : (
-                <CategoriasTable columns={columns} data={categorias} paginationMeta={paginationMeta}
-                                 handleCreate={() => setIsCreateDialogOpen(true)}/>
-            )}
+            <DataTable
+                columns={columns}
+                data={categorias}
+                paginationMeta={paginationMeta}
+                handleCreate={() => setIsCreateDialogOpen(true)}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+                Toolbar={CategoriasTableToolbar}
+            >
+            </DataTable>
 
             <CreateCategoriaDialog
                 open={isCreateDialogOpen}

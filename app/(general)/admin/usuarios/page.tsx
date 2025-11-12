@@ -4,25 +4,20 @@ import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {CreateUsuarioDto, UpdateUsuarioDto, Usuario} from "@/types";
 import {useUsuarios} from "@/features/admin/usuarios/hooks/useUsuarios";
 import {getColumns} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTableColumns";
-import {UsuariosTable} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTable";
 import {EditUsuarioDialog} from "@/features/admin/usuarios/components/EditUsuarioDialog";
 import {DeleteUsuarioDialog} from "@/features/admin/usuarios/components/DeleteUsuarioDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
 import {useRoles} from "@/features/admin/usuarios/hooks/useRoles";
 import {CreateUsuarioDialog} from "@/features/admin/usuarios/components/CreateUsuarioDialog";
+import {UsuariosTableToolbar} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTableToolbar";
+import {DataTable} from "@/components/shared/DataTable/DataTable";
 
 export default function UsuariosManagementPage() {
     const {
         roles,
         fetchRoles,
     } = useRoles();
-
-    const [filterOptions, setFilterOptions] = useState<{
-        label: string
-        value: string
-        icon?: React.ComponentType<{ className?: string }>
-    }[]>([]);
 
     const {
         usuarios,
@@ -42,19 +37,13 @@ export default function UsuariosManagementPage() {
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingUser, setDeletingUser] = useState<Usuario | null>(null);
 
-    useEffect(() => {
-        fetchUsuarios();
-    }, [fetchUsuarios]);
 
     useEffect(() => {
         fetchRoles();
-    }, [fetchRoles]);
+        fetchUsuarios({page: 1, limit: 10});
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
-    useEffect(() => {
-        if (roles.length > 0) {
-            setFilterOptions(roles.map(role => ({label: role.nombre, value: role.nombre})));
-        }
-    }, [roles]);
 
     const handleCreate = async (data: CreateUsuarioDto) => {
         await createUsuario(data);
@@ -71,6 +60,14 @@ export default function UsuariosManagementPage() {
         await deleteUsuario(id);
         setIsDeleteDialogOpen(false);
         setDeletingUser(null);
+    };
+
+    const handlePageChange = (page: number) => {
+        fetchUsuarios({page, limit: paginationMeta.itemsPerPage});
+    };
+
+    const handlePageSizeChange = (pageSize: number) => {
+        fetchUsuarios({page: 1, limit: pageSize});
     };
 
     const handleEditClick = useCallback((user: Usuario) => {
@@ -106,13 +103,15 @@ export default function UsuariosManagementPage() {
                 </Alert>
             )}
 
-            {usuariosLoading ? (
-                <p>Cargando usuarios...</p>
-            ) : (
-                <UsuariosTable columns={columns} data={usuarios} filterOptions={filterOptions}
-                               paginationMeta={paginationMeta}
-                               handleCreate={() => setIsCreateDialogOpen(true)}/>
-            )}
+            <DataTable
+                columns={columns}
+                data={usuarios}
+                paginationMeta={paginationMeta}
+                handleCreate={() => setIsCreateDialogOpen(true)}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+                Toolbar={UsuariosTableToolbar}
+            />
 
             <CreateUsuarioDialog
                 open={isCreateDialogOpen}

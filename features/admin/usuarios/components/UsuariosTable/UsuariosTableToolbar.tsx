@@ -10,41 +10,22 @@ import {DataTableViewOptions} from "@/components/shared/DataTable/DataTableViewO
 
 interface UsuariosTableToolbarProps<TData> {
     table: Table<TData>;
-    filterOptions: {
-        label: string
-        value: string
-        icon?: React.ComponentType<{ className?: string }>
-    }[];
     handleCreate: () => void;
-    onSearchChange: (search: string) => void;
 }
 
-export function UsuariosTableToolbar<TData>({table, filterOptions, handleCreate, onSearchChange}: UsuariosTableToolbarProps<TData>) {
+export function UsuariosTableToolbar<TData>({table, handleCreate}: UsuariosTableToolbarProps<TData>) {
     const [searchValue, setSearchValue] = useState("");
-
-    const handleSearchChange = (value: string) => {
-        setSearchValue(value);
-        onSearchChange(value);
-    };
-
-    const handleClear = () => {
-        setSearchValue("");
-        onSearchChange("");
-    };
 
     return (
         <div className="flex items-center justify-between">
             <div className="flex flex-1 items-center space-x-2">
                 <Input
                     placeholder="Buscar usuarios..."
-                    value={searchValue}
-                    onChange={(event) => handleSearchChange(event.target.value)}
                     className="h-8 w-[150px] lg:w-[250px]"
                 />
                 {searchValue && (
                     <Button
                         variant="ghost"
-                        onClick={handleClear}
                         className="h-8 px-2 lg:px-3"
                     >
                         Limpiar

@@ -1,13 +1,12 @@
 "use client";
 
 import React, {useCallback, useEffect, useMemo, useState} from "react";
-import {Producto, CreateProductoDto, UpdateProductoDto, Lote, CreateLoteDto, UpdateLoteDto} from "@/types";
+import {CreateLoteDto, CreateProductoDto, Lote, Producto, UpdateLoteDto, UpdateProductoDto} from "@/types";
 import {useProductos} from "@/features/admin/productos/hooks/useProductos";
 import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
 import {
     getColumns as getProductoColumns
 } from "@/features/admin/productos/components/ProductosTable/ProductosTableColumns";
-import {ProductosTable} from "@/features/admin/productos/components/ProductosTable/ProductosTable";
 import {EditProductoDialog} from "@/features/admin/productos/components/EditProductoDialog";
 import {DeleteProductoDialog} from "@/features/admin/productos/components/DeleteProductoDialog";
 import {CreateProductoDialog} from "@/features/admin/productos/components/CreateProductoDialog";
@@ -15,10 +14,12 @@ import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
 import {useLotes} from "@/features/admin/lotes/hooks/useLotes";
 import {getColumns as getLoteColumns} from "@/features/admin/lotes/components/LotesTable/LotesTableColumns";
-import {LotesTable} from "@/features/admin/lotes/components/LotesTable/LotesTable";
 import {CreateLoteDialog} from "@/features/admin/lotes/components/CreateLoteDialog";
 import {EditLoteDialog} from "@/features/admin/lotes/components/EditLoteDialog";
 import {DeleteLoteDialog} from "@/features/admin/lotes/components/DeleteLoteDialog";
+import {DataTable} from "@/components/shared/DataTable/DataTable";
+import {ProductosTableToolbar} from "@/features/admin/productos/components/ProductosTable/ProductosTableToolbar";
+import {LotesTableToolbar} from "@/features/admin/lotes/components/LotesTable/LotesTableToolbar";
 
 export default function ProductosManagementPage() {
     const {
@@ -174,13 +175,14 @@ export default function ProductosManagementPage() {
             {productosLoading ? (
                 <p>Cargando productos...</p>
             ) : (
-                <ProductosTable
+                <DataTable
                     columns={productoColumns}
                     data={productos}
                     handleCreate={() => setIsCreateProductoDialogOpen(true)}
                     paginationMeta={productosPaginationMeta}
                     onPageChange={handleProductosPageChange}
                     onPageSizeChange={handleProductosPageSizeChange}
+                    Toolbar={ProductosTableToolbar}
                 />
             )}
 
@@ -230,13 +232,14 @@ export default function ProductosManagementPage() {
             {lotesLoading ? (
                 <p>Cargando lotes...</p>
             ) : (
-                <LotesTable
+                <DataTable
                     columns={loteColumns}
                     data={lotes}
                     handleCreate={() => setIsCreateLoteDialogOpen(true)}
                     paginationMeta={lotesPaginationMeta}
                     onPageChange={handleLotesPageChange}
                     onPageSizeChange={handleLotesPageSizeChange}
+                    Toolbar={LotesTableToolbar}
                 />
             )}
 

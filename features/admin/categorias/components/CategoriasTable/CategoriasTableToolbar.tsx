@@ -20,10 +20,6 @@ export function CategoriasTableToolbar<TData>({table, handleCreate}: CategoriasT
             <div className="flex flex-1 items-center space-x-2">
                 <Input
                     placeholder="Filtrar por nombre..."
-                    value={(table.getColumn("nombre")?.getFilterValue() as string) ?? ""}
-                    onChange={(event) =>
-                        table.getColumn("nombre")?.setFilterValue(event.target.value)
-                    }
                     className="h-8 w-[150px] lg:w-[250px]"
                 />
                 {isFiltered && (
