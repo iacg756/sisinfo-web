@@ -1,13 +1,22 @@
 import {BaseService} from '@/services/api/base.service';
-import type {Usuario, UpdateUsuarioDto, CreateUsuarioDto} from '@/types';
+import type {Usuario, UpdateUsuarioDto, CreateUsuarioDto, PaginatedResponse, PaginationQueryDto} from '@/types';
 
 class UsuariosService extends BaseService {
     constructor() {
         super('/usuario');
     }
 
-    async getAllUsuarios(): Promise<Usuario[]> {
-        return this.get<Usuario[]>('');
+    async getAllUsuarios(params?: PaginationQueryDto): Promise<PaginatedResponse<Usuario>> {
+        const queryParams = new URLSearchParams();
+        if (params?.page) queryParams.append('page', params.page.toString());
+        if (params?.limit) queryParams.append('limit', params.limit.toString());
+        if (params?.search) queryParams.append('search', params.search);
+        if (params?.searchFields) queryParams.append('searchFields', params.searchFields);
+        if (params?.sortField) queryParams.append('sortField', params.sortField);
+        if (params?.sortOrder) queryParams.append('sortOrder', params.sortOrder);
+        
+        const queryString = queryParams.toString();
+        return this.get<PaginatedResponse<Usuario>>(queryString ? `?${queryString}` : '');
     }
 
     async createUsuario(data: CreateUsuarioDto): Promise<Usuario> {

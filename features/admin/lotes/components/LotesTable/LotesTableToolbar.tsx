@@ -10,20 +10,25 @@ import {DataTableViewOptions} from "@/components/shared/DataTable/DataTableViewO
 interface LotesTableToolbarProps<TData> {
     table: Table<TData>;
     handleCreate: () => void;
+    onSearchChange?: (value: string) => void;
+    searchTerm?: string;
 }
 
-export function LotesTableToolbar<TData>({ table, handleCreate }: LotesTableToolbarProps<TData>) {
+export function LotesTableToolbar<TData>({
+                                             table,
+                                             handleCreate,
+                                             onSearchChange,
+                                             searchTerm
+                                         }: LotesTableToolbarProps<TData>) {
     const isFiltered = table.getState().columnFilters.length > 0;
 
     return (
         <div className="flex items-center justify-between">
             <div className="flex flex-1 items-center space-x-2">
                 <Input
-                    placeholder="Filtrar por producto..."
-                    value={(table.getColumn("producto")?.getFilterValue() as string) ?? ""}
-                    onChange={(event) =>
-                        table.getColumn("producto")?.setFilterValue(event.target.value)
-                    }
+                    placeholder="Filtrar por codigo de lote..."
+                    value={searchTerm}
+                    onChange={(e) => onSearchChange?.(e.target.value)}
                     className="h-8 w-[150px] lg:w-[250px]"
                 />
                 {isFiltered && (

@@ -78,7 +78,7 @@ export function FormCombobox({
                             {options.map((option) => (
                                 <CommandItem
                                     key={option.value}
-                                    value={option.label}
+                                    value={option.value}
                                     onSelect={() => {
                                         onSelect(option.value);
                                         setOpen(false);
