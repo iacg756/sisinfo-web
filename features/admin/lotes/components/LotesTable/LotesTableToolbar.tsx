@@ -14,14 +14,19 @@ interface LotesTableToolbarProps<TData> {
     searchTerm?: string;
 }
 
-export function LotesTableToolbar<TData>({ table, handleCreate, onSearchChange, searchTerm }: LotesTableToolbarProps<TData>) {
+export function LotesTableToolbar<TData>({
+                                             table,
+                                             handleCreate,
+                                             onSearchChange,
+                                             searchTerm
+                                         }: LotesTableToolbarProps<TData>) {
     const isFiltered = table.getState().columnFilters.length > 0;
 
     return (
         <div className="flex items-center justify-between">
             <div className="flex flex-1 items-center space-x-2">
                 <Input
-                    placeholder="Filtrar por producto..."
+                    placeholder="Filtrar por codigo de lote..."
                     value={searchTerm}
                     onChange={(e) => onSearchChange?.(e.target.value)}
                     className="h-8 w-[150px] lg:w-[250px]"
