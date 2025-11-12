@@ -1,6 +1,7 @@
 "use client";
 
 import React, {useCallback, useEffect, useMemo, useState} from "react";
+import {useDebounce} from "@/hooks/use-debounce";
 import {CreateUsuarioDto, UpdateUsuarioDto, Usuario} from "@/types";
 import {useUsuarios} from "@/features/admin/usuarios/hooks/useUsuarios";
 import {getColumns} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTableColumns";
@@ -36,13 +37,27 @@ export default function UsuariosManagementPage() {
     const [editingUser, setEditingUser] = useState<Usuario | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingUser, setDeletingUser] = useState<Usuario | null>(null);
+    const [searchTerm, setSearchTerm] = useState("");
+    const debouncedSearchTerm = useDebounce(searchTerm, 500);
+
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
 
 
     useEffect(() => {
         fetchRoles();
-        fetchUsuarios();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    useEffect(() => {
+        fetchUsuarios({
+            page: currentPage,
+            limit: pageSize,
+            search: debouncedSearchTerm,
+            searchFields: "nombre,email,ci"
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [debouncedSearchTerm, currentPage, pageSize]);
 
 
     const handleCreate = async (data: CreateUsuarioDto) => {
@@ -63,12 +78,18 @@ export default function UsuariosManagementPage() {
     };
 
     const handlePageChange = (page: number) => {
-        fetchUsuarios({page, limit: paginationMeta.itemsPerPage});
+        setCurrentPage(page);
     };
 
-    const handlePageSizeChange = (pageSize: number) => {
-        fetchUsuarios({page: 1, limit: pageSize});
+    const handlePageSizeChange = (newPageSize: number) => {
+        setPageSize(newPageSize);
+        setCurrentPage(1);
     };
+
+    const handleSearchChange = (value: string) => {
+        setSearchTerm(value);
+        setCurrentPage(1);
+    }
 
     const handleEditClick = useCallback((user: Usuario) => {
         setEditingUser(user);
@@ -110,6 +131,8 @@ export default function UsuariosManagementPage() {
                 handleCreate={() => setIsCreateDialogOpen(true)}
                 onPageChange={handlePageChange}
                 onPageSizeChange={handlePageSizeChange}
+                onSearchChange={handleSearchChange}
+                searchTerm={searchTerm}
                 Toolbar={UsuariosTableToolbar}
             />
 

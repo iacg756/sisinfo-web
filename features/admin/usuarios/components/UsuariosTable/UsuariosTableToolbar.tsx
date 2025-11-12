@@ -10,15 +10,19 @@ import {DataTableViewOptions} from "@/components/shared/DataTable/DataTableViewO
 interface UsuariosTableToolbarProps<TData> {
     table: Table<TData>;
     handleCreate: () => void;
+    onSearchChange?: (value: string) => void;
+    searchTerm?: string;
 }
 
-export function UsuariosTableToolbar<TData>({table, handleCreate}: UsuariosTableToolbarProps<TData>) {
+export function UsuariosTableToolbar<TData>({table, handleCreate, onSearchChange, searchTerm}: UsuariosTableToolbarProps<TData>) {
 
     return (
         <div className="flex items-center justify-between">
             <div className="flex flex-1 items-center space-x-2">
                 <Input
                     placeholder="Buscar usuarios..."
+                    value={searchTerm}
+                    onChange={(e) => onSearchChange?.(e.target.value)}
                     className="h-8 w-[150px] lg:w-[250px]"
                 />
             </div>
