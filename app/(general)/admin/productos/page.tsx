@@ -23,7 +23,7 @@ import {DeleteLoteDialog} from "@/features/admin/lotes/components/DeleteLoteDial
 export default function ProductosManagementPage() {
     const {
         productos,
-        paginationMeta,
+        paginationMeta: productosPaginationMeta,
         loading: productosLoading,
         error: productosError,
         fetchProductos,
@@ -40,6 +40,7 @@ export default function ProductosManagementPage() {
 
     const {
         lotes,
+        paginationMeta: lotesPaginationMeta,
         loading: lotesLoading,
         error: lotesError,
         fetchLotes,
@@ -63,7 +64,7 @@ export default function ProductosManagementPage() {
 
     useEffect(() => {
         fetchProductos();
-        fetchCategorias();
+        fetchCategorias({page: 1, limit: 100}); //TODO Infinite limit option
         fetchLotes();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -86,13 +87,22 @@ export default function ProductosManagementPage() {
         setDeletingProducto(null);
     };
 
-    const handlePageChange = (page: number) => {
-        fetchProductos({page, limit: paginationMeta.itemsPerPage});
+    const handleProductosPageChange = (page: number) => {
+        fetchProductos({page, limit: productosPaginationMeta.itemsPerPage});
     };
 
-    const handlePageSizeChange = (pageSize: number) => {
+    const handleProductosPageSizeChange = (pageSize: number) => {
         fetchProductos({page: 1, limit: pageSize});
     };
+
+    const handleLotesPageChange = (page: number) => {
+        fetchLotes({page, limit: lotesPaginationMeta.itemsPerPage});
+    };
+
+    const handleLotesPageSizeChange = (pageSize: number) => {
+        fetchLotes({page: 1, limit: pageSize});
+    };
+
 
     const handleEditProductoClick = useCallback((producto: Producto) => {
         setEditingProducto(producto);
@@ -168,9 +178,9 @@ export default function ProductosManagementPage() {
                     columns={productoColumns}
                     data={productos}
                     handleCreate={() => setIsCreateProductoDialogOpen(true)}
-                    paginationMeta={paginationMeta}
-                    onPageChange={handlePageChange}
-                    onPageSizeChange={handlePageSizeChange}
+                    paginationMeta={productosPaginationMeta}
+                    onPageChange={handleProductosPageChange}
+                    onPageSizeChange={handleProductosPageSizeChange}
                 />
             )}
 
@@ -224,6 +234,9 @@ export default function ProductosManagementPage() {
                     columns={loteColumns}
                     data={lotes}
                     handleCreate={() => setIsCreateLoteDialogOpen(true)}
+                    paginationMeta={lotesPaginationMeta}
+                    onPageChange={handleLotesPageChange}
+                    onPageSizeChange={handleLotesPageSizeChange}
                 />
             )}
 

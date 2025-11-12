@@ -17,17 +17,24 @@ import {
 import {DataTablePagination} from "@/components/shared/DataTable/DataTablePagination";
 import {LotesTableToolbar} from "./LotesTableToolbar";
 import {DataTableContent} from "@/components/shared/DataTable/DataTableContent";
+import {PaginationMeta} from "@/types";
 
 interface LoteTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[]
     handleCreate: () => void;
+    paginationMeta?: PaginationMeta;
+    onPageChange?: (page: number) => void;
+    onPageSizeChange?: (pageSize: number) => void;
 }
 
 export function LotesTable<TData, TValue>({
                                               columns,
                                               data,
                                               handleCreate,
+                                              paginationMeta,
+                                              onPageChange,
+                                              onPageSizeChange,
                                           }: LoteTableProps<TData, TValue>) {
     const [rowSelection, setRowSelection] = React.useState({})
     const [columnVisibility, setColumnVisibility] =
@@ -63,7 +70,8 @@ export function LotesTable<TData, TValue>({
         <div className="space-y-4">
             <LotesTableToolbar table={table} handleCreate={handleCreate}/>
             <DataTableContent table={table} columns={columns}/>
-            <DataTablePagination table={table}/>
+            <DataTablePagination table={table} paginationMeta={paginationMeta} onPageChange={onPageChange}
+                                 onPageSizeChange={onPageSizeChange}/>
         </div>
     )
 }
