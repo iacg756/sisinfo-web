@@ -6,5 +6,6 @@ export interface Lote {
     fechaIngreso: Date;
     fechaVencimiento?: Date;
     cantidad: number;
+    esta_vencido: boolean;
     codigoLote: string;
 }
