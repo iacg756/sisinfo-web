@@ -1,13 +1,22 @@
 import {BaseService} from '@/services/api/base.service';
-import type {Lote, CreateLoteDto, UpdateLoteDto} from '@/types';
+import type {Lote, CreateLoteDto, UpdateLoteDto, PaginatedResponse, PaginationQueryDto} from '@/types';
 
 class LotesService extends BaseService {
     constructor() {
         super('/lote');
     }
 
-    async getAllLotes(): Promise<Lote[]> {
-        return this.get<Lote[]>('');
+    async getAllLotes(params?: PaginationQueryDto): Promise<PaginatedResponse<Lote>> {
+        const queryParams = new URLSearchParams();
+        if (params?.page) queryParams.append('page', params.page.toString());
+        if (params?.limit) queryParams.append('limit', params.limit.toString());
+        if (params?.search) queryParams.append('search', params.search);
+        if (params?.searchFields) queryParams.append('searchFields', params.searchFields.join(','));
+        if (params?.sortField) queryParams.append('sortField', params.sortField);
+        if (params?.sortOrder) queryParams.append('sortOrder', params.sortOrder);
+        
+        const queryString = queryParams.toString();
+        return this.get<PaginatedResponse<Lote>>(queryString ? `?${queryString}` : '');
     }
 
     async createLote(data: CreateLoteDto): Promise<Lote> {

@@ -59,6 +59,11 @@ export const getColumns = (
         },
     },
     {
+        accessorFn: row => row.proveedor.nombre,
+        accessorKey: "proveedor",
+        header: "Proveedor",
+    },
+    {
         accessorFn: row => row.estado_disponibilidad == "disponible" ? "disponible" : "agotado",
         id: "estado_disponibilidad",
         header: "Disponibilidad",

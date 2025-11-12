@@ -1,0 +1,103 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import { PaginationMeta, PaginationQueryDto, PaginatedResponse } from "@/types";
+
+interface CrudService<T, CreateDto, UpdateDto> {
+  getAll: (params?: PaginationQueryDto) => Promise<PaginatedResponse<T>>;
+  create: (data: CreateDto) => Promise<T>;
+  update: (id: number, data: UpdateDto) => Promise<T>;
+  delete: (id: number) => Promise<void>;
+}
+
+export function useCrud<T, CreateDto, UpdateDto>(
+  service: CrudService<T, CreateDto, UpdateDto>,
+  entityName: string
+) {
+  const [items, setItems] = useState<T[]>([]);
+  const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
+    totalItems: 0,
+    itemCount: 0,
+    itemsPerPage: 10,
+    totalPages: 0,
+    currentPage: 1,
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchItems = useCallback(async (params?: PaginationQueryDto) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await service.getAll(params);
+      setItems(response.data);
+      setPaginationMeta(response.meta);
+    } catch (err) {
+      setError(`Error al cargar ${entityName}`);
+      console.error(`Error fetching ${entityName}:`, err);
+    } finally {
+      setLoading(false);
+    }
+  }, [service, entityName]);
+
+  const createItem = async (data: CreateDto) => {
+    setLoading(true);
+    setError(null);
+    try {
+      await service.create(data);
+      await fetchItems({ page: paginationMeta.currentPage, limit: paginationMeta.itemsPerPage });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : `Error al crear ${entityName}`);
+      console.error(`Error creating ${entityName}:`, err);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateItem = async (id: number, data: UpdateDto) => {
+    setLoading(true);
+    setError(null);
+    try {
+      await service.update(id, data);
+      await fetchItems({ page: paginationMeta.currentPage, limit: paginationMeta.itemsPerPage });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : `Error al actualizar ${entityName}`);
+      console.error(`Error updating ${entityName}:`, err);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const deleteItem = async (id: number) => {
+    setLoading(true);
+    setError(null);
+    try {
+      await service.delete(id);
+      await fetchItems({ page: paginationMeta.currentPage, limit: paginationMeta.itemsPerPage });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : `Error al eliminar ${entityName}`);
+      console.error(`Error deleting ${entityName}:`, err);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const clearError = () => {
+    setError(null);
+  };
+
+  return {
+    items,
+    paginationMeta,
+    loading,
+    error,
+    fetchItems,
+    createItem,
+    updateItem,
+    deleteItem,
+    clearError,
+  };
+}

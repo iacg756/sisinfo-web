@@ -1,4 +1,4 @@
-import {Boxes, LayoutDashboard, Users, Warehouse} from "lucide-react";
+import {Boxes, LayoutDashboard, Users, Warehouse, Truck} from "lucide-react";
 
 export const navLinks = [
     {
@@ -15,6 +15,11 @@ export const navLinks = [
         href: "/admin/categorias",
         label: "Categorias",
         icon: Boxes,
+    },
+    {
+        href: "/admin/proveedores",
+        label: "Proveedores",
+        icon: Truck,
     },
     {
         href: "/admin/productos",

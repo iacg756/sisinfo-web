@@ -1,5 +1,5 @@
 export interface CreateLoteDto {
-    productoId: number;
+    producto_id: number;
     fechaVencimiento?: Date;
     cantidad: number;
     codigoLote: string;

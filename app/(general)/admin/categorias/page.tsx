@@ -1,19 +1,22 @@
 "use client";
 
 import React, {useCallback, useEffect, useMemo, useState} from "react";
+import {useDebounce} from "@/hooks/use-debounce";
 import {Categoria, CreateCategoriaDto, UpdateCategoriaDto} from "@/types";
 import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
 import {getColumns} from "@/features/admin/categorias/components/CategoriasTable/CategoriasTableColumns";
-import {CategoriasTable} from "@/features/admin/categorias/components/CategoriasTable/CategoriasTable";
 import {EditCategoriaDialog} from "@/features/admin/categorias/components/EditCategoriaDialog";
 import {DeleteCategoriaDialog} from "@/features/admin/categorias/components/DeleteCategoriaDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
 import {CreateCategoriaDialog} from "@/features/admin/categorias/components/CreateCategoriaDialog";
+import {DataTable} from "@/components/shared/DataTable/DataTable";
+import {CategoriasTableToolbar} from "@/features/admin/categorias/components/CategoriasTable/CategoriasTableToolbar";
 
 export default function CategoriasManagementPage() {
     const {
         categorias,
+        paginationMeta,
         loading,
         error,
         fetchCategorias,
@@ -28,10 +31,16 @@ export default function CategoriasManagementPage() {
     const [editingCategory, setEditingCategory] = useState<Categoria | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingCategory, setDeletingCategory] = useState<Categoria | null>(null);
+    const [searchTerm, setSearchTerm] = useState("");
+    const debouncedSearchTerm = useDebounce(searchTerm, 500);
+
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
 
     useEffect(() => {
-        fetchCategorias();
-    }, [fetchCategorias]);
+        fetchCategorias({page: currentPage, limit: pageSize, search: debouncedSearchTerm, searchFields: ["nombre"]});
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [debouncedSearchTerm, currentPage, pageSize]);
 
     const handleCreate = async (data: CreateCategoriaDto) => {
         await createCategoria(data);
@@ -49,6 +58,20 @@ export default function CategoriasManagementPage() {
         setIsDeleteDialogOpen(false);
         setDeletingCategory(null);
     };
+
+    const handlePageChange = (page: number) => {
+        setCurrentPage(page);
+    };
+
+    const handlePageSizeChange = (newPageSize: number) => {
+        setPageSize(newPageSize);
+        setCurrentPage(1);
+    };
+
+    const handleSearchChange = (value: string) => {
+        setSearchTerm(value);
+        setCurrentPage(1);
+    }
 
     const handleEditClick = useCallback((category: Categoria) => {
         setEditingCategory(category);
@@ -83,11 +106,18 @@ export default function CategoriasManagementPage() {
                 </Alert>
             )}
 
-            {loading ? (
-                <p>Cargando categorías...</p>
-            ) : (
-                <CategoriasTable columns={columns} data={categorias} handleCreate={() => setIsCreateDialogOpen(true)}/>
-            )}
+            <DataTable
+                columns={columns}
+                data={categorias}
+                paginationMeta={paginationMeta}
+                handleCreate={() => setIsCreateDialogOpen(true)}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+                onSearchChange={handleSearchChange}
+                searchTerm={searchTerm}
+                Toolbar={CategoriasTableToolbar}
+            >
+            </DataTable>
 
             <CreateCategoriaDialog
                 open={isCreateDialogOpen}

@@ -1,5 +1,5 @@
 import {BaseService} from '@/services/api/base.service';
-import type {Categoria, CreateCategoriaDto} from '@/types';
+import type {Categoria, CreateCategoriaDto, UpdateCategoriaDto, PaginatedResponse, PaginationQueryDto} from '@/types';
 
 class CategoriasService extends BaseService {
     constructor() {
@@ -10,17 +10,25 @@ class CategoriasService extends BaseService {
         return this.get<Categoria[]>(`/like/${query}`);
     }
 
-    async getAllCategorias(): Promise<Categoria[]> {
-        return this.get<Categoria[]>('');
+    async getAllCategorias(params?: PaginationQueryDto): Promise<PaginatedResponse<Categoria>> {
+        const queryParams = new URLSearchParams();
+        if (params?.page) queryParams.append('page', params.page.toString());
+        if (params?.limit) queryParams.append('limit', params.limit.toString());
+        if (params?.search) queryParams.append('search', params.search);
+        if (params?.sortField) queryParams.append('sortField', params.sortField);
+        if (params?.sortOrder) queryParams.append('sortOrder', params.sortOrder);
+        if (params?.searchFields) queryParams.append('searchFields', params.searchFields.join(','));
+        
+        const queryString = queryParams.toString();
+        return this.get<PaginatedResponse<Categoria>>(queryString ? `?${queryString}` : '');
     }
-
 
     async createCategoria(data: CreateCategoriaDto): Promise<Categoria> {
         return this.post<Categoria, CreateCategoriaDto>('', data);
     }
 
-    async updateCategoria(id: number, data: Partial<Categoria>): Promise<Categoria> {
-        return this.put<Categoria, Partial<Categoria>>(`/${id}`, data);
+    async updateCategoria(id: number, data: UpdateCategoriaDto): Promise<Categoria> {
+        return this.put<Categoria, UpdateCategoriaDto>(`/${id}`, data);
     }
 
     async deleteCategoria(id: number): Promise<void> {

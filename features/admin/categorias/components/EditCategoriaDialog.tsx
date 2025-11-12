@@ -31,13 +31,6 @@ export function EditCategoriaDialog({open, onOpenChange, category, loading, hand
     };
 
     const isFormInvalid = !nombre.trim() || !descripcion.trim() || (nombre.trim() === category?.nombre && descripcion.trim() === (category?.descripcion || ""));
-
-    console.log(
-        nombre.trim(),
-        category?.nombre,
-        descripcion.trim(),
-        category?.descripcion
-    )
     return (
         <FormDialog
             open={open}

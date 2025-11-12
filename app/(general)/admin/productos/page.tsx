@@ -1,13 +1,20 @@
 "use client";
 
 import React, {useCallback, useEffect, useMemo, useState} from "react";
-import {Producto, CreateProductoDto, UpdateProductoDto, Lote, CreateLoteDto, UpdateLoteDto} from "@/types";
+import {
+    CreateLoteDto,
+    CreateProductoDto,
+    Lote,
+    Producto,
+    UpdateLoteDto,
+    UpdateProductoDto
+} from "@/types";
 import {useProductos} from "@/features/admin/productos/hooks/useProductos";
 import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
+import {useProveedores} from "@/features/admin/proveedores/hooks/useProveedores";
 import {
     getColumns as getProductoColumns
 } from "@/features/admin/productos/components/ProductosTable/ProductosTableColumns";
-import {ProductosTable} from "@/features/admin/productos/components/ProductosTable/ProductosTable";
 import {EditProductoDialog} from "@/features/admin/productos/components/EditProductoDialog";
 import {DeleteProductoDialog} from "@/features/admin/productos/components/DeleteProductoDialog";
 import {CreateProductoDialog} from "@/features/admin/productos/components/CreateProductoDialog";
@@ -15,14 +22,19 @@ import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
 import {useLotes} from "@/features/admin/lotes/hooks/useLotes";
 import {getColumns as getLoteColumns} from "@/features/admin/lotes/components/LotesTable/LotesTableColumns";
-import {LotesTable} from "@/features/admin/lotes/components/LotesTable/LotesTable";
 import {CreateLoteDialog} from "@/features/admin/lotes/components/CreateLoteDialog";
 import {EditLoteDialog} from "@/features/admin/lotes/components/EditLoteDialog";
 import {DeleteLoteDialog} from "@/features/admin/lotes/components/DeleteLoteDialog";
+import {DataTable} from "@/components/shared/DataTable/DataTable";
+import {ProductosTableToolbar} from "@/features/admin/productos/components/ProductosTable/ProductosTableToolbar";
+import {LotesTableToolbar} from "@/features/admin/lotes/components/LotesTable/LotesTableToolbar";
+import {useDebounce} from "@/hooks/use-debounce";
 
 export default function ProductosManagementPage() {
+    // Productos state
     const {
         productos,
+        paginationMeta: productosPaginationMeta,
         loading: productosLoading,
         error: productosError,
         fetchProductos,
@@ -31,14 +43,21 @@ export default function ProductosManagementPage() {
         deleteProducto,
         clearError: productosClearError,
     } = useProductos();
+    const [productosSearchTerm, setProductosSearchTerm] = useState("");
+    const debouncedProductosSearchTerm = useDebounce(productosSearchTerm, 500);
+    const [productosCurrentPage, setProductosCurrentPage] = useState(1);
+    const [productosPageSize, setProductosPageSize] = useState(10);
 
-    const {
-        categorias,
-        fetchCategorias,
-    } = useCategorias();
+    // Categorias state (for dropdowns)
+    const {categorias, fetchCategorias} = useCategorias();
+    
+    // Proveedores state (for dropdowns)
+    const {proveedores, fetchProveedores} = useProveedores();
 
+    // Lotes state
     const {
         lotes,
+        paginationMeta: lotesPaginationMeta,
         loading: lotesLoading,
         error: lotesError,
         fetchLotes,
@@ -47,7 +66,13 @@ export default function ProductosManagementPage() {
         deleteLote,
         clearError: lotesClearError,
     } = useLotes();
+    const [lotesSearchTerm, setLotesSearchTerm] = useState("");
+    const debouncedLotesSearchTerm = useDebounce(lotesSearchTerm, 500);
+    const [lotesCurrentPage, setLotesCurrentPage] = useState(1);
+    const [lotesPageSize, setLotesPageSize] = useState(10);
 
+
+    // Dialogs state
     const [isCreateProductoDialogOpen, setIsCreateProductoDialogOpen] = useState(false);
     const [isEditProductoDialogOpen, setIsEditProductoDialogOpen] = useState(false);
     const [editingProducto, setEditingProducto] = useState<Producto | null>(null);
@@ -60,12 +85,35 @@ export default function ProductosManagementPage() {
     const [isDeleteLoteDialogOpen, setIsDeleteLoteDialogOpen] = useState(false);
     const [deletingLote, setDeletingLote] = useState<Lote | null>(null);
 
+    // Data fetching effects
     useEffect(() => {
-        fetchProductos();
-        fetchCategorias();
-        fetchLotes();
-    }, [fetchProductos, fetchCategorias, fetchLotes]);
+        fetchCategorias({page: 1, limit: 100}); //TODO Infinite limit option
+        fetchProveedores({page: 1, limit: 100}); //TODO Infinite limit option
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
+    useEffect(() => {
+        fetchProductos({
+            page: productosCurrentPage,
+            limit: productosPageSize,
+            search: debouncedProductosSearchTerm,
+            searchFields: ["nombre"]
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [debouncedProductosSearchTerm, productosCurrentPage, productosPageSize]);
+
+    useEffect(() => {
+        fetchLotes({
+            page: lotesCurrentPage,
+            limit: lotesPageSize,
+            search: debouncedLotesSearchTerm,
+            searchFields: ["codigoLote"]
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [debouncedLotesSearchTerm, lotesCurrentPage, lotesPageSize]);
+
+
+    // CRUD Handlers
     const handleCreateProducto = async (data: CreateProductoDto) => {
         await createProducto(data);
         setIsCreateProductoDialogOpen(false);
@@ -75,7 +123,7 @@ export default function ProductosManagementPage() {
         await updateProducto(id, data);
         setIsEditProductoDialogOpen(false);
         setEditingProducto(null);
-        fetchLotes()
+        await fetchLotes();
     };
 
     const handleDeleteProducto = async (id: number) => {
@@ -84,6 +132,52 @@ export default function ProductosManagementPage() {
         setDeletingProducto(null);
     };
 
+    const handleCreateLote = async (data: CreateLoteDto) => {
+        await createLote(data);
+        setIsCreateLoteDialogOpen(false);
+        await fetchProductos();
+    };
+
+    const handleUpdateLote = async (id: number, data: UpdateLoteDto) => {
+        await updateLote(id, data);
+        setIsEditLoteDialogOpen(false);
+        setEditingLote(null);
+        await fetchProductos();
+    };
+
+    const handleDeleteLote = async (id: number) => {
+        await deleteLote(id);
+        setIsDeleteLoteDialogOpen(false);
+        setDeletingLote(null);
+        await fetchProductos();
+    };
+
+
+    // Page change handlers
+    const handleProductosPageChange = (page: number) => setProductosCurrentPage(page);
+    const handleLotesPageChange = (page: number) => setLotesCurrentPage(page);
+
+    const handleProductosPageSizeChange = (pageSize: number) => {
+        setProductosPageSize(pageSize);
+        setProductosCurrentPage(1);
+    };
+    const handleLotesPageSizeChange = (pageSize: number) => {
+        setLotesPageSize(pageSize);
+        setLotesCurrentPage(1);
+    };
+
+    // Search handlers
+    const handleProductosSearchChange = (value: string) => {
+        setProductosSearchTerm(value);
+        setProductosCurrentPage(1);
+    };
+    const handleLotesSearchChange = (value: string) => {
+        setLotesSearchTerm(value);
+        setLotesCurrentPage(1);
+    };
+
+
+    // Click handlers for table rows
     const handleEditProductoClick = useCallback((producto: Producto) => {
         setEditingProducto(producto);
         setIsEditProductoDialogOpen(true);
@@ -95,37 +189,6 @@ export default function ProductosManagementPage() {
         setIsDeleteProductoDialogOpen(true);
         productosClearError();
     }, [productosClearError]);
-
-    const productoColumns = useMemo(() => getProductoColumns(handleEditProductoClick, handleOpenDeleteProductoDialog), [handleEditProductoClick, handleOpenDeleteProductoDialog]);
-
-    const categoriaFilterOptions = useMemo(() => {
-        return categorias.map(categoria => ({label: categoria.nombre, value: categoria.nombre}));
-    }, [categorias]);
-
-    const disponibilidadFilterOptions = [
-        {label: "Disponible", value: "disponible"},
-        {label: "Agotado", value: "agotado"},
-    ];
-
-    const handleCreateLote = async (data: CreateLoteDto) => {
-        await createLote(data);
-        setIsCreateLoteDialogOpen(false);
-        fetchProductos(); // Refresh products to show updated stock
-    };
-
-    const handleUpdateLote = async (id: number, data: UpdateLoteDto) => {
-        await updateLote(id, data);
-        setIsEditLoteDialogOpen(false);
-        setEditingLote(null);
-        fetchProductos(); // Refresh products to show updated stock
-    };
-
-    const handleDeleteLote = async (id: number) => {
-        await deleteLote(id);
-        setIsDeleteLoteDialogOpen(false);
-        setDeletingLote(null);
-        fetchProductos(); // Refresh products to show updated stock
-    };
 
     const handleEditLoteClick = useCallback((lote: Lote) => {
         setEditingLote(lote);
@@ -139,10 +202,15 @@ export default function ProductosManagementPage() {
         lotesClearError();
     }, [lotesClearError]);
 
+
+    // Columns memoization
+    const productoColumns = useMemo(() => getProductoColumns(handleEditProductoClick, handleOpenDeleteProductoDialog), [handleEditProductoClick, handleOpenDeleteProductoDialog]);
     const loteColumns = useMemo(() => getLoteColumns(handleEditLoteClick, handleOpenDeleteLoteDialog), [handleEditLoteClick, handleOpenDeleteLoteDialog]);
+
 
     return (
         <div className="flex-col space-y-8 p-4 sm:p-6 md:p-8 md:flex">
+            {/* Productos Section */}
             <div className="flex items-center justify-between space-y-2">
                 <div>
                     <h2 className="text-2xl font-bold tracking-tight">Gestión de Productos</h2>
@@ -160,44 +228,19 @@ export default function ProductosManagementPage() {
                 </Alert>
             )}
 
-            {productosLoading ? (
-                <p>Cargando productos...</p>
-            ) : (
-                <ProductosTable
-                    columns={productoColumns}
-                    data={productos}
-                    categoriaFilterOptions={categoriaFilterOptions}
-                    disponibilidadFilterOptions={disponibilidadFilterOptions}
-                    handleCreate={() => setIsCreateProductoDialogOpen(true)}
-                />
-            )}
-
-            <CreateProductoDialog
-                open={isCreateProductoDialogOpen}
-                onOpenChange={setIsCreateProductoDialogOpen}
-                categorias={categorias}
-                loading={productosLoading}
-                handleCreate={handleCreateProducto}
+            <DataTable
+                columns={productoColumns}
+                data={productos}
+                paginationMeta={productosPaginationMeta}
+                handleCreate={() => setIsCreateProductoDialogOpen(true)}
+                onPageChange={handleProductosPageChange}
+                onPageSizeChange={handleProductosPageSizeChange}
+                onSearchChange={handleProductosSearchChange}
+                searchTerm={productosSearchTerm}
+                Toolbar={ProductosTableToolbar}
             />
 
-            <EditProductoDialog
-                open={isEditProductoDialogOpen}
-                onOpenChange={setIsEditProductoDialogOpen}
-                producto={editingProducto}
-                categorias={categorias}
-                loading={productosLoading}
-                handleUpdate={handleUpdateProducto}
-            />
-
-            <DeleteProductoDialog
-                open={isDeleteProductoDialogOpen}
-                onOpenChange={setIsDeleteProductoDialogOpen}
-                producto={deletingProducto}
-                loading={productosLoading}
-                handleDelete={handleDeleteProducto}
-            />
-
-            {/* Lote Management Section */}
+            {/* Lotes Section */}
             <div className="flex items-center justify-between space-y-2 mt-8">
                 <div>
                     <h2 className="text-2xl font-bold tracking-tight">Gestión de Lotes</h2>
@@ -215,16 +258,43 @@ export default function ProductosManagementPage() {
                 </Alert>
             )}
 
-            {lotesLoading ? (
-                <p>Cargando lotes...</p>
-            ) : (
-                <LotesTable
-                    columns={loteColumns}
-                    data={lotes}
-                    handleCreate={() => setIsCreateLoteDialogOpen(true)}
-                />
-            )}
+            <DataTable
+                columns={loteColumns}
+                data={lotes}
+                paginationMeta={lotesPaginationMeta}
+                handleCreate={() => setIsCreateLoteDialogOpen(true)}
+                onPageChange={handleLotesPageChange}
+                onPageSizeChange={handleLotesPageSizeChange}
+                onSearchChange={handleLotesSearchChange}
+                searchTerm={lotesSearchTerm}
+                Toolbar={LotesTableToolbar}
+            />
 
+            {/* Dialogs */}
+            <CreateProductoDialog
+                open={isCreateProductoDialogOpen}
+                onOpenChange={setIsCreateProductoDialogOpen}
+                categorias={categorias}
+                proveedores={proveedores}
+                loading={productosLoading}
+                handleCreate={handleCreateProducto}
+            />
+            <EditProductoDialog
+                open={isEditProductoDialogOpen}
+                onOpenChange={setIsEditProductoDialogOpen}
+                producto={editingProducto}
+                categorias={categorias}
+                proveedores={proveedores}
+                loading={productosLoading}
+                handleUpdate={handleUpdateProducto}
+            />
+            <DeleteProductoDialog
+                open={isDeleteProductoDialogOpen}
+                onOpenChange={setIsDeleteProductoDialogOpen}
+                producto={deletingProducto}
+                loading={productosLoading}
+                handleDelete={handleDeleteProducto}
+            />
             <CreateLoteDialog
                 open={isCreateLoteDialogOpen}
                 onOpenChange={setIsCreateLoteDialogOpen}
@@ -232,15 +302,14 @@ export default function ProductosManagementPage() {
                 loading={lotesLoading}
                 handleCreate={handleCreateLote}
             />
-
             <EditLoteDialog
                 open={isEditLoteDialogOpen}
                 onOpenChange={setIsEditLoteDialogOpen}
                 lote={editingLote}
+                productos={productos}
                 loading={lotesLoading}
                 handleUpdate={handleUpdateLote}
             />
-
             <DeleteLoteDialog
                 open={isDeleteLoteDialogOpen}
                 onOpenChange={setIsDeleteLoteDialogOpen}

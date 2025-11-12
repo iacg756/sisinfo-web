@@ -10,9 +10,16 @@ import {DataTableViewOptions} from "@/components/shared/DataTable/DataTableViewO
 interface CategoriasTableToolbarProps<TData> {
     table: Table<TData>;
     handleCreate: () => void;
+    onSearchChange?: (value: string) => void;
+    searchTerm?: string;
 }
 
-export function CategoriasTableToolbar<TData>({table, handleCreate}: CategoriasTableToolbarProps<TData>) {
+export function CategoriasTableToolbar<TData>({
+                                                 table,
+                                                 handleCreate,
+                                                 onSearchChange,
+                                                 searchTerm
+                                             }: CategoriasTableToolbarProps<TData>) {
     const isFiltered = table.getState().columnFilters.length > 0;
 
     return (
@@ -20,10 +27,8 @@ export function CategoriasTableToolbar<TData>({table, handleCreate}: CategoriasT
             <div className="flex flex-1 items-center space-x-2">
                 <Input
                     placeholder="Filtrar por nombre..."
-                    value={(table.getColumn("nombre")?.getFilterValue() as string) ?? ""}
-                    onChange={(event) =>
-                        table.getColumn("nombre")?.setFilterValue(event.target.value)
-                    }
+                    value={searchTerm}
+                    onChange={(e) => onSearchChange?.(e.target.value)}
                     className="h-8 w-[150px] lg:w-[250px]"
                 />
                 {isFiltered && (

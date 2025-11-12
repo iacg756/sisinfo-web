@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { RegisterDto } from "@/types";
@@ -14,7 +16,7 @@ export default function RegisterPage() {
         nombre: "",
         ci: "",
         email: "",
-        telefono: "",
+        telf: 0,
         direccion: "",
         password: "",
     });
@@ -22,7 +24,8 @@ export default function RegisterPage() {
     const [passwordError, setPasswordError] = useState<string | null>(null);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setFormData({ ...formData, [e.target.id]: e.target.value });
+        const value = e.target.id === 'telf' ? parseInt(e.target.value) || 0 : e.target.value;
+        setFormData({ ...formData, [e.target.id]: value });
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -48,6 +51,21 @@ export default function RegisterPage() {
                     </p>
                 </div>
 
+                {error && (
+                    <Alert variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertTitle>Error</AlertTitle>
+                        <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                )}
+
+                {passwordError && (
+                    <Alert variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertTitle>Error de Validación</AlertTitle>
+                        <AlertDescription>{passwordError}</AlertDescription>
+                    </Alert>
+                )}
 
                 <form className="space-y-4" onSubmit={handleSubmit}>
                     <div className="space-y-2">
@@ -63,8 +81,8 @@ export default function RegisterPage() {
                         <Input id="email" placeholder="email@example.com" type="email" value={formData.email} onChange={handleChange} disabled={loading} required />
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="telefono">Teléfono</Label>
-                        <Input id="telefono" placeholder="099123456" type="tel" value={formData.telefono} onChange={handleChange} disabled={loading} required />
+                        <Label htmlFor="telf">Teléfono</Label>
+                        <Input id="telf" placeholder="099123456" type="tel" value={formData.telf || ''} onChange={handleChange} disabled={loading} required />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="direccion">Dirección</Label>

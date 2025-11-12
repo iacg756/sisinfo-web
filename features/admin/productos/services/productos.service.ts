@@ -1,17 +1,23 @@
-import { BaseService } from '@/services/api/base.service';
-import type { Producto, CreateProductoDto, UpdateProductoDto } from '@/types';
+import {BaseService} from '@/services/api/base.service';
+import type {Producto, CreateProductoDto, UpdateProductoDto, PaginatedResponse, PaginationQueryDto} from '@/types';
 
 class ProductosService extends BaseService {
     constructor() {
         super('/producto');
     }
 
-    async searchProductos(query: string): Promise<Producto[]> {
-        return this.get<Producto[]>(`/like/${query}`);
-    }
 
-    async getAllProductos(): Promise<Producto[]> {
-        return this.get<Producto[]>('');
+    async getAllProductos(params?: PaginationQueryDto): Promise<PaginatedResponse<Producto>> {
+        const queryParams = new URLSearchParams();
+        if (params?.page) queryParams.append('page', params.page.toString());
+        if (params?.limit) queryParams.append('limit', params.limit.toString());
+        if (params?.search) queryParams.append('search', params.search);
+        if (params?.searchFields) queryParams.append('searchFields', params.searchFields);
+        if (params?.sortField) queryParams.append('sortField', params.sortField);
+        if (params?.sortOrder) queryParams.append('sortOrder', params.sortOrder);
+
+        const queryString = queryParams.toString();
+        return this.get<PaginatedResponse<Producto>>(queryString ? `?${queryString}` : '');
     }
 
     async createProducto(data: CreateProductoDto): Promise<Producto> {

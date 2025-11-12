@@ -1,16 +1,18 @@
 "use client";
 
 import React, {useCallback, useEffect, useMemo, useState} from "react";
+import {useDebounce} from "@/hooks/use-debounce";
 import {CreateUsuarioDto, UpdateUsuarioDto, Usuario} from "@/types";
 import {useUsuarios} from "@/features/admin/usuarios/hooks/useUsuarios";
 import {getColumns} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTableColumns";
-import {UsuariosTable} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTable";
 import {EditUsuarioDialog} from "@/features/admin/usuarios/components/EditUsuarioDialog";
 import {DeleteUsuarioDialog} from "@/features/admin/usuarios/components/DeleteUsuarioDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
 import {useRoles} from "@/features/admin/usuarios/hooks/useRoles";
 import {CreateUsuarioDialog} from "@/features/admin/usuarios/components/CreateUsuarioDialog";
+import {UsuariosTableToolbar} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTableToolbar";
+import {DataTable} from "@/components/shared/DataTable/DataTable";
 
 export default function UsuariosManagementPage() {
     const {
@@ -18,16 +20,11 @@ export default function UsuariosManagementPage() {
         fetchRoles,
     } = useRoles();
 
-    const [filterOptions, setFilterOptions] = useState<{
-        label: string
-        value: string
-        icon?: React.ComponentType<{ className?: string }>
-    }[]>([]);
-
     const {
         usuarios,
         loading: usuariosLoading,
         error: usuariosError,
+        paginationMeta,
         fetchUsuarios,
         createUsuario,
         updateUsuario,
@@ -40,20 +37,28 @@ export default function UsuariosManagementPage() {
     const [editingUser, setEditingUser] = useState<Usuario | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingUser, setDeletingUser] = useState<Usuario | null>(null);
+    const [searchTerm, setSearchTerm] = useState("");
+    const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
-    useEffect(() => {
-        fetchUsuarios();
-    }, [fetchUsuarios]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+
 
     useEffect(() => {
         fetchRoles();
-    }, [fetchRoles]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
-        if (roles.length > 0) {
-            setFilterOptions(roles.map(role => ({label: role.nombre, value: role.nombre})));
-        }
-    }, [roles]);
+        fetchUsuarios({
+            page: currentPage,
+            limit: pageSize,
+            search: debouncedSearchTerm,
+            searchFields: ["nombre", "email", "ci"]
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [debouncedSearchTerm, currentPage, pageSize]);
+
 
     const handleCreate = async (data: CreateUsuarioDto) => {
         await createUsuario(data);
@@ -71,6 +76,20 @@ export default function UsuariosManagementPage() {
         setIsDeleteDialogOpen(false);
         setDeletingUser(null);
     };
+
+    const handlePageChange = (page: number) => {
+        setCurrentPage(page);
+    };
+
+    const handlePageSizeChange = (newPageSize: number) => {
+        setPageSize(newPageSize);
+        setCurrentPage(1);
+    };
+
+    const handleSearchChange = (value: string) => {
+        setSearchTerm(value);
+        setCurrentPage(1);
+    }
 
     const handleEditClick = useCallback((user: Usuario) => {
         setEditingUser(user);
@@ -105,12 +124,17 @@ export default function UsuariosManagementPage() {
                 </Alert>
             )}
 
-            {usuariosLoading ? (
-                <p>Cargando usuarios...</p>
-            ) : (
-                <UsuariosTable columns={columns} data={usuarios} filterOptions={filterOptions}
-                               handleCreate={() => setIsCreateDialogOpen(true)}/>
-            )}
+            <DataTable
+                columns={columns}
+                data={usuarios}
+                paginationMeta={paginationMeta}
+                handleCreate={() => setIsCreateDialogOpen(true)}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+                onSearchChange={handleSearchChange}
+                searchTerm={searchTerm}
+                Toolbar={UsuariosTableToolbar}
+            />
 
             <CreateUsuarioDialog
                 open={isCreateDialogOpen}
