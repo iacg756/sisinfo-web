@@ -65,7 +65,8 @@ export default function ProductosManagementPage() {
         fetchProductos();
         fetchCategorias();
         fetchLotes();
-    }, [fetchCategorias, fetchLotes]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const handleCreateProducto = async (data: CreateProductoDto) => {
         await createProducto(data);
@@ -249,6 +250,7 @@ export default function ProductosManagementPage() {
                 open={isEditLoteDialogOpen}
                 onOpenChange={setIsEditLoteDialogOpen}
                 lote={editingLote}
+                productos={productos}
                 loading={lotesLoading}
                 handleUpdate={handleUpdateLote}
             />

@@ -36,7 +36,7 @@ export function CreateLoteDialog({
             await handleCreate({
                 codigoLote,
                 cantidad: parseInt(cantidad),
-                productoId,
+                producto_id: productoId,
                 ...(fechaVencimiento && {fechaVencimiento: new Date(fechaVencimiento)}),
             });
             setCodigoLote("");

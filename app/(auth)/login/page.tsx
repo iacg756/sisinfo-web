@@ -4,6 +4,8 @@ import {useState} from "react";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
+import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
+import {AlertCircle} from "lucide-react";
 import Link from "next/link";
 import {useAuth} from "@/features/auth/hooks/useAuth";
 
@@ -28,6 +30,13 @@ export default function LoginPage() {
                     </p>
                 </div>
 
+                {error && (
+                    <Alert variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertTitle>Error</AlertTitle>
+                        <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                )}
 
                 <form className="space-y-6" onSubmit={handleSubmit}>
                     <div className="space-y-2">

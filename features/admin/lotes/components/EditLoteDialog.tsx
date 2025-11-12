@@ -1,34 +1,43 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Lote, UpdateLoteDto } from "@/types";
-import { FormDialog } from "@/components/shared/Dialogs/FormDialog";
-import { FormInput } from "@/components/shared/Form/FormInput";
+import React, {useEffect, useMemo, useState} from "react";
+import {Lote, Producto, UpdateLoteDto} from "@/types";
+import {FormDialog} from "@/components/shared/Dialogs/FormDialog";
+import {FormInput} from "@/components/shared/Form/FormInput";
+import {FormCombobox} from "@/components/shared/Form/FormCombobox";
 
 interface EditLoteDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     lote: Lote | null;
+    productos: Producto[];
     loading: boolean;
     handleUpdate: (id: number, data: UpdateLoteDto) => Promise<void>;
 }
 
 export function EditLoteDialog({
-    open,
-    onOpenChange,
-    lote,
-    loading,
-    handleUpdate
-}: EditLoteDialogProps) {
+                                   open,
+                                   onOpenChange,
+                                   lote,
+                                   productos,
+                                   loading,
+                                   handleUpdate
+                               }: EditLoteDialogProps) {
     const [codigoLote, setCodigoLote] = useState("");
     const [cantidad, setCantidad] = useState("0");
     const [fechaVencimiento, setFechaVencimiento] = useState("");
+    const [productoId, setProductoId] = useState<number | null>(null);
+    const productoOptions = useMemo(() =>
+            productos.map(p => ({value: p.id.toString(), label: p.nombre})),
+        [productos]
+    );
 
     useEffect(() => {
         if (lote) {
             setCodigoLote(lote.codigoLote);
             setCantidad(String(lote.cantidad));
-            setFechaVencimiento(lote.fechaVencimiento ? new Date(lote.fechaVencimiento).toISOString().split('T')[0] : "");
+            setFechaVencimiento(lote.fechaVencimiento ? new Date(lote.fechaVencimiento) : "");
+            setProductoId(lote.producto.id)
         }
     }, [lote]);
 
@@ -37,12 +46,13 @@ export function EditLoteDialog({
             await handleUpdate(lote.id, {
                 codigoLote,
                 cantidad: parseInt(cantidad),
-                ...(fechaVencimiento && { fechaVencimiento: new Date(fechaVencimiento) }),
+                ...(fechaVencimiento && {fechaVencimiento: new Date(fechaVencimiento)}),
+                producto_id: productoId
             });
         }
     };
 
-    const getOriginalFechaVencimiento = () => lote?.fechaVencimiento ? new Date(lote.fechaVencimiento).toISOString().split('T')[0] : "";
+    const getOriginalFechaVencimiento = () => lote?.fechaVencimiento ? new Date(lote.fechaVencimiento) : "";
 
     const isFormInvalid = !codigoLote.trim() || parseInt(cantidad) <= 0 || (
         codigoLote.trim() === lote?.codigoLote &&
@@ -62,11 +72,16 @@ export function EditLoteDialog({
             onCancel={() => onOpenChange(false)}
             submitDisabled={isFormInvalid}
         >
-            <FormInput
+            <FormCombobox
                 id="producto"
                 label="Producto"
-                value={lote?.producto.nombre || ''}
-                disabled
+                options={productoOptions}
+                value={productoId?.toString() ?? null}
+                onSelect={(value) => setProductoId(Number(value))}
+                selectText="Selecciona un producto..."
+                searchPlaceholder="Buscar producto..."
+                emptyText="No se encontró el producto."
+                disabled={loading}
             />
             <FormInput
                 id="codigoLote"

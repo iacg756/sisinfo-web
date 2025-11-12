@@ -11,7 +11,7 @@ export * from './detalle_orden_compra.type';
 export * from './detalle_pedido.type';
 export * from './detalle_venta_pos.type';
 export * from './devolucion.type';
-export * from './inventario.type';
+export * from './error-response.type';
 export * from './login.dto.type';
 export * from './lote.type';
 export * from './orden_compra.type';
