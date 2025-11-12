@@ -17,7 +17,7 @@ class CategoriasService extends BaseService {
         if (params?.search) queryParams.append('search', params.search);
         if (params?.sortField) queryParams.append('sortField', params.sortField);
         if (params?.sortOrder) queryParams.append('sortOrder', params.sortOrder);
-        if (params?.searchFields) queryParams.append('searchFields', params.searchFields);
+        if (params?.searchFields) queryParams.append('searchFields', params.searchFields.join(','));
         
         const queryString = queryParams.toString();
         return this.get<PaginatedResponse<Categoria>>(queryString ? `?${queryString}` : '');
