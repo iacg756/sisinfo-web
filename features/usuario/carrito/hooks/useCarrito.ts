@@ -1,6 +1,6 @@
 // features/carrito/hooks/useCarrito.ts
 import { useState, useEffect } from 'react';
-import { carritoService } from "@/features/adminUsuario/carrito/services/carrito.service";
+import { carritoService } from "@/features/usuario/carrito/services/carrito.service";
 import type { Carrito_Compra, Detalle_Carrito } from '@/types';
 
 export const useCarrito = () => {

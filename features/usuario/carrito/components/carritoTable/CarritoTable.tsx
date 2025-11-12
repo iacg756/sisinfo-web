@@ -1,4 +1,3 @@
-// features/carrito/components/CarritoTable/CarritoTable.tsx
 "use client"
 
 import * as React from "react"
@@ -6,8 +5,6 @@ import {
     ColumnFiltersState,
     flexRender,
     getCoreRowModel,
-    getFacetedRowModel,
-    getFacetedUniqueValues,
     getFilteredRowModel,
     getPaginationRowModel,
     getSortedRowModel,
@@ -24,7 +21,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { DataTablePagination } from "@/components/shared/DataTable/DataTablePagination";
+import { DataTablePagination } from "@/components/shared/DataTable/DataTablePagination"; // Asumiendo que esta ruta existe
 import { CarritoTableToolbar } from "./CarritoTableToolbar";
 import { Detalle_Carrito } from "@/types";
 import { getCarritoColumns } from "./CarritoTableColumns";
@@ -33,24 +30,32 @@ import { getCarritoColumns } from "./CarritoTableColumns";
 
 interface CarritoTableProps {
     data: Detalle_Carrito[]
-    handleCreate: () => void;
-    onEdit?: (detalle: Detalle_Carrito) => void;
-    onDelete?: (detalle: Detalle_Carrito) => void;
+    // Acciones para las columnas
+    onUpdateQuantity: (detalleId: number, newQuantity: number) => void;
+    onDelete: (detalle: Detalle_Carrito) => void;
+    loadingDetailId: number | null; // ID del detalle que está en proceso de actualización
+    // Acciones para la barra de herramientas
+    onClearCart: () => void;
+    estaVacio: boolean;
 }
 
 export function CarritoTable({
     data,
-    handleCreate,
-    onEdit,
+    onUpdateQuantity,
     onDelete,
+    onClearCart,
+    estaVacio,
+    loadingDetailId,
 }: CarritoTableProps) {
     const [rowSelection, setRowSelection] = React.useState({})
     const [columnVisibility, setColumnVisibility] =
         React.useState<VisibilityState>({})
+    // El filtro ahora apunta a 'producto_nombre' según la columna definida
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
     const [sorting, setSorting] = React.useState<SortingState>([])
 
-    const columns = getCarritoColumns({ onEdit, onDelete })
+    // Las columnas se obtienen con los nuevos handlers y el estado de carga
+    const columns = getCarritoColumns({ onDelete, onUpdateQuantity, loadingDetailId })
 
     const table = useReactTable({
         data,
@@ -61,7 +66,7 @@ export function CarritoTable({
             rowSelection,
             columnFilters,
         },
-        enableRowSelection: true,
+        enableRowSelection: false, // Desactivar selección de fila si no se usa
         onRowSelectionChange: setRowSelection,
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,
@@ -70,13 +75,17 @@ export function CarritoTable({
         getFilteredRowModel: getFilteredRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
         getSortedRowModel: getSortedRowModel(),
-        getFacetedRowModel: getFacetedRowModel(),
-        getFacetedUniqueValues: getFacetedUniqueValues(),
+        // Se pueden omitir getFacetedRowModel y getFacetedUniqueValues si no se usan
     })
 
     return (
         <div className="space-y-4">
-            <CarritoTableToolbar table={table} handleCreate={handleCreate} />
+            {/* Toolbar con búsqueda y botón "Vaciar Carrito" */}
+            <CarritoTableToolbar
+                table={table}
+                onClearCart={onClearCart}
+                estaVacio={estaVacio}
+            />
             <div className="rounded-md border">
                 <Table>
                     <TableHeader>
@@ -102,7 +111,8 @@ export function CarritoTable({
                             table.getRowModel().rows.map((row) => (
                                 <TableRow
                                     key={row.id}
-                                    data-state={row.getIsSelected() && "selected"}
+                                    data-state={row.original.id === loadingDetailId ? "loading" : ""}
+                                    className={row.original.id === loadingDetailId ? "opacity-60 transition-opacity" : ""}
                                 >
                                     {row.getVisibleCells().map((cell) => (
                                         <TableCell key={cell.id}>
