@@ -16,7 +16,7 @@ export const useProductos = () => {
             const data = await productosClienteService.getAllProductos();
             setProductos(data);
         } catch (err) {
-            setError("No se pudieron cargar los productos. Por favor, intente de nuevo más tarde.");
+            setError("Error al cargar los productos");
             console.error(err);
         } finally {
             setLoading(false);

@@ -31,7 +31,7 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-3xl p-0 max-h-[90vh] overflow-y-auto">
+            <DialogContent className="sm:max-w-5xl p-0 max-h-[95vh] overflow-y-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2">
                     {/* Left Column: Image */}
                     <div className="p-6 flex items-center justify-center">
@@ -50,12 +50,12 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
                     {/* Right Column: Details & Actions */}
                     <div className="p-6 flex flex-col bg-secondary/30">
                         <DialogHeader className="mb-4">
-                            <DialogTitle className="text-3xl font-bold">{producto.nombre}</DialogTitle>
+                            <DialogTitle className="text-4xl font-bold">{producto.nombre}</DialogTitle>
                         </DialogHeader>
 
                         <div>
                             <h4 className="font-semibold text-lg mb-2">Descripción del Producto:</h4>
-                            <DialogDescription className="text-base text-muted-foreground overflow-y-auto">
+                            <DialogDescription className="text-lg text-muted-foreground overflow-y-auto">
                                 {producto.descripcion || "No hay descripción disponible."}
                             </DialogDescription>
                         </div>
@@ -72,11 +72,11 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
                                 <p className="text-4xl font-bold">Bs. {parseFloat(String(producto.precio)).toFixed(2)}</p>
                             </div>
                             <div className="flex justify-end items-center gap-2">
-                                <Badge variant={producto.estado_disponibilidad === 'disponible' ? 'default' : 'secondary'}>
+                                <Badge variant={producto.estado_disponibilidad === 'disponible' ? 'default' : 'secondary'} className="text-sm px-3 py-1">
                                     {producto.estado_disponibilidad === 'disponible' ? 'Disponible' : 'Agotado'}
                                 </Badge>
-                                <Button variant="outline" onClick={() => onOpenChange(false)}>Cerrar</Button>
-                                <Button>
+                                <Button variant="outline" size="lg" onClick={() => onOpenChange(false)}>Cerrar</Button>
+                                <Button size="lg">
                                     <ShoppingCart className="mr-2 h-4 w-4" />
                                     Añadir al carrito
                                 </Button>
