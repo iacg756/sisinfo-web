@@ -5,7 +5,7 @@ import {
     CreateLoteDto,
     CreateProductoDto,
     Lote,
-    Producto,
+    Producto, SortOrder,
     UpdateLoteDto,
     UpdateProductoDto
 } from "@/types";
@@ -50,7 +50,7 @@ export default function ProductosManagementPage() {
 
     // Categorias state (for dropdowns)
     const {categorias, fetchCategorias} = useCategorias();
-    
+
     // Proveedores state (for dropdowns)
     const {proveedores, fetchProveedores} = useProveedores();
 
@@ -97,7 +97,12 @@ export default function ProductosManagementPage() {
             page: productosCurrentPage,
             limit: productosPageSize,
             search: debouncedProductosSearchTerm,
-            searchFields: ["nombre"]
+            searchFields: ["nombre"],
+            sortField: "nombre",
+            sortOrder: SortOrder.ASC,
+            filter: {
+                estado_disponibilidad: "agotado"
+            }
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [debouncedProductosSearchTerm, productosCurrentPage, productosPageSize]);
@@ -107,7 +112,9 @@ export default function ProductosManagementPage() {
             page: lotesCurrentPage,
             limit: lotesPageSize,
             search: debouncedLotesSearchTerm,
-            searchFields: ["codigoLote"]
+            searchFields: ["codigoLote"],
+            sortField: "fechaIngreso",
+            sortOrder: SortOrder.DESC,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [debouncedLotesSearchTerm, lotesCurrentPage, lotesPageSize]);

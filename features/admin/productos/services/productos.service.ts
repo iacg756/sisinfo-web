@@ -15,6 +15,11 @@ class ProductosService extends BaseService {
         if (params?.searchFields) queryParams.append('searchFields', params.searchFields.join(','));
         if (params?.sortField) queryParams.append('sortField', params.sortField);
         if (params?.sortOrder) queryParams.append('sortOrder', params.sortOrder);
+        if (params?.filter) {
+            Object.entries(params.filter).forEach(([key, value]) => {
+                queryParams.append(`filter[${key}]`, String(value));
+            });
+        }
 
         const queryString = queryParams.toString();
         return this.get<PaginatedResponse<Producto>>(queryString ? `?${queryString}` : '');
