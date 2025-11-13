@@ -24,6 +24,7 @@ interface TableToolbarProps<TData> {
     handleCreate: () => void;
     onSearchChange?: (value: string) => void;
     searchTerm?: string;
+    [key: string]: unknown;
 }
 
 
@@ -37,6 +38,7 @@ interface DataTableProps<TData, TValue> {
     onSearchChange?: (value: string) => void;
     searchTerm?: string;
     Toolbar: <TData>({table, handleCreate, onSearchChange, searchTerm}: TableToolbarProps<TData>) => React.ReactNode,
+    toolbarProps?: Record<string, unknown>;
 }
 
 export function DataTable<TData, TValue>({
@@ -49,6 +51,7 @@ export function DataTable<TData, TValue>({
                                              onSearchChange,
                                              searchTerm,
                                              Toolbar,
+                                             toolbarProps = {},
                                          }: DataTableProps<TData, TValue>) {
 
     const [rowSelection, setRowSelection] = React.useState({})
@@ -82,7 +85,7 @@ export function DataTable<TData, TValue>({
 
     return (
         <div className="space-y-4">
-            <Toolbar table={table} handleCreate={handleCreate} onSearchChange={onSearchChange} searchTerm={searchTerm}/>
+            <Toolbar table={table} handleCreate={handleCreate} onSearchChange={onSearchChange} searchTerm={searchTerm} {...toolbarProps}/>
             <DataTableContent table={table} columns={columns}/>
             <DataTablePagination
                 table={table}

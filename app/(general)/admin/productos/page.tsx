@@ -47,6 +47,7 @@ export default function ProductosManagementPage() {
     const debouncedProductosSearchTerm = useDebounce(productosSearchTerm, 500);
     const [productosCurrentPage, setProductosCurrentPage] = useState(1);
     const [productosPageSize, setProductosPageSize] = useState(10);
+    const [productosEstadoFilter, setProductosEstadoFilter] = useState<string[]>([]);
 
     // Categorias state (for dropdowns)
     const {categorias, fetchCategorias} = useCategorias();
@@ -70,6 +71,7 @@ export default function ProductosManagementPage() {
     const debouncedLotesSearchTerm = useDebounce(lotesSearchTerm, 500);
     const [lotesCurrentPage, setLotesCurrentPage] = useState(1);
     const [lotesPageSize, setLotesPageSize] = useState(10);
+    const [lotesVencidoFilter, setLotesVencidoFilter] = useState<string[]>([]);
 
 
     // Dialogs state
@@ -93,31 +95,40 @@ export default function ProductosManagementPage() {
     }, []);
 
     useEffect(() => {
+        const filters: Record<string, string> = {};
+        if (productosEstadoFilter.length > 0) {
+            filters.estado_disponibilidad = productosEstadoFilter.join(',');
+        }
+
         fetchProductos({
             page: productosCurrentPage,
             limit: productosPageSize,
             search: debouncedProductosSearchTerm,
-            searchFields: ["nombre"],
+            searchFields: ["nombre", "codigo", "descripcion"],
             sortField: "nombre",
             sortOrder: SortOrder.ASC,
-            filter: {
-                estado_disponibilidad: "agotado"
-            }
+            filter: Object.keys(filters).length > 0 ? filters : undefined,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [debouncedProductosSearchTerm, productosCurrentPage, productosPageSize]);
+    }, [debouncedProductosSearchTerm, productosCurrentPage, productosPageSize, productosEstadoFilter]);
 
     useEffect(() => {
+        const filters: Record<string, string> = {};
+        if (lotesVencidoFilter.length > 0) {
+            filters.esta_vencido = lotesVencidoFilter.join(',');
+        }
+
         fetchLotes({
             page: lotesCurrentPage,
             limit: lotesPageSize,
             search: debouncedLotesSearchTerm,
-            searchFields: ["codigoLote"],
+            searchFields: ["codigoLote", "producto.nombre"],
             sortField: "fechaIngreso",
             sortOrder: SortOrder.DESC,
+            filter: Object.keys(filters).length > 0 ? filters : undefined,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [debouncedLotesSearchTerm, lotesCurrentPage, lotesPageSize]);
+    }, [debouncedLotesSearchTerm, lotesCurrentPage, lotesPageSize, lotesVencidoFilter]);
 
 
     // CRUD Handlers
@@ -245,6 +256,10 @@ export default function ProductosManagementPage() {
                 onSearchChange={handleProductosSearchChange}
                 searchTerm={productosSearchTerm}
                 Toolbar={ProductosTableToolbar}
+                toolbarProps={{
+                    estadoFilter: productosEstadoFilter,
+                    onEstadoFilterChange: setProductosEstadoFilter,
+                }}
             />
 
             {/* Lotes Section */}
@@ -275,6 +290,10 @@ export default function ProductosManagementPage() {
                 onSearchChange={handleLotesSearchChange}
                 searchTerm={lotesSearchTerm}
                 Toolbar={LotesTableToolbar}
+                toolbarProps={{
+                    vencidoFilter: lotesVencidoFilter,
+                    onVencidoFilterChange: setLotesVencidoFilter,
+                }}
             />
 
             {/* Dialogs */}
