@@ -71,6 +71,7 @@ export default function ProductosManagementPage() {
     const debouncedLotesSearchTerm = useDebounce(lotesSearchTerm, 500);
     const [lotesCurrentPage, setLotesCurrentPage] = useState(1);
     const [lotesPageSize, setLotesPageSize] = useState(10);
+    const [lotesProductoFilter, setLotesProductoFilter] = useState<string[]>([]);
 
 
     // Dialogs state
@@ -112,16 +113,22 @@ export default function ProductosManagementPage() {
     }, [debouncedProductosSearchTerm, productosCurrentPage, productosPageSize, productosEstadoFilter]);
 
     useEffect(() => {
+        const filters: Record<string, string> = {};
+        if (lotesProductoFilter.length > 0) {
+            filters['producto.nombre'] = lotesProductoFilter.join(',');
+        }
+
         fetchLotes({
             page: lotesCurrentPage,
             limit: lotesPageSize,
             search: debouncedLotesSearchTerm,
-            searchFields: ["codigoLote"],
+            searchFields: ["codigoLote", "producto.nombre"],
             sortField: "fechaIngreso",
             sortOrder: SortOrder.DESC,
+            filter: Object.keys(filters).length > 0 ? filters : undefined,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [debouncedLotesSearchTerm, lotesCurrentPage, lotesPageSize]);
+    }, [debouncedLotesSearchTerm, lotesCurrentPage, lotesPageSize, lotesProductoFilter]);
 
 
     // CRUD Handlers
@@ -283,6 +290,11 @@ export default function ProductosManagementPage() {
                 onSearchChange={handleLotesSearchChange}
                 searchTerm={lotesSearchTerm}
                 Toolbar={LotesTableToolbar}
+                toolbarProps={{
+                    productos: productos,
+                    productoFilter: lotesProductoFilter,
+                    onProductoFilterChange: setLotesProductoFilter,
+                }}
             />
 
             {/* Dialogs */}
