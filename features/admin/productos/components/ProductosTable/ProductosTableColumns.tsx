@@ -44,6 +44,11 @@ export const getColumns = (
     {
         accessorKey: "descripcion",
         header: "Descripción",
+        cell: ({row}) => (
+            <div className="max-w-xs overflow-hidden text-ellipsis whitespace-nowrap">
+                {row.original.descripcion}
+            </div>
+        ),
     },
     {
         accessorKey: "precio",
