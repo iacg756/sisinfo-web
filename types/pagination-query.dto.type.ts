@@ -3,12 +3,15 @@ export enum SortOrder {
     DESC = 'DESC',
 }
 
-export interface PaginationQueryDto {
-    page?: number;
-    limit?: number;
+export class PaginationQueryDto {
+    page: number = 1;
+    limit: number = 10;
     sortField?: string;
-    sortOrder?: SortOrder;
+    sortOrder?: SortOrder = SortOrder.ASC;
     search?: string;
     searchFields?: string[];
+    filter?: Record<string, any>;
 }
+
+
 

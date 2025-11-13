@@ -5,7 +5,7 @@ import {
     CreateLoteDto,
     CreateProductoDto,
     Lote,
-    Producto,
+    Producto, SortOrder,
     UpdateLoteDto,
     UpdateProductoDto
 } from "@/types";
@@ -47,10 +47,11 @@ export default function ProductosManagementPage() {
     const debouncedProductosSearchTerm = useDebounce(productosSearchTerm, 500);
     const [productosCurrentPage, setProductosCurrentPage] = useState(1);
     const [productosPageSize, setProductosPageSize] = useState(10);
+    const [productosEstadoFilter, setProductosEstadoFilter] = useState<string[]>([]);
 
     // Categorias state (for dropdowns)
     const {categorias, fetchCategorias} = useCategorias();
-    
+
     // Proveedores state (for dropdowns)
     const {proveedores, fetchProveedores} = useProveedores();
 
@@ -93,21 +94,31 @@ export default function ProductosManagementPage() {
     }, []);
 
     useEffect(() => {
+        const filters: Record<string, string> = {};
+        if (productosEstadoFilter.length > 0) {
+            filters.estado_disponibilidad = productosEstadoFilter.join(',');
+        }
+
         fetchProductos({
             page: productosCurrentPage,
             limit: productosPageSize,
             search: debouncedProductosSearchTerm,
-            searchFields: ["nombre"]
+            searchFields: ["nombre", "codigo", "descripcion"],
+            sortField: "nombre",
+            sortOrder: SortOrder.ASC,
+            filter: Object.keys(filters).length > 0 ? filters : undefined,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [debouncedProductosSearchTerm, productosCurrentPage, productosPageSize]);
+    }, [debouncedProductosSearchTerm, productosCurrentPage, productosPageSize, productosEstadoFilter]);
 
     useEffect(() => {
         fetchLotes({
             page: lotesCurrentPage,
             limit: lotesPageSize,
             search: debouncedLotesSearchTerm,
-            searchFields: ["codigoLote"]
+            searchFields: ["codigoLote", "producto.nombre"],
+            sortField: "fechaIngreso",
+            sortOrder: SortOrder.DESC,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [debouncedLotesSearchTerm, lotesCurrentPage, lotesPageSize]);
@@ -238,6 +249,10 @@ export default function ProductosManagementPage() {
                 onSearchChange={handleProductosSearchChange}
                 searchTerm={productosSearchTerm}
                 Toolbar={ProductosTableToolbar}
+                toolbarProps={{
+                    estadoFilter: productosEstadoFilter,
+                    onEstadoFilterChange: setProductosEstadoFilter,
+                }}
             />
 
             {/* Lotes Section */}

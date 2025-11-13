@@ -18,7 +18,7 @@ export function LotesTableToolbar<TData>({
                                              table,
                                              handleCreate,
                                              onSearchChange,
-                                             searchTerm
+                                             searchTerm,
                                          }: LotesTableToolbarProps<TData>) {
     const isFiltered = table.getState().columnFilters.length > 0;
 
@@ -26,10 +26,10 @@ export function LotesTableToolbar<TData>({
         <div className="flex items-center justify-between">
             <div className="flex flex-1 items-center space-x-2">
                 <Input
-                    placeholder="Filtrar por codigo de lote..."
+                    placeholder="Buscar por código de lote o producto..."
                     value={searchTerm}
                     onChange={(e) => onSearchChange?.(e.target.value)}
-                    className="h-8 w-[150px] lg:w-[250px]"
+                    className="h-8 w-[150px] lg:w-[300px]"
                 />
                 {isFiltered && (
                     <Button
