@@ -1,20 +1,17 @@
 "use client"
 
 import {Table} from "@tanstack/react-table";
-import {PlusIcon, XIcon, AlertCircleIcon, CheckCircleIcon} from "lucide-react";
+import {PlusIcon, XIcon} from "lucide-react";
 
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {DataTableViewOptions} from "@/components/shared/DataTable/DataTableViewOptions";
-import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
 
 interface LotesTableToolbarProps<TData> {
     table: Table<TData>;
     handleCreate: () => void;
     onSearchChange?: (value: string) => void;
     searchTerm?: string;
-    vencidoFilter?: string[];
-    onVencidoFilterChange?: (values: string[]) => void;
 }
 
 export function LotesTableToolbar<TData>({
@@ -22,46 +19,22 @@ export function LotesTableToolbar<TData>({
                                              handleCreate,
                                              onSearchChange,
                                              searchTerm,
-                                             vencidoFilter = [],
-                                             onVencidoFilterChange,
                                          }: LotesTableToolbarProps<TData>) {
-    const isFiltered = table.getState().columnFilters.length > 0 || vencidoFilter.length > 0;
-
-    const vencidoOptions = [
-        {
-            label: "Vigente",
-            value: "false",
-            icon: CheckCircleIcon,
-        },
-        {
-            label: "Vencido",
-            value: "true",
-            icon: AlertCircleIcon,
-        },
-    ];
+    const isFiltered = table.getState().columnFilters.length > 0;
 
     return (
         <div className="flex items-center justify-between">
             <div className="flex flex-1 items-center space-x-2">
                 <Input
-                    placeholder="Buscar por código de lote o producto..."
+                    placeholder="Buscar por código de lote..."
                     value={searchTerm}
                     onChange={(e) => onSearchChange?.(e.target.value)}
-                    className="h-8 w-[150px] lg:w-[300px]"
-                />
-                <DataTableServerFacetedFilter
-                    title="Estado"
-                    options={vencidoOptions}
-                    selectedValues={vencidoFilter}
-                    onValueChange={onVencidoFilterChange}
+                    className="h-8 w-[150px] lg:w-[250px]"
                 />
                 {isFiltered && (
                     <Button
                         variant="ghost"
-                        onClick={() => {
-                            table.resetColumnFilters();
-                            onVencidoFilterChange?.([]);
-                        }}
+                        onClick={() => table.resetColumnFilters()}
                         className="h-8 px-2 lg:px-3"
                     >
                         Limpiar
