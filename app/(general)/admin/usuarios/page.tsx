@@ -2,7 +2,7 @@
 
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {useDebounce} from "@/hooks/use-debounce";
-import {CreateUsuarioDto, UpdateUsuarioDto, Usuario} from "@/types";
+import {CreateUsuarioDto, SortOrder, UpdateUsuarioDto, Usuario} from "@/types";
 import {useUsuarios} from "@/features/admin/usuarios/hooks/useUsuarios";
 import {getColumns} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTableColumns";
 import {EditUsuarioDialog} from "@/features/admin/usuarios/components/EditUsuarioDialog";
@@ -42,6 +42,7 @@ export default function UsuariosManagementPage() {
 
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
+    const [rolFilter, setRolFilter] = useState<string[]>([]);
 
 
     useEffect(() => {
@@ -50,14 +51,22 @@ export default function UsuariosManagementPage() {
     }, []);
 
     useEffect(() => {
+        const filters: Record<string, string> = {};
+        if (rolFilter.length > 0) {
+            filters['rol.nombre'] = rolFilter.join(',');
+        }
+
         fetchUsuarios({
             page: currentPage,
             limit: pageSize,
             search: debouncedSearchTerm,
-            searchFields: ["nombre"]
+            searchFields: ["nombre", "email", "ci"],
+            sortField: "nombre",
+            sortOrder: SortOrder.ASC,
+            filter: Object.keys(filters).length > 0 ? filters : undefined,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [debouncedSearchTerm, currentPage, pageSize]);
+    }, [debouncedSearchTerm, currentPage, pageSize, rolFilter]);
 
 
     const handleCreate = async (data: CreateUsuarioDto) => {
@@ -134,6 +143,11 @@ export default function UsuariosManagementPage() {
                 onSearchChange={handleSearchChange}
                 searchTerm={searchTerm}
                 Toolbar={UsuariosTableToolbar}
+                toolbarProps={{
+                    roles: roles,
+                    rolFilter: rolFilter,
+                    onRolFilterChange: setRolFilter,
+                }}
             />
 
             <CreateUsuarioDialog
