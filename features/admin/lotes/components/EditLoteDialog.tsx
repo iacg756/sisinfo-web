@@ -51,10 +51,10 @@ export function EditLoteDialog({
 
     const onUpdate = async () => {
         if (lote && productoId) {
-            const fechaVencimientoDate = fechaVencimiento 
-                ? new Date(fechaVencimiento + 'T12:00:00') 
+            const fechaVencimientoDate = fechaVencimiento
+                ? new Date(fechaVencimiento + 'T12:00:00')
                 : undefined;
-            
+
             await handleUpdate(lote.id, {
                 codigoLote,
                 cantidad: parseInt(cantidad),
@@ -76,7 +76,8 @@ export function EditLoteDialog({
     const isFormInvalid = !codigoLote.trim() || parseInt(cantidad) <= 0 || (
         codigoLote.trim() === lote?.codigoLote &&
         parseInt(cantidad) === lote?.cantidad &&
-        fechaVencimiento === getOriginalFechaVencimiento()
+        fechaVencimiento === getOriginalFechaVencimiento(),
+        productoId === lote?.producto.id
     );
 
     return (
