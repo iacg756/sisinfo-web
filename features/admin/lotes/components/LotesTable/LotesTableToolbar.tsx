@@ -32,7 +32,7 @@ export function LotesTableToolbar<TData>({
 
     const productoOptions = productos.map(producto => ({
         label: producto.nombre,
-        value: producto.id,
+        value: producto.nombre,
         icon: PackageIcon,
     }));
 
