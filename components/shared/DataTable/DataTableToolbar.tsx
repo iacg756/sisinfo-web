@@ -21,16 +21,16 @@ export interface DataTableToolbarProps<TData> {
 }
 
 export function DataTableToolbar<TData>({
-                                                 table,
-                                                 handleCreate,
-                                                 onSearchChange,
-                                                 searchTerm,
-                                                 searchPlaceholder,
-                                                 createText,
-                                                 children,
-                                                 isFiltered,
-                                                 onClearFilters,
-                                             }: DataTableToolbarProps<TData>) {
+                                            table,
+                                            handleCreate,
+                                            onSearchChange,
+                                            searchTerm,
+                                            searchPlaceholder,
+                                            createText,
+                                            children,
+                                            isFiltered,
+                                            onClearFilters,
+                                        }: DataTableToolbarProps<TData>) {
     const internalIsFiltered = table.getState().columnFilters.length > 0;
     const showClearButton = isFiltered ?? internalIsFiltered;
 
@@ -48,7 +48,7 @@ export function DataTableToolbar<TData>({
                     placeholder={searchPlaceholder}
                     value={searchTerm}
                     onChange={(e) => onSearchChange?.(e.target.value)}
-                    className="h-8 w-[150px] lg:w-[250px]"
+                    className="h-8 w-[200px] lg:w-[350px]"
                 />
                 {children}
                 {showClearButton && (
