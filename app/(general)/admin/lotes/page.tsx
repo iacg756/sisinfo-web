@@ -12,11 +12,10 @@ import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
 import {useLotes} from "@/features/admin/lotes/hooks/useLotes";
 import {getColumns as getLoteColumns} from "@/features/admin/lotes/components/LotesTable/LotesTableColumns";
-import {CreateLoteDialog} from "@/features/admin/lotes/components/CreateLoteDialog";
-import {EditLoteDialog} from "@/features/admin/lotes/components/EditLoteDialog";
 import {DeleteLoteDialog} from "@/features/admin/lotes/components/DeleteLoteDialog";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
 import {useDebounce} from "@/hooks/use-debounce";
+import {LoteFormDialog} from "@/features/admin/lotes/components/LoteFormDialog";
 
 export default function LotesManagementPage() {
     // Productos state (for dropdowns)
@@ -39,8 +38,7 @@ export default function LotesManagementPage() {
     const [lotesPageSize, setLotesPageSize] = useState(10);
 
     // Dialogs state
-    const [isCreateLoteDialogOpen, setIsCreateLoteDialogOpen] = useState(false);
-    const [isEditLoteDialogOpen, setIsEditLoteDialogOpen] = useState(false);
+    const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
     const [editingLote, setEditingLote] = useState<Lote | null>(null);
     const [isDeleteLoteDialogOpen, setIsDeleteLoteDialogOpen] = useState(false);
     const [deletingLote, setDeletingLote] = useState<Lote | null>(null);
@@ -80,37 +78,34 @@ export default function LotesManagementPage() {
 
     const handleEditLote = useCallback((lote: Lote) => {
         setEditingLote(lote);
-        setIsEditLoteDialogOpen(true);
+        setIsFormDialogOpen(true);
     }, []);
+    
+    const handleCreateLoteClick = () => {
+        setEditingLote(null);
+        setIsFormDialogOpen(true);
+    }
 
     const handleDeleteLote = useCallback((lote: Lote) => {
         setDeletingLote(lote);
         setIsDeleteLoteDialogOpen(true);
     }, []);
 
-    const handleCreateLote = useCallback(
-        async (data: CreateLoteDto) => {
+    const handleFormSubmit = useCallback(
+        async (data: CreateLoteDto | UpdateLoteDto) => {
             try {
-                await createLote(data);
-                setIsCreateLoteDialogOpen(false);
-            } catch {
-                // Error is handled by the hook
-            }
-        },
-        [createLote]
-    );
-
-    const handleUpdateLote = useCallback(
-        async (id: number, data: UpdateLoteDto) => {
-            try {
-                await updateLote(id, data);
-                setIsEditLoteDialogOpen(false);
+                if (editingLote) {
+                    await updateLote(editingLote.id, data as UpdateLoteDto);
+                } else {
+                    await createLote(data as CreateLoteDto);
+                }
+                setIsFormDialogOpen(false);
                 setEditingLote(null);
             } catch {
                 // Error is handled by the hook
             }
         },
-        [updateLote]
+        [createLote, updateLote, editingLote]
     );
 
     const handleConfirmDeleteLote = useCallback(
@@ -154,7 +149,7 @@ export default function LotesManagementPage() {
                 columns={loteColumns}
                 data={lotes}
                 paginationMeta={lotesPaginationMeta}
-                handleCreate={() => setIsCreateLoteDialogOpen(true)}
+                handleCreate={handleCreateLoteClick}
                 onPageChange={handleLotesPageChange}
                 onPageSizeChange={handleLotesPageSizeChange}
                 onSearchChange={handleLotesSearchChange}
@@ -164,20 +159,13 @@ export default function LotesManagementPage() {
             />
 
             {/* Dialogs */}
-            <CreateLoteDialog
-                open={isCreateLoteDialogOpen}
-                onOpenChange={setIsCreateLoteDialogOpen}
+            <LoteFormDialog
+                open={isFormDialogOpen}
+                onOpenChange={setIsFormDialogOpen}
                 productos={productos}
                 loading={lotesLoading}
-                handleCreate={handleCreateLote}
-            />
-            <EditLoteDialog
-                open={isEditLoteDialogOpen}
-                onOpenChange={setIsEditLoteDialogOpen}
-                lote={editingLote}
-                productos={productos}
-                loading={lotesLoading}
-                handleUpdate={handleUpdateLote}
+                onSubmit={handleFormSubmit}
+                initialData={editingLote}
             />
             <DeleteLoteDialog
                 open={isDeleteLoteDialogOpen}
@@ -189,3 +177,4 @@ export default function LotesManagementPage() {
         </div>
     );
 }
+

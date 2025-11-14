@@ -117,7 +117,7 @@ export default function ProductosManagementPage() {
         setIsFormDialogOpen(true);
         productosClearError();
     }, [productosClearError]);
-    
+
     const handleCreateProductoClick = () => {
         setEditingProducto(null);
         setIsFormDialogOpen(true);
@@ -190,7 +190,7 @@ export default function ProductosManagementPage() {
                 categorias={categorias}
                 proveedores={proveedores}
             />
-            
+
             <DeleteProductoDialog
                 open={isDeleteDialogOpen}
                 onOpenChange={setIsDeleteDialogOpen}

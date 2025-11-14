@@ -5,14 +5,13 @@ import {useDebounce} from "@/hooks/use-debounce";
 import {CreateUsuarioDto, SortOrder, UpdateUsuarioDto, Usuario} from "@/types";
 import {useUsuarios} from "@/features/admin/usuarios/hooks/useUsuarios";
 import {getColumns} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTableColumns";
-import {EditUsuarioDialog} from "@/features/admin/usuarios/components/EditUsuarioDialog";
 import {DeleteUsuarioDialog} from "@/features/admin/usuarios/components/DeleteUsuarioDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle, ShieldIcon} from "lucide-react";
 import {useRoles} from "@/features/admin/usuarios/hooks/useRoles";
-import {CreateUsuarioDialog} from "@/features/admin/usuarios/components/CreateUsuarioDialog";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
 import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
+import {UsuarioFormDialog} from "@/features/admin/usuarios/components/UsuarioFormDialog";
 
 export default function UsuariosManagementPage() {
     const {
@@ -32,8 +31,7 @@ export default function UsuariosManagementPage() {
         clearError: usuariosClearError,
     } = useUsuarios();
 
-    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-    const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+    const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<Usuario | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingUser, setDeletingUser] = useState<Usuario | null>(null);
@@ -69,14 +67,13 @@ export default function UsuariosManagementPage() {
     }, [debouncedSearchTerm, currentPage, pageSize, rolFilter]);
 
 
-    const handleCreate = async (data: CreateUsuarioDto) => {
-        await createUsuario(data);
-        setIsCreateDialogOpen(false);
-    };
-
-    const handleUpdate = async (id: number, data: UpdateUsuarioDto) => {
-        await updateUsuario(id, data);
-        setIsEditDialogOpen(false);
+    const handleFormSubmit = async (data: CreateUsuarioDto | UpdateUsuarioDto) => {
+        if (editingUser) {
+            await updateUsuario(editingUser.id, data as UpdateUsuarioDto);
+        } else {
+            await createUsuario(data as CreateUsuarioDto);
+        }
+        setIsFormDialogOpen(false);
         setEditingUser(null);
     };
 
@@ -102,9 +99,14 @@ export default function UsuariosManagementPage() {
 
     const handleEditClick = useCallback((user: Usuario) => {
         setEditingUser(user);
-        setIsEditDialogOpen(true);
+        setIsFormDialogOpen(true);
         usuariosClearError();
     }, [usuariosClearError]);
+
+    const handleCreateClick = () => {
+        setEditingUser(null);
+        setIsFormDialogOpen(true);
+    }
 
     const handleOpenDeleteDialog = useCallback((user: Usuario) => {
         setDeletingUser(user);
@@ -137,7 +139,7 @@ export default function UsuariosManagementPage() {
                 columns={columns}
                 data={usuarios}
                 paginationMeta={paginationMeta}
-                handleCreate={() => setIsCreateDialogOpen(true)}
+                handleCreate={handleCreateClick}
                 onPageChange={handlePageChange}
                 onPageSizeChange={handlePageSizeChange}
                 onSearchChange={handleSearchChange}
@@ -160,21 +162,13 @@ export default function UsuariosManagementPage() {
                 }
             />
 
-            <CreateUsuarioDialog
-                open={isCreateDialogOpen}
-                onOpenChange={setIsCreateDialogOpen}
+            <UsuarioFormDialog
+                open={isFormDialogOpen}
+                onOpenChange={setIsFormDialogOpen}
                 loading={usuariosLoading}
                 roles={roles}
-                handleCreate={handleCreate}
-            />
-
-            <EditUsuarioDialog
-                open={isEditDialogOpen}
-                onOpenChange={setIsEditDialogOpen}
-                usuario={editingUser}
-                loading={usuariosLoading}
-                roles={roles}
-                handleUpdate={handleUpdate}
+                onSubmit={handleFormSubmit}
+                initialData={editingUser}
             />
 
             <DeleteUsuarioDialog
