@@ -3,8 +3,9 @@
 import {ColumnDef} from "@tanstack/react-table";
 import {Checkbox} from "@/components/ui/checkbox";
 import {Producto} from "@/types";
-import {ProductosTableRowActions} from "./ProductosTableRowActions";
 import {Badge} from "@/components/ui/badge";
+import {DataTableRowActions} from "@/components/shared/DataTable/DataTableRowActions";
+import {ShoppingBag} from "lucide-react";
 
 export const getColumns = (
     onEdit: (producto: Producto) => void,
@@ -91,6 +92,12 @@ export const getColumns = (
     },
     {
         id: "actions",
-        cell: ({row}) => <ProductosTableRowActions row={row.original} onEdit={onEdit} onDelete={onDelete}/>,
+        cell: ({row}) => <DataTableRowActions
+            row={row.original}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            copyIdText="Copiar ID de Producto"
+            CopyIdIcon={ShoppingBag}
+        />,
     },
 ]

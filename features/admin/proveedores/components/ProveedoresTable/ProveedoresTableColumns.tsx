@@ -3,7 +3,8 @@
 import {ColumnDef} from "@tanstack/react-table";
 import {Checkbox} from "@/components/ui/checkbox";
 import {Proveedor} from "@/types";
-import {ProveedoresTableRowActions} from "./ProveedoresTableRowActions";
+import {DataTableRowActions} from "@/components/shared/DataTable/DataTableRowActions";
+import {Tag} from "lucide-react";
 
 export const getColumns = (
     onEdit: (proveedor: Proveedor) => void,
@@ -50,6 +51,12 @@ export const getColumns = (
     },
     {
         id: "actions",
-        cell: ({row}) => <ProveedoresTableRowActions row={row.original} onEdit={onEdit} onDelete={onDelete}/>,
+        cell: ({row}) => <DataTableRowActions
+            row={row.original}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            copyIdText="Copiar ID de Proveedor"
+            CopyIdIcon={Tag}
+        />,
     },
 ]

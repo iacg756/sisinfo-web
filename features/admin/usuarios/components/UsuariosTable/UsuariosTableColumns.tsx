@@ -3,7 +3,8 @@
 import {ColumnDef} from "@tanstack/react-table";
 import {Checkbox} from "@/components/ui/checkbox";
 import {Usuario} from "@/types";
-import {UsuariosTableRowActions} from "./UsuariosTableRowActions";
+import {DataTableRowActions} from "@/components/shared/DataTable/DataTableRowActions";
+import {UserIcon} from "lucide-react";
 
 export const getColumns = (
     onEdit: (usuario: Usuario) => void,
@@ -72,6 +73,12 @@ export const getColumns = (
     },
     {
         id: "actions",
-        cell: ({row}) => <UsuariosTableRowActions row={row.original} onEdit={onEdit} onDelete={onDelete}/>,
+        cell: ({row}) => <DataTableRowActions
+            row={row.original}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            copyIdText="Copiar ID de Usuario"
+            CopyIdIcon={UserIcon}
+        />,
     },
 ]
