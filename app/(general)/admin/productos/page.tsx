@@ -16,10 +16,10 @@ import {EditProductoDialog} from "@/features/admin/productos/components/EditProd
 import {DeleteProductoDialog} from "@/features/admin/productos/components/DeleteProductoDialog";
 import {CreateProductoDialog} from "@/features/admin/productos/components/CreateProductoDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
-import {AlertCircle} from "lucide-react";
+import {AlertCircle, PackageCheckIcon, PackageIcon} from "lucide-react";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
-import {ProductosTableToolbar} from "@/features/admin/productos/components/ProductosTable/ProductosTableToolbar";
 import {useDebounce} from "@/hooks/use-debounce";
+import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
 
 export default function ProductosManagementPage() {
     // Productos state
@@ -161,11 +161,21 @@ export default function ProductosManagementPage() {
                 onPageSizeChange={handleProductosPageSizeChange}
                 onSearchChange={handleProductosSearchChange}
                 searchTerm={productosSearchTerm}
-                Toolbar={ProductosTableToolbar}
-                toolbarProps={{
-                    estadoFilter: productosEstadoFilter,
-                    onEstadoFilterChange: setProductosEstadoFilter,
-                }}
+                createText="Crear Producto"
+                searchPlaceholder="Buscar por nombre, código o descripción..."
+                isFiltered={productosEstadoFilter.length > 0}
+                onClearFilters={() => setProductosEstadoFilter([])}
+                toolbarContent={
+                    <DataTableServerFacetedFilter
+                        title="Estado"
+                        options={[
+                            {label: "Disponible", value: "disponible", icon: PackageCheckIcon},
+                            {label: "Agotado", value: "agotado", icon: PackageIcon},
+                        ]}
+                        selectedValues={productosEstadoFilter}
+                        onValueChange={setProductosEstadoFilter}
+                    />
+                }
             />
 
             {/* Dialogs */}

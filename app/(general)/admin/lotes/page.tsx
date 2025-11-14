@@ -16,7 +16,6 @@ import {CreateLoteDialog} from "@/features/admin/lotes/components/CreateLoteDial
 import {EditLoteDialog} from "@/features/admin/lotes/components/EditLoteDialog";
 import {DeleteLoteDialog} from "@/features/admin/lotes/components/DeleteLoteDialog";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
-import {LotesTableToolbar} from "@/features/admin/lotes/components/LotesTable/LotesTableToolbar";
 import {useDebounce} from "@/hooks/use-debounce";
 
 export default function LotesManagementPage() {
@@ -33,7 +32,6 @@ export default function LotesManagementPage() {
         createLote,
         updateLote,
         deleteLote,
-        clearError: lotesClearError,
     } = useLotes();
     const [lotesSearchTerm, setLotesSearchTerm] = useState("");
     const debouncedLotesSearchTerm = useDebounce(lotesSearchTerm, 500);
@@ -161,7 +159,8 @@ export default function LotesManagementPage() {
                 onPageSizeChange={handleLotesPageSizeChange}
                 onSearchChange={handleLotesSearchChange}
                 searchTerm={lotesSearchTerm}
-                Toolbar={LotesTableToolbar}
+                createText="Crear Lote"
+                searchPlaceholder="Buscar por código de lote o producto..."
             />
 
             {/* Dialogs */}

@@ -8,11 +8,11 @@ import {getColumns} from "@/features/admin/usuarios/components/UsuariosTable/Usu
 import {EditUsuarioDialog} from "@/features/admin/usuarios/components/EditUsuarioDialog";
 import {DeleteUsuarioDialog} from "@/features/admin/usuarios/components/DeleteUsuarioDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
-import {AlertCircle} from "lucide-react";
+import {AlertCircle, ShieldIcon} from "lucide-react";
 import {useRoles} from "@/features/admin/usuarios/hooks/useRoles";
 import {CreateUsuarioDialog} from "@/features/admin/usuarios/components/CreateUsuarioDialog";
-import {UsuariosTableToolbar} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTableToolbar";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
+import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
 
 export default function UsuariosManagementPage() {
     const {
@@ -142,12 +142,22 @@ export default function UsuariosManagementPage() {
                 onPageSizeChange={handlePageSizeChange}
                 onSearchChange={handleSearchChange}
                 searchTerm={searchTerm}
-                Toolbar={UsuariosTableToolbar}
-                toolbarProps={{
-                    roles: roles,
-                    rolFilter: rolFilter,
-                    onRolFilterChange: setRolFilter,
-                }}
+                createText="Crear Usuario"
+                searchPlaceholder="Buscar por nombre, email o CI..."
+                isFiltered={rolFilter.length > 0}
+                onClearFilters={() => setRolFilter([])}
+                toolbarContent={
+                    <DataTableServerFacetedFilter
+                        title="Rol"
+                        options={roles.map(rol => ({
+                            label: rol.nombre,
+                            value: rol.nombre,
+                            icon: ShieldIcon,
+                        }))}
+                        selectedValues={rolFilter}
+                        onValueChange={setRolFilter}
+                    />
+                }
             />
 
             <CreateUsuarioDialog

@@ -1,67 +1,60 @@
 "use client"
 
 import {Table} from "@tanstack/react-table";
-import {PlusIcon, XIcon, PackageIcon, PackageCheckIcon} from "lucide-react";
+import {PlusIcon, XIcon} from "lucide-react";
+import * as React from "react";
 
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {DataTableViewOptions} from "@/components/shared/DataTable/DataTableViewOptions";
-import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
 
-interface ProductosTableToolbarProps<TData> {
+export interface DataTableToolbarProps<TData> {
     table: Table<TData>;
     handleCreate: () => void;
     onSearchChange?: (value: string) => void;
     searchTerm?: string;
-    estadoFilter?: string[];
-    onEstadoFilterChange?: (values: string[]) => void;
+    searchPlaceholder?: string;
+    createText: string;
+    children?: React.ReactNode;
+    isFiltered?: boolean;
+    onClearFilters?: () => void;
 }
 
-export function ProductosTableToolbar<TData>({
+export function DataTableToolbar<TData>({
                                                  table,
                                                  handleCreate,
                                                  onSearchChange,
                                                  searchTerm,
-                                                 estadoFilter = [],
-                                                 onEstadoFilterChange,
-                                             }: ProductosTableToolbarProps<TData>) {
-    const isFiltered = table.getState().columnFilters.length > 0 || estadoFilter.length > 0;
+                                                 searchPlaceholder,
+                                                 createText,
+                                                 children,
+                                                 isFiltered,
+                                                 onClearFilters,
+                                             }: DataTableToolbarProps<TData>) {
+    const internalIsFiltered = table.getState().columnFilters.length > 0;
+    const showClearButton = isFiltered ?? internalIsFiltered;
 
-    const estadoOptions = [
-        {
-            label: "Disponible",
-            value: "disponible",
-            icon: PackageCheckIcon,
-        },
-        {
-            label: "Agotado",
-            value: "agotado",
-            icon: PackageIcon,
-        },
-    ];
+    const handleClear = () => {
+        if (onClearFilters) {
+            onClearFilters();
+        }
+        table.resetColumnFilters();
+    };
 
     return (
         <div className="flex items-center justify-between">
             <div className="flex flex-1 items-center space-x-2">
                 <Input
-                    placeholder="Buscar por nombre, código o descripción..."
+                    placeholder={searchPlaceholder}
                     value={searchTerm}
                     onChange={(e) => onSearchChange?.(e.target.value)}
-                    className="h-8 w-[150px] lg:w-[300px]"
+                    className="h-8 w-[150px] lg:w-[250px]"
                 />
-                <DataTableServerFacetedFilter
-                    title="Estado"
-                    options={estadoOptions}
-                    selectedValues={estadoFilter}
-                    onValueChange={onEstadoFilterChange}
-                />
-                {isFiltered && (
+                {children}
+                {showClearButton && (
                     <Button
                         variant="ghost"
-                        onClick={() => {
-                            table.resetColumnFilters();
-                            onEstadoFilterChange?.([]);
-                        }}
+                        onClick={handleClear}
                         className="h-8 px-2 lg:px-3"
                     >
                         Limpiar
@@ -76,7 +69,7 @@ export function ProductosTableToolbar<TData>({
                     onClick={handleCreate}
                 >
                     <PlusIcon className="mr-2 h-4 w-4"/>
-                    Crear Producto
+                    {createText}
                 </Button>
                 <DataTableViewOptions table={table}/>
             </div>

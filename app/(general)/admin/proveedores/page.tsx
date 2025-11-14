@@ -11,7 +11,6 @@ import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
 import {CreateProveedorDialog} from "@/features/admin/proveedores/components/CreateProveedorDialog";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
-import {ProveedoresTableToolbar} from "@/features/admin/proveedores/components/ProveedoresTable/ProveedoresTableToolbar";
 
 export default function ProveedoresManagementPage() {
     const {
@@ -115,7 +114,8 @@ export default function ProveedoresManagementPage() {
                 onPageSizeChange={handlePageSizeChange}
                 onSearchChange={handleSearchChange}
                 searchTerm={searchTerm}
-                Toolbar={ProveedoresTableToolbar}
+                createText="Crear Proveedor"
+                searchPlaceholder="Filtrar por nombre..."
             >
             </DataTable>
 

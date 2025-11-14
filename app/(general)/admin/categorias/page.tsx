@@ -11,7 +11,6 @@ import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
 import {CreateCategoriaDialog} from "@/features/admin/categorias/components/CreateCategoriaDialog";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
-import {CategoriasTableToolbar} from "@/features/admin/categorias/components/CategoriasTable/CategoriasTableToolbar";
 
 export default function CategoriasManagementPage() {
     const {
@@ -115,7 +114,8 @@ export default function CategoriasManagementPage() {
                 onPageSizeChange={handlePageSizeChange}
                 onSearchChange={handleSearchChange}
                 searchTerm={searchTerm}
-                Toolbar={CategoriasTableToolbar}
+                createText="Crear Categoria"
+                searchPlaceholder="Filtrar por nombre..."
             >
             </DataTable>
 

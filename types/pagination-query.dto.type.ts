@@ -10,7 +10,7 @@ export class PaginationQueryDto {
     sortOrder?: SortOrder = SortOrder.ASC;
     search?: string;
     searchFields?: string[];
-    filter?: Record<string, any>;
+    filter?: Record<string, unknown>;
 }
 
 
