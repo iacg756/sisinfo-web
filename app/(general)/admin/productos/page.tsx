@@ -12,14 +12,13 @@ import {useProveedores} from "@/features/admin/proveedores/hooks/useProveedores"
 import {
     getColumns as getProductoColumns
 } from "@/features/admin/productos/components/ProductosTable/ProductosTableColumns";
-import {EditProductoDialog} from "@/features/admin/productos/components/EditProductoDialog";
 import {DeleteProductoDialog} from "@/features/admin/productos/components/DeleteProductoDialog";
-import {CreateProductoDialog} from "@/features/admin/productos/components/CreateProductoDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle, PackageCheckIcon, PackageIcon} from "lucide-react";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
 import {useDebounce} from "@/hooks/use-debounce";
 import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
+import {ProductoFormDialog} from "@/features/admin/productos/components/ProductoFormDialog";
 
 export default function ProductosManagementPage() {
     // Productos state
@@ -48,10 +47,9 @@ export default function ProductosManagementPage() {
 
 
     // Dialogs state
-    const [isCreateProductoDialogOpen, setIsCreateProductoDialogOpen] = useState(false);
-    const [isEditProductoDialogOpen, setIsEditProductoDialogOpen] = useState(false);
+    const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
     const [editingProducto, setEditingProducto] = useState<Producto | null>(null);
-    const [isDeleteProductoDialogOpen, setIsDeleteProductoDialogOpen] = useState(false);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingProducto, setDeletingProducto] = useState<Producto | null>(null);
 
     // Data fetching effects
@@ -81,20 +79,19 @@ export default function ProductosManagementPage() {
 
 
     // CRUD Handlers
-    const handleCreateProducto = async (data: CreateProductoDto) => {
-        await createProducto(data);
-        setIsCreateProductoDialogOpen(false);
-    };
-
-    const handleUpdateProducto = async (id: number, data: UpdateProductoDto) => {
-        await updateProducto(id, data);
-        setIsEditProductoDialogOpen(false);
+    const handleFormSubmit = async (data: CreateProductoDto | UpdateProductoDto) => {
+        if (editingProducto) {
+            await updateProducto(editingProducto.id, data as UpdateProductoDto);
+        } else {
+            await createProducto(data as CreateProductoDto);
+        }
+        setIsFormDialogOpen(false);
         setEditingProducto(null);
     };
 
     const handleDeleteProducto = async (id: number) => {
         await deleteProducto(id);
-        setIsDeleteProductoDialogOpen(false);
+        setIsDeleteDialogOpen(false);
         setDeletingProducto(null);
     };
 
@@ -117,13 +114,18 @@ export default function ProductosManagementPage() {
     // Click handlers for table rows
     const handleEditProductoClick = useCallback((producto: Producto) => {
         setEditingProducto(producto);
-        setIsEditProductoDialogOpen(true);
+        setIsFormDialogOpen(true);
         productosClearError();
     }, [productosClearError]);
+    
+    const handleCreateProductoClick = () => {
+        setEditingProducto(null);
+        setIsFormDialogOpen(true);
+    }
 
     const handleOpenDeleteProductoDialog = useCallback((producto: Producto) => {
         setDeletingProducto(producto);
-        setIsDeleteProductoDialogOpen(true);
+        setIsDeleteDialogOpen(true);
         productosClearError();
     }, [productosClearError]);
 
@@ -156,7 +158,7 @@ export default function ProductosManagementPage() {
                 columns={productoColumns}
                 data={productos}
                 paginationMeta={productosPaginationMeta}
-                handleCreate={() => setIsCreateProductoDialogOpen(true)}
+                handleCreate={handleCreateProductoClick}
                 onPageChange={handleProductosPageChange}
                 onPageSizeChange={handleProductosPageSizeChange}
                 onSearchChange={handleProductosSearchChange}
@@ -179,26 +181,19 @@ export default function ProductosManagementPage() {
             />
 
             {/* Dialogs */}
-            <CreateProductoDialog
-                open={isCreateProductoDialogOpen}
-                onOpenChange={setIsCreateProductoDialogOpen}
+            <ProductoFormDialog
+                open={isFormDialogOpen}
+                onOpenChange={setIsFormDialogOpen}
+                loading={productosLoading}
+                onSubmit={handleFormSubmit}
+                initialData={editingProducto}
                 categorias={categorias}
                 proveedores={proveedores}
-                loading={productosLoading}
-                handleCreate={handleCreateProducto}
             />
-            <EditProductoDialog
-                open={isEditProductoDialogOpen}
-                onOpenChange={setIsEditProductoDialogOpen}
-                producto={editingProducto}
-                categorias={categorias}
-                proveedores={proveedores}
-                loading={productosLoading}
-                handleUpdate={handleUpdateProducto}
-            />
+            
             <DeleteProductoDialog
-                open={isDeleteProductoDialogOpen}
-                onOpenChange={setIsDeleteProductoDialogOpen}
+                open={isDeleteDialogOpen}
+                onOpenChange={setIsDeleteDialogOpen}
                 producto={deletingProducto}
                 loading={productosLoading}
                 handleDelete={handleDeleteProducto}
