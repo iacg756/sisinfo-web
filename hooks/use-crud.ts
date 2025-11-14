@@ -24,10 +24,12 @@ export function useCrud<T, CreateDto, UpdateDto>(
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastQuery, setLastQuery] = useState<PaginationQueryDto | undefined>();
 
   const fetchItems = useCallback(async (params?: PaginationQueryDto) => {
     setLoading(true);
     setError(null);
+    setLastQuery(params);
     try {
       const response = await service.getAll(params);
       setItems(response.data);
@@ -45,7 +47,7 @@ export function useCrud<T, CreateDto, UpdateDto>(
     setError(null);
     try {
       await service.create(data);
-      await fetchItems({ page: paginationMeta.currentPage, limit: paginationMeta.itemsPerPage });
+      await fetchItems(lastQuery);
     } catch (err) {
       setError(err instanceof Error ? err.message : `Error al crear ${entityName}`);
       console.error(`Error creating ${entityName}:`, err);
@@ -60,7 +62,7 @@ export function useCrud<T, CreateDto, UpdateDto>(
     setError(null);
     try {
       await service.update(id, data);
-      await fetchItems({ page: paginationMeta.currentPage, limit: paginationMeta.itemsPerPage });
+      await fetchItems(lastQuery);
     } catch (err) {
       setError(err instanceof Error ? err.message : `Error al actualizar ${entityName}`);
       console.error(`Error updating ${entityName}:`, err);
@@ -75,7 +77,14 @@ export function useCrud<T, CreateDto, UpdateDto>(
     setError(null);
     try {
       await service.delete(id);
-      await fetchItems({ page: paginationMeta.currentPage, limit: paginationMeta.itemsPerPage });
+      const isLastItemOnPage = paginationMeta.itemCount === 1 && paginationMeta.currentPage > 1;
+      if (isLastItemOnPage) {
+          const newPage = paginationMeta.currentPage - 1;
+          const newQuery = { ...lastQuery, page: newPage };
+          await fetchItems(newQuery);
+      } else {
+          await fetchItems(lastQuery);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : `Error al eliminar ${entityName}`);
       console.error(`Error deleting ${entityName}:`, err);
