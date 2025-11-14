@@ -74,13 +74,17 @@ export function LoteFormDialog({
                 ? new Date(formData.fechaVencimiento + 'T12:00:00')
                 : undefined;
 
-            const dataToSubmit = {
-                ...formData,
+            const dataToSubmit: Partial<CreateLoteDto & UpdateLoteDto> = {
+                codigoLote: formData.codigoLote,
                 cantidad: parseInt(formData.cantidad),
                 producto_id: formData.producto_id,
-                ...(fechaVencimientoDate && {fechaVencimiento: fechaVencimientoDate}),
             };
-            await onSubmit(dataToSubmit);
+
+            if (fechaVencimientoDate) {
+                dataToSubmit.fechaVencimiento = fechaVencimientoDate;
+            }
+
+            await onSubmit(dataToSubmit as CreateLoteDto | UpdateLoteDto);
         }
     };
 

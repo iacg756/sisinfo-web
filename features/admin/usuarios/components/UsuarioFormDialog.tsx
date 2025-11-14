@@ -67,12 +67,26 @@ export function UsuarioFormDialog({
     };
 
     const handleSubmit = async () => {
-        const dataToSubmit = {...formData};
+        if (!formData.rolId) return;
+
         if (isEditMode) {
-            delete dataToSubmit.password; // Don't send password on update
+            const { nombre, email, ci, telefono, direccion, rolId } = formData;
+            const dataToSubmit: UpdateUsuarioDto = {
+                nombre,
+                email,
+                ci,
+                telefono,
+                direccion,
+                rolId,
+            };
+            await onSubmit(dataToSubmit);
+        } else {
+            const dataToSubmit: CreateUsuarioDto = {
+                ...formData,
+                rolId: formData.rolId,
+            };
+            await onSubmit(dataToSubmit);
         }
-        console.log(dataToSubmit)
-        await onSubmit(dataToSubmit);
     };
 
     const roleOptions = useMemo(() =>
