@@ -3,13 +3,13 @@
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {useDebounce} from "@/hooks/use-debounce";
 import {Proveedor, CreateProveedorDto, UpdateProveedorDto} from "@/types";
-import {useProveedores} from "@/features/admin/proveedores/hooks/useProveedores";
-import {getColumns} from "@/features/admin/proveedores/components/ProveedoresTable/ProveedoresTableColumns";
-import {DeleteProveedorDialog} from "@/features/admin/proveedores/components/DeleteProveedorDialog";
+import {useProveedores} from "@/features/proveedores/hooks/useProveedores";
+import {getColumns} from "@/features/proveedores/components/admin/ProveedoresTable/ProveedoresTableColumns";
+import {DeleteProveedorDialog} from "@/features/proveedores/components/admin/DeleteProveedorDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
-import {ProveedorFormDialog} from "@/features/admin/proveedores/components/ProveedorFormDialog";
+import {ProveedorFormDialog} from "@/features/proveedores/components/admin/ProveedorFormDialog";
 
 export default function ProveedoresManagementPage() {
     const {
@@ -74,7 +74,7 @@ export default function ProveedoresManagementPage() {
         setIsFormDialogOpen(true);
         clearError();
     }, [clearError]);
-    
+
     const handleCreateClick = () => {
         setEditingProveedor(null);
         setIsFormDialogOpen(true);

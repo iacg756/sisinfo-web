@@ -7,15 +7,15 @@ import {
     SortOrder,
     UpdateLoteDto
 } from "@/types";
-import {useProductos} from "@/features/admin/productos/hooks/useProductos";
+import {useProductos} from "@/features/productos/hooks/useProductos";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
-import {useLotes} from "@/features/admin/lotes/hooks/useLotes";
-import {getColumns as getLoteColumns} from "@/features/admin/lotes/components/LotesTable/LotesTableColumns";
-import {DeleteLoteDialog} from "@/features/admin/lotes/components/DeleteLoteDialog";
+import {useLotes} from "@/features/lotes/hooks/useLotes";
+import {getColumns as getLoteColumns} from "@/features/lotes/components/admin/LotesTable/LotesTableColumns";
+import {DeleteLoteDialog} from "@/features/lotes/components/admin/DeleteLoteDialog";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
 import {useDebounce} from "@/hooks/use-debounce";
-import {LoteFormDialog} from "@/features/admin/lotes/components/LoteFormDialog";
+import {LoteFormDialog} from "@/features/lotes/components/admin/LoteFormDialog";
 
 export default function LotesManagementPage() {
     // Productos state (for dropdowns)
@@ -80,7 +80,7 @@ export default function LotesManagementPage() {
         setEditingLote(lote);
         setIsFormDialogOpen(true);
     }, []);
-    
+
     const handleCreateLoteClick = () => {
         setEditingLote(null);
         setIsFormDialogOpen(true);

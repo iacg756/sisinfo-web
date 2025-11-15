@@ -3,13 +3,13 @@
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {useDebounce} from "@/hooks/use-debounce";
 import {Categoria, CreateCategoriaDto, UpdateCategoriaDto} from "@/types";
-import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
-import {getColumns} from "@/features/admin/categorias/components/CategoriasTable/CategoriasTableColumns";
-import {DeleteCategoriaDialog} from "@/features/admin/categorias/components/DeleteCategoriaDialog";
+import {useCategorias} from "@/features/categorias/hooks/useCategorias";
+import {getColumns} from "@/features/categorias/components/admin/CategoriasTable/CategoriasTableColumns";
+import {DeleteCategoriaDialog} from "@/features/categorias/components/admin/DeleteCategoriaDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
-import {CategoriaFormDialog} from "@/features/admin/categorias/components/CategoriaFormDialog";
+import {CategoriaFormDialog} from "@/features/categorias/components/admin/CategoriaFormDialog";
 
 export default function CategoriasManagementPage() {
     const {
@@ -74,7 +74,7 @@ export default function CategoriasManagementPage() {
         setIsFormDialogOpen(true);
         clearError();
     }, [clearError]);
-    
+
     const handleCreateClick = () => {
         setEditingCategory(null);
         setIsFormDialogOpen(true);

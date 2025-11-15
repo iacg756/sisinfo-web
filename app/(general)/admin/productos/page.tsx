@@ -6,19 +6,19 @@ import {
     Producto, SortOrder,
     UpdateProductoDto
 } from "@/types";
-import {useProductos} from "@/features/admin/productos/hooks/useProductos";
-import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
-import {useProveedores} from "@/features/admin/proveedores/hooks/useProveedores";
+import {useProductos} from "@/features/productos/hooks/useProductos";
+import {useCategorias} from "@/features/categorias/hooks/useCategorias";
+import {useProveedores} from "@/features/proveedores/hooks/useProveedores";
 import {
     getColumns as getProductoColumns
-} from "@/features/admin/productos/components/ProductosTable/ProductosTableColumns";
-import {DeleteProductoDialog} from "@/features/admin/productos/components/DeleteProductoDialog";
+} from "@/features/productos/components/admin/ProductosTable/ProductosTableColumns";
+import {DeleteProductoDialog} from "@/features/productos/components/admin/DeleteProductoDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle, PackageCheckIcon, PackageIcon} from "lucide-react";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
 import {useDebounce} from "@/hooks/use-debounce";
 import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
-import {ProductoFormDialog} from "@/features/admin/productos/components/ProductoFormDialog";
+import {ProductoFormDialog} from "@/features/productos/components/admin/ProductoFormDialog";
 
 export default function ProductosManagementPage() {
     // Productos state
