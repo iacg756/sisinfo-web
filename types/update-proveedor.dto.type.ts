@@ -1,6 +1,6 @@
 export interface UpdateProveedorDto {
-  nombre?: string;
-  telefono?: string;
-  email?: string;
-  direccion?: string;
+  nombre: string;
+  telefono: string;
+  email: string;
+  direccion: string;
 }
