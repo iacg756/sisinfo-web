@@ -42,6 +42,8 @@ export default function OrdenCompraManagementPage() {
 
     // Dialogs state
     const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
+    const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
+    const [viewingOrdenCompra, setViewingOrdenCompra] = useState<Orden_Compra | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingOrdenCompra, setDeletingOrdenCompra] = useState<Orden_Compra | null>(null);
 
@@ -99,6 +101,12 @@ export default function OrdenCompraManagementPage() {
         clearError();
     };
 
+    const handleViewClick = useCallback((ordenCompra: Orden_Compra) => {
+        setViewingOrdenCompra(ordenCompra);
+        setIsViewDialogOpen(true);
+        clearError();
+    }, [clearError]);
+
     const handleDeleteClick = useCallback((ordenCompra: Orden_Compra) => {
         setDeletingOrdenCompra(ordenCompra);
         setIsDeleteDialogOpen(true);
@@ -106,8 +114,7 @@ export default function OrdenCompraManagementPage() {
     }, [clearError]);
 
     // Columns memoization
-    const columns = useMemo(() => getOrdenCompraColumns(() => {
-    }, handleDeleteClick), [handleDeleteClick]);
+    const columns = useMemo(() => getOrdenCompraColumns(handleDeleteClick, handleViewClick), [handleDeleteClick, handleViewClick]);
 
     return (
         <div className="flex-col space-y-8 p-4 sm:p-6 md:p-8 md:flex">
@@ -162,6 +169,17 @@ export default function OrdenCompraManagementPage() {
                 productos={productos}
                 loading={loading}
                 onSubmit={handleFormSubmit}
+                mode="create"
+            />
+
+            <OrdenCompraFormDialog
+                open={isViewDialogOpen}
+                onOpenChange={setIsViewDialogOpen}
+                proveedores={proveedores}
+                productos={productos}
+                loading={loading}
+                viewData={viewingOrdenCompra}
+                mode="view"
             />
 
             <DeleteOrdenCompraDialog

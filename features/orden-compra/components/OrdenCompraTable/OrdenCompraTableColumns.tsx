@@ -9,8 +9,8 @@ import {ShoppingCart} from "lucide-react";
 import {format} from "date-fns";
 
 export const getColumns = (
-    onEdit: (ordenCompra: Orden_Compra) => void,
-    onDelete: (ordenCompra: Orden_Compra) => void
+    onDelete: (ordenCompra: Orden_Compra) => void,
+    onView?: (ordenCompra: Orden_Compra) => void
 ): ColumnDef<Orden_Compra>[] => [
     {
         id: "select",
@@ -75,6 +75,7 @@ export const getColumns = (
         id: "actions",
         cell: ({row}) => <DataTableRowActions
             row={row.original}
+            onView={onView}
             onDelete={onDelete}
             copyIdText="Copiar ID de Orden"
             CopyIdIcon={ShoppingCart}
