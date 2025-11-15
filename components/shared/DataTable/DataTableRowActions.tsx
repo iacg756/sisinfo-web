@@ -1,6 +1,6 @@
 "use client"
 
-import { Edit, MoreHorizontal, TrashIcon } from "lucide-react";
+import { Edit, MoreHorizontal, TrashIcon, Eye } from "lucide-react";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -15,6 +15,7 @@ import * as React from "react";
 interface DataTableRowActionsProps<TData extends { id: number | string }> {
     row: TData;
     onEdit?: (row: TData) => void;
+    onView?: (row: TData) => void;
     onDelete?: (row: TData) => void;
     copyIdText?: string;
     CopyIdIcon?: React.ElementType;
@@ -24,12 +25,13 @@ interface DataTableRowActionsProps<TData extends { id: number | string }> {
 export function DataTableRowActions<TData extends { id: number | string }>({
     row,
     onEdit,
+    onView,
     onDelete,
     copyIdText,
     CopyIdIcon,
     children
 }: DataTableRowActionsProps<TData>) {
-    const hasActions = onEdit || onDelete || copyIdText || children;
+    const hasActions = onEdit || onView || onDelete || copyIdText || children;
 
     if (!hasActions) {
         return null;
@@ -56,8 +58,14 @@ export function DataTableRowActions<TData extends { id: number | string }>({
                 
                 {children}
 
-                {(copyIdText || children) && (onEdit || onDelete) && <DropdownMenuSeparator />}
+                {(copyIdText || children) && (onView || onEdit || onDelete) && <DropdownMenuSeparator />}
                 
+                {onView && (
+                    <DropdownMenuItem onClick={() => onView(row)}>
+                        <Eye className="mr-2 h-4 w-4" />
+                        Ver Detalles
+                    </DropdownMenuItem>
+                )}
                 {onEdit && (
                     <DropdownMenuItem onClick={() => onEdit(row)}>
                         <Edit className="mr-2 h-4 w-4" />

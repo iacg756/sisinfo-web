@@ -9,6 +9,7 @@ import {
 } from "@/types";
 import {FormDialog} from "@/components/shared/Dialogs/FormDialog";
 import {FormSelect} from "@/components/shared/Form/FormSelect";
+import {SimpleCombobox} from "@/components/shared/Form/SimpleCombobox";
 import {Button} from "@/components/ui/button";
 import {Plus, Trash2} from "lucide-react";
 import {FormInput} from "@/components/shared/Form/FormInput";
@@ -35,15 +36,15 @@ interface DetalleItem {
 }
 
 export function OrdenCompraFormDialog({
-    open,
-    onOpenChange,
-    proveedores,
-    productos,
-    loading,
-    onSubmit,
-    viewData,
-    mode = 'create',
-}: OrdenCompraFormDialogProps) {
+                                          open,
+                                          onOpenChange,
+                                          proveedores,
+                                          productos,
+                                          loading,
+                                          onSubmit,
+                                          viewData,
+                                          mode = 'create',
+                                      }: OrdenCompraFormDialogProps) {
     const [proveedorId, setProveedorId] = useState<number | null>(null);
     const [detalles, setDetalles] = useState<DetalleItem[]>([{productoId: null, cantidad: 1}]);
 
@@ -119,9 +120,9 @@ export function OrdenCompraFormDialog({
                                 <label className="text-sm font-medium text-muted-foreground">Estado</label>
                                 <div className="mt-1">
                                     <Badge variant={
-                                        viewData.estado === "recibido" ? "default" : 
-                                        viewData.estado === "pendiente" ? "secondary" : 
-                                        "destructive"
+                                        viewData.estado === "recibido" ? "default" :
+                                            viewData.estado === "pendiente" ? "secondary" :
+                                                "destructive"
                                     }>
                                         {viewData.estado.charAt(0).toUpperCase() + viewData.estado.slice(1)}
                                     </Badge>
@@ -132,30 +133,33 @@ export function OrdenCompraFormDialog({
                         <div className="space-y-3">
                             <label className="text-sm font-medium">Productos Solicitados</label>
                             <div className="rounded-md border">
-                                <div className="grid grid-cols-[1fr_120px_120px] gap-4 p-3 bg-muted font-medium text-sm">
+                                <div
+                                    className="grid grid-cols-[1fr_120px_120px] gap-4 p-3 bg-muted font-medium text-sm">
                                     <div>Producto</div>
                                     <div className="text-right">Cantidad</div>
                                     <div className="text-right">Precio Unit.</div>
                                 </div>
                                 <ScrollArea className="max-h-80">
                                     {viewData.detalles?.map((detalle, index) => (
-                                        <div 
-                                            key={index} 
+                                        <div
+                                            key={index}
                                             className="grid grid-cols-[1fr_120px_120px] gap-4 p-3 border-t items-center"
                                         >
                                             <div className="font-medium">{detalle.producto.nombre}</div>
-                                            <div className="text-right">{detalle.cantidad}</div>
-                                            <div className="text-right">${detalle.precio.toFixed(2)}</div>
+                                            <div className="text-right">{detalle.cantidadSolicitada}</div>
+                                            <div
+                                                className="text-right">${parseFloat(detalle.producto.precio).toFixed(2)}</div>
                                         </div>
                                     ))}
                                 </ScrollArea>
-                                <div className="grid grid-cols-[1fr_120px_120px] gap-4 p-3 border-t bg-muted font-semibold">
+                                <div
+                                    className="grid grid-cols-[1fr_120px_120px] gap-4 p-3 border-t bg-muted font-semibold">
                                     <div>Total</div>
                                     <div className="text-right">
-                                        {viewData.detalles?.reduce((sum, d) => sum + d.cantidad, 0) || 0}
+                                        {viewData.detalles?.reduce((sum, d) => sum + d.cantidadSolicitada, 0) || 0}
                                     </div>
                                     <div className="text-right">
-                                        ${viewData.detalles?.reduce((sum, d) => sum + (d.cantidad * d.precio), 0).toFixed(2) || '0.00'}
+                                        ${viewData.detalles?.reduce((sum, d) => sum + (d.cantidadSolicitada * parseFloat(d.producto.precio)), 0).toFixed(2) || '0.00'}
                                     </div>
                                 </div>
                             </div>
@@ -213,12 +217,14 @@ export function OrdenCompraFormDialog({
                             <div className="p-3 space-y-3">
                                 {detalles.map((detalle, index) => (
                                     <div key={index} className="grid grid-cols-[1fr_140px_48px] gap-3 items-center">
-                                        <FormSelect
+                                        <SimpleCombobox
                                             id={`producto-${index}`}
                                             value={detalle.productoId?.toString()}
-                                            onValueChange={(value) => updateDetalle(index, "productoId", parseInt(value))}
+                                            onSelect={(value) => updateDetalle(index, "productoId", parseInt(value))}
                                             options={productoOptions}
-                                            placeholder="Selecciona un producto"
+                                            placeholder="Buscar producto..."
+                                            searchPlaceholder="Buscar por nombre..."
+                                            emptyText="No se encontraron productos."
                                             disabled={loading}
                                         />
                                         <FormInput
