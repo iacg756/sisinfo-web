@@ -214,7 +214,7 @@ export function OrdenCompraFormDialog({
                             <div>Cantidad</div>
                             <div></div>
                         </div>
-                        <ScrollArea className="max-h-96">
+                        <ScrollArea className="max-h-96 overflow-y-auto">
                             <div className="p-3 space-y-3">
                                 {detalles.map((detalle, index) => (
                                     <div key={index} className="grid grid-cols-[1fr_140px_48px] gap-3 items-center">
