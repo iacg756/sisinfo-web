@@ -94,38 +94,40 @@ src/
 │
 ├── features/                        # Organización por características (FEATURE-SLICED)
 │   ├── categorias/                  # Feature: Gestión de categorías
-│   │   ├── components/              # Componentes específicos del feature
-│   │   │   ├── CategoriaCard.tsx
-│   │   │   ├── CategoriasGrid.tsx
-│   │   │   └── CategoryBadge.tsx
-│   │   │
-│   │   ├── hooks/                   # Custom hooks del feature
-│   │   │   ├── useCategorias.ts     # Obtener todas las categorías
-│   │   │   ├── useSearchCategorias.ts
-│   │   │   └── useCategoriaMutations.ts  # Crear, actualizar, eliminar
-│   │   │
-│   │   ├── services/                # Servicios API del feature
+│   │   ├── services/                # SERVICIO COMPARTIDO: Lógica de API para categorías
 │   │   │   └── categorias.service.ts
+│   │   │
+│   │   ├── hooks/                   # Hooks específicos para un contexto o compartidos
+│   │   │   ├── useAdminCategorias.ts   # Hook para la gestión de categorías en el panel admin
+│   │   │   └── useClienteCategorias.ts # Hook para mostrar categorías a los clientes
+│   │   │
+│   │   ├── components/              # Componentes de UI, separados por contexto
+│   │   │   ├── admin/               # Componentes para el panel de administración
+│   │   │   │   ├── CategoriaForm.tsx
+│   │   │   │   └── CategoriasDataTable.tsx
+│   │   │   └── cliente/             # Componentes para la tienda del cliente
+│   │   │       ├── CategoriaCard.tsx
+│   │   │       └── CategoriasList.tsx
 │   │   │
 │   │   ├── types.ts                 # Types específicos del feature (OPCIONAL)
 │   │   └── index.ts                 # Barrel export
 │   │
 │   ├── productos/                   # Feature: Gestión de productos
-│   │   ├── components/
-│   │   ├── hooks/
 │   │   ├── services/
-│   │   └── types.ts
+│   │   ├── hooks/
+│   │   └── components/
+│   │       ├── admin/
+│   │       └── cliente/
 │   │
 │   ├── ordenes/                     # Feature: Gestión de órdenes
-│   │   ├── components/
+│   │   ├── services/
 │   │   ├── hooks/
-│   │   └── services/
+│   │   └── components/
 │   │
 │   └── auth/                        # Feature: Autenticación
-│       ├── components/
-│       ├── hooks/
 │       ├── services/
-│       └── types.ts
+│       ├── hooks/
+│       └── components/
 │
 ├── lib/                             # Librerías y utilidades
 │   ├── axios/                       # Configuración de Axios
@@ -165,8 +167,7 @@ src/
 
 ### 📌 Puntos Clave de la Estructura
 
-1. **Feature-Based**: Cada feature (`categorias`, `productos`, etc.) es autocontenida con sus propios componentes, hooks
-   y servicios.
+1. **Feature-Based**: Cada feature (`categorias`, `productos`, etc.) es autocontenida. Para evitar duplicación entre contextos (ej. `admin` y `cliente`), los servicios de API son compartidos. Los componentes y hooks se organizan por contexto dentro de la feature cuando su lógica o UI difieren.
 2. **Layered Architecture**:
     - **UI Layer**: `app/` y `features/*/components/`
     - **State/Logic Layer**: `features/*/hooks/`
@@ -257,8 +258,11 @@ Supongamos que necesitas implementar un CRUD de categorías.
 
 **Paso 1: Crear la estructura de carpetas**
 
+Define si la feature tendrá componentes para un solo contexto (ej. `auth`) o múltiples (ej. `admin` y `cliente`).
+
 ```bash
-mkdir -p src/features/categorias/{components,hooks,services}
+# Para una feature con contextos admin y cliente
+mkdir -p src/features/categorias/{services,hooks,components/admin,components/cliente}
 ```
 
 **Paso 2: Crear el servicio (`categorias.service.ts`)**
@@ -303,23 +307,27 @@ export const categoriasService = new CategoriasService();
 
 **Paso 3: Crear custom hooks**
 
+Crea hooks específicos para cada contexto si la lógica de estado es diferente. Por ejemplo, un hook para el cliente que solo lee datos y otro para el admin que incluye mutaciones.
+
 ```typescript
-// src/features/categorias/hooks/useCategorias.ts
+// src/features/categorias/hooks/useClienteCategorias.ts
 import {useState, useEffect, useCallback} from 'react';
 import {categoriasService} from '../services/categorias.service';
 import type {Categoria} from '@/types';
 
-export function useCategorias() {
-    const [data, setData] = useState<Categoria[]>([]);
+// Hook para el cliente: solo necesita leer y mostrar las categorías.
+export function useClienteCategorias() {
+    const [categorias, setCategorias] = useState<Categoria[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<Error | null>(null);
 
-    const fetchData = useCallback(async () => {
+    const fetchCategorias = useCallback(async () => {
         setIsLoading(true);
         setError(null);
         try {
-            const result = await categoriasService.getAll();
-            setData(result);
+            // Usamos un método del servicio que puede ser específico para el cliente
+            const result = await categoriasService.getAllCliente(); 
+            setCategorias(result);
         } catch (err) {
             setError(err as Error);
         } finally {
@@ -328,81 +336,56 @@ export function useCategorias() {
     }, []);
 
     useEffect(() => {
-        fetchData();
-    }, [fetchData]);
+        fetchCategorias();
+    }, [fetchCategorias]);
 
-    return {data, isLoading, error, refetch: fetchData};
+    return {categorias, isLoading, error, refetch: fetchCategorias};
 }
 ```
 
+Para el panel de administración, podrías crear un hook `useAdminCategorias` que utilice un hook de CRUD genérico o implemente lógica para crear, actualizar y eliminar.
+
 **Paso 4: Crear componentes**
 
+Coloca los componentes en la carpeta del contexto correspondiente (`admin` o `cliente`).
+
 ```typescript
-// src/features/categorias/components/CategoriasTable.tsx
+// src/features/categorias/components/admin/CategoriasTable.tsx
 'use client';
 
-import {useCategorias} from '../hooks/useCategorias';
+import {useAdminCategorias} from '../../hooks/useAdminCategorias'; // Usamos el hook de admin
 import {Button} from '@/components/ui/button';
 
 export function CategoriasTable() {
-    const {data, isLoading, error, refetch} = useCategorias();
+    // Suponiendo que useAdminCategorias retorna la data y funciones de CRUD
+    const {categorias, isLoading, error, deleteCategoria} = useAdminCategorias();
 
-    if (isLoading) return <div>Cargando
-...
-    </div>;
-    if (error) return <div>Error
-:
-    {
-        error.message
-    }
-    </div>;
+    if (isLoading) return <div>Cargando...</div>;
+    if (error) return <div>Error: {error.message}</div>;
 
     return (
         <div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID < /th>
-        < th > Nombre < /th>
-        < th > Descripción < /th>
-        < /tr>
-        < /thead>
-        < tbody >
-        {
-            data.map((cat) => (
-                <tr key = {cat.id} >
-                    <td>{cat.id} < /td>
-                    < td > {cat.nombre} < /td>
-                    < td > {cat.descripcion} < /td>
-                    < /tr>
-            ))
-        }
-        < /tbody>
-        < /table>
-        < Button
-    onClick = {refetch} > Recargar < /Button>
-        < /div>
-)
-    ;
+            {/* ...código de la tabla para mostrar categorías... */}
+        </div>
+    );
 }
 ```
 
 **Paso 5: Usar en la página**
 
+Finalmente, importa el componente específico del contexto en la página correspondiente.
+
 ```typescript
 // src/app/admin/categorias/page.tsx
-import {CategoriasTable} from '@/features/categorias/components/CategoriasTable';
+import {CategoriasTable} from '@/features/categorias/components/admin/CategoriasTable';
 
-export default function CategoriesPage() {
+export default function CategoriesAdminPage() {
     return (
         <div>
-            <h1>Gestión
-    de
-    Categorías < /h1>
-    < CategoriasTable / >
-    </div>
-)
-    ;
+            <h1>Gestión de Categorías</h1>
+            <CategoriasTable />
+        </div>
+    );
 }
 ```
 
