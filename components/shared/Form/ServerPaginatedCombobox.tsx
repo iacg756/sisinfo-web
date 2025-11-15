@@ -65,7 +65,7 @@ export function ServerPaginatedCombobox({
 
     React.useEffect(() => {
         onSearchChange(debouncedSearchTerm);
-    }, [debouncedSearchTerm, onSearchChange]);
+    }, [debouncedSearchTerm]);
 
     const hasMore = options.length < totalCount;
 
