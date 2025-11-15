@@ -99,7 +99,7 @@ export default function InicioPage() {
             <main className="flex-1 w-full">
                 {/* Hero Section */}
                 <section
-                    className="w-full py-12 md:py-24 lg:py-32 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+                    className="w-full py-12 md:py-24 lg:py-32 bg-gradient-to-t from-transparent to-gray-200 dark:from-transparent dark:to-primary">
                     <div className="w-full px-4 md:px-6 text-center">
                         <div className="w-full max-w-3xl mx-auto space-y-4">
                             <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl">
