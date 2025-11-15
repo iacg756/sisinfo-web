@@ -57,9 +57,9 @@ export function PosSummary({
                         className="text-right text-lg h-12"
                     />
                 </div>
-                <div className="flex justify-between text-primary font-bold text-xl">
-                    <span>Cambio</span>
-                    <span>${change.toFixed(2)}</span>
+                <div className={`flex justify-between font-bold text-xl ${change >= 0 ? 'text-primary' : 'text-destructive'}`}>
+                    <span>{change >= 0 ? "Cambio" : "Faltante"}</span>
+                    <span>${Math.abs(change).toFixed(2)}</span>
                 </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-2">

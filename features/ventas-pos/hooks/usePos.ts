@@ -51,7 +51,9 @@ export function usePos() {
 
     const change = useMemo(() => {
         const received = typeof receivedAmount === 'number' ? receivedAmount : parseFloat(String(receivedAmount));
-        if (isNaN(received) || received < total) return 0;
+        if (isNaN(received) || received <= 0) {
+            return total > 0 ? -total : 0;
+        }
         return received - total;
     }, [receivedAmount, total]);
 
