@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
-import { useDebounce } from "@/hooks/use-debounce";
-import { cn } from "@/lib/utils/cn";
-import { Button } from "@/components/ui/button";
+import {Check, ChevronsUpDown, Loader2} from "lucide-react";
+import {useDebounce} from "@/hooks/use-debounce";
+import {cn} from "@/lib/utils/cn";
+import {Button} from "@/components/ui/button";
 import {
     Command,
     CommandEmpty,
@@ -28,7 +28,7 @@ interface ServerPaginatedComboboxProps {
     id: string;
     value: string | undefined;
     onSelect: (value: string) => void;
-    
+
     // Data fetching and state
     options: ComboboxOption[];
     totalCount: number;
@@ -45,20 +45,20 @@ interface ServerPaginatedComboboxProps {
 }
 
 export function ServerPaginatedCombobox({
-    id,
-    value,
-    onSelect,
-    options,
-    totalCount,
-    isLoading,
-    fetchNextPage,
-    onSearchChange,
-    placeholder = "Seleccionar...",
-    searchPlaceholder = "Buscar...",
-    emptyText = "No se encontraron resultados.",
-    disabled = false,
-    className,
-}: ServerPaginatedComboboxProps) {
+                                            id,
+                                            value,
+                                            onSelect,
+                                            options,
+                                            totalCount,
+                                            isLoading,
+                                            fetchNextPage,
+                                            onSearchChange,
+                                            placeholder = "Seleccionar...",
+                                            searchPlaceholder = "Buscar...",
+                                            emptyText = "No se encontraron resultados.",
+                                            disabled = false,
+                                            className,
+                                        }: ServerPaginatedComboboxProps) {
     const [open, setOpen] = React.useState(false);
     const [searchTerm, setSearchTerm] = React.useState("");
     const debouncedSearchTerm = useDebounce(searchTerm, 500);
@@ -87,7 +87,7 @@ export function ServerPaginatedCombobox({
                     <span className="truncate">
                         {value && selectedLabel ? selectedLabel : placeholder}
                     </span>
-                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50"/>
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-[400px] p-0" align="start">
@@ -100,7 +100,7 @@ export function ServerPaginatedCombobox({
                     <CommandList>
                         {isLoading && options.length === 0 ? (
                             <div className="p-4 flex justify-center items-center">
-                                <Loader2 className="h-6 w-6 animate-spin" />
+                                <Loader2 className="h-6 w-6 animate-spin"/>
                             </div>
                         ) : (
                             <CommandEmpty>{emptyText}</CommandEmpty>
@@ -128,13 +128,12 @@ export function ServerPaginatedCombobox({
                         {hasMore && (
                             <CommandItem
                                 onSelect={(e) => {
-                                    e.preventDefault();
                                     fetchNextPage();
                                 }}
                                 className="justify-center text-center text-sm text-muted-foreground cursor-pointer"
                             >
                                 {isLoading ? (
-                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    <Loader2 className="h-4 w-4 animate-spin"/>
                                 ) : (
                                     "Cargar más"
                                 )}
