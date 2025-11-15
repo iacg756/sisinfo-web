@@ -3,8 +3,9 @@
 import {ColumnDef} from "@tanstack/react-table";
 import {Checkbox} from "@/components/ui/checkbox";
 import {Producto} from "@/types";
-import {ProductosTableRowActions} from "./ProductosTableRowActions";
 import {Badge} from "@/components/ui/badge";
+import {DataTableRowActions} from "@/components/shared/DataTable/DataTableRowActions";
+import {ShoppingBag} from "lucide-react";
 
 export const getColumns = (
     onEdit: (producto: Producto) => void,
@@ -44,6 +45,11 @@ export const getColumns = (
     {
         accessorKey: "descripcion",
         header: "Descripción",
+        cell: ({row}) => (
+            <div className="max-w-xs overflow-hidden text-ellipsis whitespace-nowrap">
+                {row.original.descripcion}
+            </div>
+        ),
     },
     {
         accessorKey: "precio",
@@ -57,6 +63,11 @@ export const getColumns = (
         filterFn: (row, id, value) => {
             return value.includes(row.getValue(id))
         },
+    },
+    {
+        accessorFn: row => row.proveedor.nombre,
+        accessorKey: "proveedor",
+        header: "Proveedor",
     },
     {
         accessorFn: row => row.estado_disponibilidad == "disponible" ? "disponible" : "agotado",
@@ -81,6 +92,12 @@ export const getColumns = (
     },
     {
         id: "actions",
-        cell: ({row}) => <ProductosTableRowActions row={row.original} onEdit={onEdit} onDelete={onDelete}/>,
+        cell: ({row}) => <DataTableRowActions
+            row={row.original}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            copyIdText="Copiar ID de Producto"
+            CopyIdIcon={ShoppingBag}
+        />,
     },
 ]

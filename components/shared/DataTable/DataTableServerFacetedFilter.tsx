@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import {CheckIcon, CirclePlusIcon} from "lucide-react"
-import {Column} from "@tanstack/react-table"
 
 import {cn} from "@/lib/utils/cn"
 import {Badge} from "@/components/ui/badge"
@@ -23,23 +22,24 @@ import {
 } from "@/components/ui/popover"
 import {Separator} from "@/components/ui/separator"
 
-interface DataTableFacetedFilterProps<TData, TValue> {
-    column?: Column<TData, TValue>
+interface DataTableServerFacetedFilterProps {
     title?: string
     options: {
         label: string
         value: string
         icon?: React.ComponentType<{ className?: string }>
     }[]
+    selectedValues?: string[]
+    onValueChange?: (values: string[]) => void
 }
 
-export function DataTableFacetedFilter<TData, TValue>({
-                                                          column,
-                                                          title,
-                                                          options,
-                                                      }: DataTableFacetedFilterProps<TData, TValue>) {
-    const facets = column?.getFacetedUniqueValues()
-    const selectedValues = new Set(column?.getFilterValue() as string[])
+export function DataTableServerFacetedFilter({
+                                                  title,
+                                                  options,
+                                                  selectedValues = [],
+                                                  onValueChange,
+                                              }: DataTableServerFacetedFilterProps) {
+    const selectedSet = new Set(selectedValues)
 
     return (
         <Popover>
@@ -47,26 +47,26 @@ export function DataTableFacetedFilter<TData, TValue>({
                 <Button variant="outline" size="sm" className="h-8 border-dashed">
                     <CirclePlusIcon className="mr-2 h-4 w-4"/>
                     {title}
-                    {selectedValues?.size > 0 && (
+                    {selectedSet?.size > 0 && (
                         <>
                             <Separator orientation="vertical" className="mx-2 h-4"/>
                             <Badge
                                 variant="secondary"
                                 className="rounded-sm px-1 font-normal lg:hidden"
                             >
-                                {selectedValues.size}
+                                {selectedSet.size}
                             </Badge>
                             <div className="hidden space-x-1 lg:flex">
-                                {selectedValues.size > 2 ? (
+                                {selectedSet.size > 2 ? (
                                     <Badge
                                         variant="secondary"
                                         className="rounded-sm px-1 font-normal"
                                     >
-                                        {selectedValues.size} selected
+                                        {selectedSet.size} seleccionados
                                     </Badge>
                                 ) : (
                                     options
-                                        .filter((option) => selectedValues.has(option.label))
+                                        .filter((option) => selectedSet.has(option.value))
                                         .map((option) => (
                                             <Badge
                                                 variant="secondary"
@@ -89,20 +89,15 @@ export function DataTableFacetedFilter<TData, TValue>({
                         <CommandEmpty>Sin resultados.</CommandEmpty>
                         <CommandGroup>
                             {options.map((option) => {
-                                const isSelected = selectedValues.has(option.value)
+                                const isSelected = selectedSet.has(option.value)
                                 return (
                                     <CommandItem
-                                        key={option.label}
+                                        key={option.value}
                                         onSelect={() => {
-                                            if (isSelected) {
-                                                selectedValues.delete(option.value)
-                                            } else {
-                                                selectedValues.add(option.value)
-                                            }
-                                            const filterValues = Array.from(selectedValues)
-                                            column?.setFilterValue(
-                                                filterValues.length ? filterValues : undefined
-                                            )
+                                            const newValues = isSelected
+                                                ? selectedValues.filter(v => v !== option.value)
+                                                : [...selectedValues, option.value]
+                                            onValueChange?.(newValues)
                                         }}
                                     >
                                         <div
@@ -119,25 +114,19 @@ export function DataTableFacetedFilter<TData, TValue>({
                                             <option.icon className="mr-2 h-4 w-4 text-muted-foreground"/>
                                         )}
                                         <span>{option.label}</span>
-                                        {facets?.get(option.value) && (
-                                            <span
-                                                className="ml-auto flex h-4 w-4 items-center justify-center font-mono text-xs">
-                          {facets.get(option.value)}
-                        </span>
-                                        )}
                                     </CommandItem>
                                 )
                             })}
                         </CommandGroup>
-                        {selectedValues.size > 0 && (
+                        {selectedSet.size > 0 && (
                             <>
                                 <CommandSeparator/>
                                 <CommandGroup>
                                     <CommandItem
-                                        onSelect={() => column?.setFilterValue(undefined)}
+                                        onSelect={() => onValueChange?.([])}
                                         className="justify-center text-center"
                                     >
-                                        Clear filters
+                                        Limpiar filtros
                                     </CommandItem>
                                 </CommandGroup>
                             </>

@@ -7,3 +7,4 @@ export interface CreateUsuarioDto {
   direccion: string;
   rolId: number;
 }
+

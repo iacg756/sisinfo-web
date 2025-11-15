@@ -1,28 +1,30 @@
 "use client";
 
 import React, {useCallback, useEffect, useMemo, useState} from "react";
-import {Producto, CreateProductoDto, UpdateProductoDto, Lote, CreateLoteDto, UpdateLoteDto} from "@/types";
+import {
+    CreateProductoDto,
+    Producto, SortOrder,
+    UpdateProductoDto
+} from "@/types";
 import {useProductos} from "@/features/admin/productos/hooks/useProductos";
 import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
+import {useProveedores} from "@/features/admin/proveedores/hooks/useProveedores";
 import {
     getColumns as getProductoColumns
 } from "@/features/admin/productos/components/ProductosTable/ProductosTableColumns";
-import {ProductosTable} from "@/features/admin/productos/components/ProductosTable/ProductosTable";
-import {EditProductoDialog} from "@/features/admin/productos/components/EditProductoDialog";
 import {DeleteProductoDialog} from "@/features/admin/productos/components/DeleteProductoDialog";
-import {CreateProductoDialog} from "@/features/admin/productos/components/CreateProductoDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
-import {AlertCircle} from "lucide-react";
-import {useLotes} from "@/features/admin/lotes/hooks/useLotes";
-import {getColumns as getLoteColumns} from "@/features/admin/lotes/components/LotesTable/LotesTableColumns";
-import {LotesTable} from "@/features/admin/lotes/components/LotesTable/LotesTable";
-import {CreateLoteDialog} from "@/features/admin/lotes/components/CreateLoteDialog";
-import {EditLoteDialog} from "@/features/admin/lotes/components/EditLoteDialog";
-import {DeleteLoteDialog} from "@/features/admin/lotes/components/DeleteLoteDialog";
+import {AlertCircle, PackageCheckIcon, PackageIcon} from "lucide-react";
+import {DataTable} from "@/components/shared/DataTable/DataTable";
+import {useDebounce} from "@/hooks/use-debounce";
+import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
+import {ProductoFormDialog} from "@/features/admin/productos/components/ProductoFormDialog";
 
 export default function ProductosManagementPage() {
+    // Productos state
     const {
         productos,
+        paginationMeta: productosPaginationMeta,
         loading: productosLoading,
         error: productosError,
         fetchProductos,
@@ -31,118 +33,110 @@ export default function ProductosManagementPage() {
         deleteProducto,
         clearError: productosClearError,
     } = useProductos();
+    const [productosSearchTerm, setProductosSearchTerm] = useState("");
+    const debouncedProductosSearchTerm = useDebounce(productosSearchTerm, 500);
+    const [productosCurrentPage, setProductosCurrentPage] = useState(1);
+    const [productosPageSize, setProductosPageSize] = useState(10);
+    const [productosEstadoFilter, setProductosEstadoFilter] = useState<string[]>([]);
 
-    const {
-        categorias,
-        fetchCategorias,
-    } = useCategorias();
+    // Categorias state (for dropdowns)
+    const {categorias, fetchCategorias} = useCategorias();
 
-    const {
-        lotes,
-        loading: lotesLoading,
-        error: lotesError,
-        fetchLotes,
-        createLote,
-        updateLote,
-        deleteLote,
-        clearError: lotesClearError,
-    } = useLotes();
+    // Proveedores state (for dropdowns)
+    const {proveedores, fetchProveedores} = useProveedores();
 
-    const [isCreateProductoDialogOpen, setIsCreateProductoDialogOpen] = useState(false);
-    const [isEditProductoDialogOpen, setIsEditProductoDialogOpen] = useState(false);
+
+    // Dialogs state
+    const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
     const [editingProducto, setEditingProducto] = useState<Producto | null>(null);
-    const [isDeleteProductoDialogOpen, setIsDeleteProductoDialogOpen] = useState(false);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingProducto, setDeletingProducto] = useState<Producto | null>(null);
 
-    const [isCreateLoteDialogOpen, setIsCreateLoteDialogOpen] = useState(false);
-    const [isEditLoteDialogOpen, setIsEditLoteDialogOpen] = useState(false);
-    const [editingLote, setEditingLote] = useState<Lote | null>(null);
-    const [isDeleteLoteDialogOpen, setIsDeleteLoteDialogOpen] = useState(false);
-    const [deletingLote, setDeletingLote] = useState<Lote | null>(null);
+    // Data fetching effects
+    useEffect(() => {
+        fetchCategorias({page: 1, limit: 100}); //TODO Infinite limit option
+        fetchProveedores({page: 1, limit: 100}); //TODO Infinite limit option
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
-        fetchProductos();
-        fetchCategorias();
-        fetchLotes();
-    }, [fetchProductos, fetchCategorias, fetchLotes]);
+        const filters: Record<string, string> = {};
+        if (productosEstadoFilter.length > 0) {
+            filters.estado_disponibilidad = productosEstadoFilter.join(',');
+        }
 
-    const handleCreateProducto = async (data: CreateProductoDto) => {
-        await createProducto(data);
-        setIsCreateProductoDialogOpen(false);
-    };
+        fetchProductos({
+            page: productosCurrentPage,
+            limit: productosPageSize,
+            search: debouncedProductosSearchTerm,
+            searchFields: ["nombre", "codigo", "descripcion"],
+            sortField: "nombre",
+            sortOrder: SortOrder.ASC,
+            filter: Object.keys(filters).length > 0 ? filters : undefined,
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [debouncedProductosSearchTerm, productosCurrentPage, productosPageSize, productosEstadoFilter]);
 
-    const handleUpdateProducto = async (id: number, data: UpdateProductoDto) => {
-        await updateProducto(id, data);
-        setIsEditProductoDialogOpen(false);
+
+    // CRUD Handlers
+    const handleFormSubmit = async (data: CreateProductoDto | UpdateProductoDto) => {
+        if (editingProducto) {
+            await updateProducto(editingProducto.id, data as UpdateProductoDto);
+        } else {
+            await createProducto(data as CreateProductoDto);
+        }
+        setIsFormDialogOpen(false);
         setEditingProducto(null);
-        fetchLotes()
     };
 
     const handleDeleteProducto = async (id: number) => {
         await deleteProducto(id);
-        setIsDeleteProductoDialogOpen(false);
+        setIsDeleteDialogOpen(false);
         setDeletingProducto(null);
     };
 
+
+    // Page change handlers
+    const handleProductosPageChange = (page: number) => setProductosCurrentPage(page);
+
+    const handleProductosPageSizeChange = (pageSize: number) => {
+        setProductosPageSize(pageSize);
+        setProductosCurrentPage(1);
+    };
+
+    // Search handlers
+    const handleProductosSearchChange = (value: string) => {
+        setProductosSearchTerm(value);
+        setProductosCurrentPage(1);
+    };
+
+
+    // Click handlers for table rows
     const handleEditProductoClick = useCallback((producto: Producto) => {
         setEditingProducto(producto);
-        setIsEditProductoDialogOpen(true);
+        setIsFormDialogOpen(true);
         productosClearError();
     }, [productosClearError]);
+
+    const handleCreateProductoClick = () => {
+        setEditingProducto(null);
+        setIsFormDialogOpen(true);
+    }
 
     const handleOpenDeleteProductoDialog = useCallback((producto: Producto) => {
         setDeletingProducto(producto);
-        setIsDeleteProductoDialogOpen(true);
+        setIsDeleteDialogOpen(true);
         productosClearError();
     }, [productosClearError]);
 
+
+    // Columns memoization
     const productoColumns = useMemo(() => getProductoColumns(handleEditProductoClick, handleOpenDeleteProductoDialog), [handleEditProductoClick, handleOpenDeleteProductoDialog]);
 
-    const categoriaFilterOptions = useMemo(() => {
-        return categorias.map(categoria => ({label: categoria.nombre, value: categoria.nombre}));
-    }, [categorias]);
-
-    const disponibilidadFilterOptions = [
-        {label: "Disponible", value: "disponible"},
-        {label: "Agotado", value: "agotado"},
-    ];
-
-    const handleCreateLote = async (data: CreateLoteDto) => {
-        await createLote(data);
-        setIsCreateLoteDialogOpen(false);
-        fetchProductos(); // Refresh products to show updated stock
-    };
-
-    const handleUpdateLote = async (id: number, data: UpdateLoteDto) => {
-        await updateLote(id, data);
-        setIsEditLoteDialogOpen(false);
-        setEditingLote(null);
-        fetchProductos(); // Refresh products to show updated stock
-    };
-
-    const handleDeleteLote = async (id: number) => {
-        await deleteLote(id);
-        setIsDeleteLoteDialogOpen(false);
-        setDeletingLote(null);
-        fetchProductos(); // Refresh products to show updated stock
-    };
-
-    const handleEditLoteClick = useCallback((lote: Lote) => {
-        setEditingLote(lote);
-        setIsEditLoteDialogOpen(true);
-        lotesClearError();
-    }, [lotesClearError]);
-
-    const handleOpenDeleteLoteDialog = useCallback((lote: Lote) => {
-        setDeletingLote(lote);
-        setIsDeleteLoteDialogOpen(true);
-        lotesClearError();
-    }, [lotesClearError]);
-
-    const loteColumns = useMemo(() => getLoteColumns(handleEditLoteClick, handleOpenDeleteLoteDialog), [handleEditLoteClick, handleOpenDeleteLoteDialog]);
 
     return (
         <div className="flex-col space-y-8 p-4 sm:p-6 md:p-8 md:flex">
+            {/* Productos Section */}
             <div className="flex items-center justify-between space-y-2">
                 <div>
                     <h2 className="text-2xl font-bold tracking-tight">Gestión de Productos</h2>
@@ -160,93 +154,49 @@ export default function ProductosManagementPage() {
                 </Alert>
             )}
 
-            {productosLoading ? (
-                <p>Cargando productos...</p>
-            ) : (
-                <ProductosTable
-                    columns={productoColumns}
-                    data={productos}
-                    categoriaFilterOptions={categoriaFilterOptions}
-                    disponibilidadFilterOptions={disponibilidadFilterOptions}
-                    handleCreate={() => setIsCreateProductoDialogOpen(true)}
-                />
-            )}
-
-            <CreateProductoDialog
-                open={isCreateProductoDialogOpen}
-                onOpenChange={setIsCreateProductoDialogOpen}
-                categorias={categorias}
-                loading={productosLoading}
-                handleCreate={handleCreateProducto}
+            <DataTable
+                columns={productoColumns}
+                data={productos}
+                paginationMeta={productosPaginationMeta}
+                handleCreate={handleCreateProductoClick}
+                onPageChange={handleProductosPageChange}
+                onPageSizeChange={handleProductosPageSizeChange}
+                onSearchChange={handleProductosSearchChange}
+                searchTerm={productosSearchTerm}
+                createText="Crear Producto"
+                searchPlaceholder="Buscar por nombre, código o descripción..."
+                isFiltered={productosEstadoFilter.length > 0}
+                onClearFilters={() => setProductosEstadoFilter([])}
+                toolbarContent={
+                    <DataTableServerFacetedFilter
+                        title="Estado"
+                        options={[
+                            {label: "Disponible", value: "disponible", icon: PackageCheckIcon},
+                            {label: "Agotado", value: "agotado", icon: PackageIcon},
+                        ]}
+                        selectedValues={productosEstadoFilter}
+                        onValueChange={setProductosEstadoFilter}
+                    />
+                }
             />
 
-            <EditProductoDialog
-                open={isEditProductoDialogOpen}
-                onOpenChange={setIsEditProductoDialogOpen}
-                producto={editingProducto}
-                categorias={categorias}
+            {/* Dialogs */}
+            <ProductoFormDialog
+                open={isFormDialogOpen}
+                onOpenChange={setIsFormDialogOpen}
                 loading={productosLoading}
-                handleUpdate={handleUpdateProducto}
+                onSubmit={handleFormSubmit}
+                initialData={editingProducto}
+                categorias={categorias}
+                proveedores={proveedores}
             />
 
             <DeleteProductoDialog
-                open={isDeleteProductoDialogOpen}
-                onOpenChange={setIsDeleteProductoDialogOpen}
+                open={isDeleteDialogOpen}
+                onOpenChange={setIsDeleteDialogOpen}
                 producto={deletingProducto}
                 loading={productosLoading}
                 handleDelete={handleDeleteProducto}
-            />
-
-            {/* Lote Management Section */}
-            <div className="flex items-center justify-between space-y-2 mt-8">
-                <div>
-                    <h2 className="text-2xl font-bold tracking-tight">Gestión de Lotes</h2>
-                    <p className="text-muted-foreground">
-                        Administra los lotes de productos desde este panel.
-                    </p>
-                </div>
-            </div>
-
-            {lotesError && (
-                <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4"/>
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{lotesError}</AlertDescription>
-                </Alert>
-            )}
-
-            {lotesLoading ? (
-                <p>Cargando lotes...</p>
-            ) : (
-                <LotesTable
-                    columns={loteColumns}
-                    data={lotes}
-                    handleCreate={() => setIsCreateLoteDialogOpen(true)}
-                />
-            )}
-
-            <CreateLoteDialog
-                open={isCreateLoteDialogOpen}
-                onOpenChange={setIsCreateLoteDialogOpen}
-                productos={productos}
-                loading={lotesLoading}
-                handleCreate={handleCreateLote}
-            />
-
-            <EditLoteDialog
-                open={isEditLoteDialogOpen}
-                onOpenChange={setIsEditLoteDialogOpen}
-                lote={editingLote}
-                loading={lotesLoading}
-                handleUpdate={handleUpdateLote}
-            />
-
-            <DeleteLoteDialog
-                open={isDeleteLoteDialogOpen}
-                onOpenChange={setIsDeleteLoteDialogOpen}
-                lote={deletingLote}
-                loading={lotesLoading}
-                handleDelete={handleDeleteLote}
             />
         </div>
     );

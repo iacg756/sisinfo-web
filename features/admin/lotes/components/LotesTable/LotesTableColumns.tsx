@@ -3,7 +3,7 @@
 import {ColumnDef} from "@tanstack/react-table";
 import {Checkbox} from "@/components/ui/checkbox";
 import {Lote} from "@/types";
-import {LotesTableRowActions} from "./LotesTableRowActions";
+import {DataTableRowActions} from "@/components/shared/DataTable/DataTableRowActions";
 
 export const getColumns = (
     onEdit: (lote: Lote) => void,
@@ -57,6 +57,11 @@ export const getColumns = (
     },
     {
         id: "actions",
-        cell: ({row}) => <LotesTableRowActions row={row.original} onEdit={onEdit} onDelete={onDelete}/>,
+        cell: ({row}) => <DataTableRowActions
+            row={row.original}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            copyIdText="Copiar ID de Lote"
+        />,
     },
 ]
