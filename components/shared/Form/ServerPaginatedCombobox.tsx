@@ -80,7 +80,7 @@ export function ServerPaginatedCombobox({
                     variant="outline"
                     role="combobox"
                     aria-expanded={open}
-                    className={cn("w-full justify-between", className)}
+                    className={cn("w-full justify-between overflow-hidden", className)}
                     disabled={disabled}
                     id={id}
                 >
@@ -90,7 +90,7 @@ export function ServerPaginatedCombobox({
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50"/>
                 </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-[400px] p-0" align="start">
+            <PopoverContent className="w-[500px] p-0" align="start">
                 <Command>
                     <CommandInput
                         placeholder={searchPlaceholder}
