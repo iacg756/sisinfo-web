@@ -7,6 +7,7 @@ import {productosService} from "@/features/productos/services/productos.service"
 export function useProductos() {
     const {
         items: productos,
+        setItems: setProductos, // Get setItems from useCrud
         paginationMeta,
         loading,
         error,
@@ -24,6 +25,7 @@ export function useProductos() {
 
     return {
         productos,
+        setProductos, // Expose setProductos
         paginationMeta,
         loading,
         error,

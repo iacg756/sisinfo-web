@@ -1,15 +1,15 @@
 "use client";
 
-import React, {useEffect, useMemo, useState} from "react";
+import React, {useEffect, useMemo, useState, useCallback} from "react";
 import {
     CreateOrdenCompraDto,
     Proveedor,
     Producto,
-    Orden_Compra
+    Orden_Compra,
+    SortOrder
 } from "@/types";
 import {FormDialog} from "@/components/shared/Dialogs/FormDialog";
 import {FormSelect} from "@/components/shared/Form/FormSelect";
-import {SimpleCombobox} from "@/components/shared/Form/SimpleCombobox";
 import {Button} from "@/components/ui/button";
 import {Plus, Trash2} from "lucide-react";
 import {FormInput} from "@/components/shared/Form/FormInput";
@@ -17,12 +17,13 @@ import {ScrollArea} from "@/components/ui/scroll-area";
 import {Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import {Badge} from "@/components/ui/badge";
 import {format} from "date-fns";
+import {useProductos} from "@/features/productos/hooks/useProductos";
+import {ServerPaginatedCombobox} from "@/components/shared/Form/ServerPaginatedCombobox";
 
 interface OrdenCompraFormDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     proveedores: Proveedor[];
-    productos: Producto[];
     loading: boolean;
     onSubmit?: (data: CreateOrdenCompraDto) => Promise<void>;
     viewData?: Orden_Compra | null;
@@ -32,15 +33,14 @@ interface OrdenCompraFormDialogProps {
 interface DetalleItem {
     productoId: number | null;
     cantidad: number;
-    precio?: number; // Not used for create, but good for edit/display
+    precio?: number;
 }
 
 export function OrdenCompraFormDialog({
                                           open,
                                           onOpenChange,
                                           proveedores,
-                                          productos,
-                                          loading,
+                                          loading: formLoading,
                                           onSubmit,
                                           viewData,
                                           mode = 'create',
@@ -48,15 +48,76 @@ export function OrdenCompraFormDialog({
     const [proveedorId, setProveedorId] = useState<number | null>(null);
     const [detalles, setDetalles] = useState<DetalleItem[]>([{productoId: null, cantidad: 1}]);
 
+    const {
+        productos,
+        paginationMeta,
+        loading: productosLoading,
+        fetchProductos,
+        setProductos,
+    } = useProductos();
+
+    const [productSearch, setProductSearch] = useState("");
+    const [productPage, setProductPage] = useState(1);
+
     const isViewMode = mode === 'view';
+
+    const resetForm = useCallback(() => {
+        setProveedorId(null);
+        setDetalles([{productoId: null, cantidad: 1}]);
+        setProductos([]);
+        setProductSearch("");
+        setProductPage(1);
+    }, [setProductos]);
 
     useEffect(() => {
         if (open && !isViewMode) {
-            setProveedorId(null);
-            setDetalles([{productoId: null, cantidad: 1}]);
+            resetForm();
         }
-    }, [open, isViewMode]);
+    }, [open, isViewMode, resetForm]);
 
+    useEffect(() => {
+        if (proveedorId) {
+            setProductPage(1);
+            setProductos([]); // Clear previous results
+            fetchProductos({
+                page: 1,
+                limit: 10,
+                search: productSearch,
+                searchFields: ["nombre", "codigo"],
+                sortField: "nombre",
+                sortOrder: SortOrder.ASC,
+                filter: {"proveedor.id": proveedorId},
+            });
+        } else {
+            setProductos([]);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [proveedorId, productSearch]);
+
+
+    const loadMoreProducts = useCallback(() => {
+        if (!paginationMeta || productos.length >= paginationMeta.totalItems) return;
+
+        const nextPage = productPage + 1;
+        setProductPage(nextPage);
+        fetchProductos({
+            page: nextPage,
+            limit: 10,
+            search: productSearch,
+            searchFields: ["nombre", "codigo"],
+            sortField: "nombre",
+            sortOrder: SortOrder.ASC,
+            filter: {"proveedor.id": proveedorId},
+            append: true,
+        });
+    }, [paginationMeta, productos.length, productPage, fetchProductos, productSearch, proveedorId]);
+
+
+    const handleProviderChange = (value: string) => {
+        const newProviderId = parseInt(value);
+        setProveedorId(newProviderId);
+        setDetalles([{productoId: null, cantidad: 1}]);
+    };
 
     const proveedorOptions = useMemo(() =>
             proveedores.map(p => ({value: p.id.toString(), label: p.nombre})),
@@ -176,21 +237,20 @@ export function OrdenCompraFormDialog({
             onOpenChange={onOpenChange}
             title="Crear Nueva Orden de Compra"
             onSubmit={handleSubmit}
-            loading={loading}
+            loading={formLoading}
             submitText="Crear Orden"
             loadingText="Creando..."
             submitDisabled={isFormInvalid}
-            className="sm:max-w-3xl"
         >
             <div className="grid gap-4 py-4">
                 <FormSelect
                     id="proveedor"
                     label="Proveedor"
                     value={proveedorId?.toString()}
-                    onValueChange={(value) => setProveedorId(parseInt(value))}
+                    onValueChange={handleProviderChange}
                     options={proveedorOptions}
                     placeholder="Selecciona un proveedor"
-                    disabled={loading}
+                    disabled={formLoading}
                 />
 
                 <div className="space-y-3">
@@ -201,7 +261,7 @@ export function OrdenCompraFormDialog({
                             variant="outline"
                             size="sm"
                             onClick={addDetalle}
-                            disabled={loading}
+                            disabled={formLoading || !proveedorId}
                         >
                             <Plus className="h-4 w-4 mr-1"/>
                             Agregar Producto
@@ -209,7 +269,7 @@ export function OrdenCompraFormDialog({
                     </div>
                     <div className="rounded-md border">
                         <div
-                            className="rounded-t-md grid grid-cols-[1fr_140px_48px] gap-3 p-3 bg-muted font-medium text-sm">
+                            className="rounded-t-md grid grid-cols-[1fr_140px_48px] gap-3 p-3 border-b-[1px] font-medium text-sm">
                             <div>Producto</div>
                             <div>Cantidad</div>
                             <div></div>
@@ -218,15 +278,19 @@ export function OrdenCompraFormDialog({
                             <div className="p-3 space-y-3">
                                 {detalles.map((detalle, index) => (
                                     <div key={index} className="grid grid-cols-[1fr_140px_48px] gap-3 items-center">
-                                        <SimpleCombobox
+                                        <ServerPaginatedCombobox
                                             id={`producto-${index}`}
                                             value={detalle.productoId?.toString()}
                                             onSelect={(value) => updateDetalle(index, "productoId", parseInt(value))}
                                             options={productoOptions}
+                                            totalCount={paginationMeta?.totalItems || 0}
+                                            isLoading={productosLoading}
+                                            fetchNextPage={loadMoreProducts}
+                                            onSearchChange={setProductSearch}
                                             placeholder="Buscar producto..."
-                                            searchPlaceholder="Buscar por nombre..."
-                                            emptyText="No se encontraron productos."
-                                            disabled={loading}
+                                            searchPlaceholder="Buscar por nombre o código..."
+                                            emptyText={!proveedorId ? "Selecciona un proveedor primero." : "No se encontraron productos."}
+                                            disabled={formLoading || !proveedorId}
                                         />
                                         <FormInput
                                             id={`cantidad-${index}`}
@@ -234,14 +298,14 @@ export function OrdenCompraFormDialog({
                                             min="1"
                                             value={detalle.cantidad.toString()}
                                             onChange={(e) => updateDetalle(index, "cantidad", parseInt(e.target.value) || 1)}
-                                            disabled={loading}
+                                            disabled={formLoading}
                                         />
                                         <Button
                                             type="button"
                                             variant="ghost"
                                             size="icon"
                                             onClick={() => removeDetalle(index)}
-                                            disabled={loading || detalles.length === 1}
+                                            disabled={formLoading || detalles.length === 1}
                                         >
                                             <Trash2 className="h-4 w-4 text-destructive"/>
                                         </Button>

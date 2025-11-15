@@ -10,6 +10,9 @@ interface CrudService<T, CreateDto, UpdateDto> {
   delete: (id: number) => Promise<void>;
 }
 
+// Add append to the type, but make it optional
+type FetchParams = PaginationQueryDto & { append?: boolean };
+
 export function useCrud<T, CreateDto, UpdateDto>(
   service: CrudService<T, CreateDto, UpdateDto>,
   entityName: string
@@ -24,15 +27,19 @@ export function useCrud<T, CreateDto, UpdateDto>(
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [lastQuery, setLastQuery] = useState<PaginationQueryDto | undefined>();
+  const [lastQuery, setLastQuery] = useState<FetchParams | undefined>();
 
-  const fetchItems = useCallback(async (params?: PaginationQueryDto) => {
+  const fetchItems = useCallback(async (params?: FetchParams) => {
     setLoading(true);
     setError(null);
     setLastQuery(params);
     try {
       const response = await service.getAll(params);
-      setItems(response.data);
+      if (params?.append) {
+        setItems((prevItems) => [...prevItems, ...response.data]);
+      } else {
+        setItems(response.data);
+      }
       setPaginationMeta(response.meta);
     } catch (err) {
       setError(`Error al cargar ${entityName}`);
@@ -100,6 +107,7 @@ export function useCrud<T, CreateDto, UpdateDto>(
 
   return {
     items,
+    setItems, // Expose setItems
     paginationMeta,
     loading,
     error,
