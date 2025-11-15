@@ -51,7 +51,7 @@ export default function InicioPage() {
             searchFields: ["nombre", "descripcion"],
             sortField: "nombre",
             sortOrder: SortOrder.ASC,
-            filter: selectedCategoryId ? {categoriaId: String(selectedCategoryId)} : undefined,
+            filter: selectedCategoryId ? {"categoria.id": selectedCategoryId} : undefined,
         });
     }, [debouncedSearchTerm, selectedCategoryId, page]);
 
