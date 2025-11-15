@@ -1,0 +1,188 @@
+"use client";
+
+import React, {useCallback, useEffect, useMemo, useState} from "react";
+import {CreateOrdenCompraDto, Orden_Compra, SortOrder, UpdateOrdenCompraDto} from "@/types";
+import {useOrdenesCompra} from "@/features/orden-compra/hooks/useOrdenesCompra";
+import {useProveedores} from "@/features/proveedores/hooks/useProveedores";
+import {useProductos} from "@/features/productos/hooks/useProductos";
+import {getColumns as getOrdenCompraColumns} from "@/features/orden-compra/components/OrdenCompraTable/OrdenCompraTableColumns";
+import {DeleteOrdenCompraDialog} from "@/features/orden-compra/components/DeleteOrdenCompraDialog";
+import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
+import {AlertCircle, CheckCircle, Clock, XCircle} from "lucide-react";
+import {DataTable} from "@/components/shared/DataTable/DataTable";
+import {useDebounce} from "@/hooks/use-debounce";
+import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
+import {OrdenCompraFormDialog} from "@/features/orden-compra/components/OrdenCompraFormDialog";
+
+export default function OrdenCompraManagementPage() {
+    // Main data state
+    const {
+        ordenesCompra,
+        paginationMeta,
+        loading,
+        error,
+        fetchOrdenesCompra,
+        createOrdenCompra,
+        updateOrdenCompra,
+        deleteOrdenCompra,
+        clearError,
+    } = useOrdenesCompra();
+
+    // Filters and pagination state
+    const [searchTerm, setSearchTerm] = useState("");
+    const debouncedSearchTerm = useDebounce(searchTerm, 500);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+    const [estadoFilter, setEstadoFilter] = useState<string[]>([]);
+
+    // Related data state (for dropdowns in forms)
+    const {proveedores, fetchProveedores} = useProveedores();
+    const {productos, fetchProductos} = useProductos();
+
+    // Dialogs state
+    const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
+    const [editingOrdenCompra, setEditingOrdenCompra] = useState<Orden_Compra | null>(null);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+    const [deletingOrdenCompra, setDeletingOrdenCompra] = useState<Orden_Compra | null>(null);
+
+    // Data fetching effects
+    useEffect(() => {
+        // Fetch related data for forms
+        fetchProveedores({page: 1, limit: 1000}); // Assuming we want all for selection
+        fetchProductos({page: 1, limit: 1000});
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
+        const filters: Record<string, string> = {};
+        if (estadoFilter.length > 0) {
+            filters.estado = estadoFilter.join(',');
+        }
+
+        fetchOrdenesCompra({
+            page: currentPage,
+            limit: pageSize,
+            search: debouncedSearchTerm,
+            searchFields: ["id", "proveedor.nombre"], // Improved search
+            sortField: "fechaCreacion",
+            sortOrder: SortOrder.DESC,
+            filter: Object.keys(filters).length > 0 ? filters : undefined,
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [debouncedSearchTerm, currentPage, pageSize, estadoFilter]);
+
+    // CRUD Handlers
+    const handleFormSubmit = async (data: CreateOrdenCompraDto | UpdateOrdenCompraDto) => {
+        if (editingOrdenCompra) {
+            await updateOrdenCompra(editingOrdenCompra.id, data as UpdateOrdenCompraDto);
+        } else {
+            await createOrdenCompra(data as CreateOrdenCompraDto);
+        }
+        setIsFormDialogOpen(false);
+        setEditingOrdenCompra(null);
+    };
+
+    const handleDelete = async (id: number) => {
+        await deleteOrdenCompra(id);
+        setIsDeleteDialogOpen(false);
+        setDeletingOrdenCompra(null);
+    };
+
+    // UI Handlers
+    const handlePageChange = (page: number) => setCurrentPage(page);
+    const handlePageSizeChange = (size: number) => {
+        setPageSize(size);
+        setCurrentPage(1);
+    };
+    const handleSearchChange = (value: string) => {
+        setSearchTerm(value);
+        setCurrentPage(1);
+    };
+
+    const handleCreateClick = () => {
+        setEditingOrdenCompra(null);
+        setIsFormDialogOpen(true);
+        clearError();
+    };
+
+    const handleEditClick = useCallback((ordenCompra: Orden_Compra) => {
+        setEditingOrdenCompra(ordenCompra);
+        setIsFormDialogOpen(true);
+        clearError();
+    }, [clearError]);
+
+    const handleDeleteClick = useCallback((ordenCompra: Orden_Compra) => {
+        setDeletingOrdenCompra(ordenCompra);
+        setIsDeleteDialogOpen(true);
+        clearError();
+    }, [clearError]);
+
+    // Columns memoization
+    const columns = useMemo(() => getOrdenCompraColumns(handleEditClick, handleDeleteClick), [handleEditClick, handleDeleteClick]);
+
+    return (
+        <div className="flex-col space-y-8 p-4 sm:p-6 md:p-8 md:flex">
+            <div className="flex items-center justify-between space-y-2">
+                <div>
+                    <h2 className="text-2xl font-bold tracking-tight">Gestión de Órdenes de Compra</h2>
+                    <p className="text-muted-foreground">
+                        Administra las órdenes de compra a proveedores desde este panel.
+                    </p>
+                </div>
+            </div>
+
+            {error && (
+                <Alert variant="destructive">
+                    <AlertCircle className="h-4 w-4"/>
+                    <AlertTitle>Error</AlertTitle>
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
+            )}
+
+            <DataTable
+                columns={columns}
+                data={ordenesCompra}
+                paginationMeta={paginationMeta}
+                handleCreate={handleCreateClick}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+                onSearchChange={handleSearchChange}
+                searchTerm={searchTerm}
+                createText="Crear Orden de Compra"
+                searchPlaceholder="Buscar por ID o proveedor..."
+                isFiltered={estadoFilter.length > 0}
+                onClearFilters={() => setEstadoFilter([])}
+                toolbarContent={
+                    <DataTableServerFacetedFilter
+                        title="Estado"
+                        options={[
+                            {label: "Pendiente", value: "pendiente", icon: Clock},
+                            {label: "Recibido", value: "recibido", icon: CheckCircle},
+                            {label: "Cancelado", value: "cancelado", icon: XCircle},
+                        ]}
+                        selectedValues={estadoFilter}
+                        onValueChange={setEstadoFilter}
+                    />
+                }
+            />
+
+            <OrdenCompraFormDialog
+                open={isFormDialogOpen}
+                onOpenChange={setIsFormDialogOpen}
+                proveedores={proveedores}
+                productos={productos}
+                loading={loading}
+                onSubmit={handleFormSubmit}
+                initialData={editingOrdenCompra}
+            />
+
+            <DeleteOrdenCompraDialog
+                open={isDeleteDialogOpen}
+                onOpenChange={setIsDeleteDialogOpen}
+                ordenCompra={deletingOrdenCompra}
+                loading={loading}
+                handleDelete={handleDelete}
+            />
+        </div>
+    );
+}
