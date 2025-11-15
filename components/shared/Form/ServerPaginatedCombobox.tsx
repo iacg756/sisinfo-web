@@ -91,7 +91,7 @@ export function ServerPaginatedCombobox({
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-[500px] p-0" align="start">
-                <Command>
+                <Command filter={() => true}>
                     <CommandInput
                         placeholder={searchPlaceholder}
                         value={searchTerm}
@@ -100,7 +100,7 @@ export function ServerPaginatedCombobox({
                     <CommandList>
                         {isLoading && options.length === 0 ? (
                             <div className="p-4 flex justify-center items-center">
-                                <Loader2 className="h-6 w-6 animate-spin"/>
+                                <Loader2 className="h-6 w-6 animate-spin" />
                             </div>
                         ) : (
                             <CommandEmpty>{emptyText}</CommandEmpty>
@@ -133,7 +133,7 @@ export function ServerPaginatedCombobox({
                                 className="justify-center text-center text-sm text-muted-foreground cursor-pointer"
                             >
                                 {isLoading ? (
-                                    <Loader2 className="h-4 w-4 animate-spin"/>
+                                    <Loader2 className="h-4 w-4 animate-spin" />
                                 ) : (
                                     "Cargar más"
                                 )}
