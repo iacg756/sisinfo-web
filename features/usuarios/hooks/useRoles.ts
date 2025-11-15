@@ -2,7 +2,7 @@
 
 import {useCallback, useState} from "react";
 import {Rol} from "@/types";
-import {rolesService} from "@/features/admin/usuarios/services/roles.service";
+import {rolesService} from "@/features/usuarios/services/roles.service";
 
 export function useRoles() {
     const [roles, setRoles] = useState<Rol[]>([]);

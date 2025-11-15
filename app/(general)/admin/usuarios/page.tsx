@@ -3,15 +3,15 @@
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {useDebounce} from "@/hooks/use-debounce";
 import {CreateUsuarioDto, SortOrder, UpdateUsuarioDto, Usuario} from "@/types";
-import {useUsuarios} from "@/features/admin/usuarios/hooks/useUsuarios";
-import {getColumns} from "@/features/admin/usuarios/components/UsuariosTable/UsuariosTableColumns";
-import {DeleteUsuarioDialog} from "@/features/admin/usuarios/components/DeleteUsuarioDialog";
+import {useUsuarios} from "@/features/usuarios/hooks/useUsuarios";
+import {getColumns} from "@/features/usuarios/components/admin/UsuariosTable/UsuariosTableColumns";
+import {DeleteUsuarioDialog} from "@/features/usuarios/components/admin/DeleteUsuarioDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle, ShieldIcon} from "lucide-react";
-import {useRoles} from "@/features/admin/usuarios/hooks/useRoles";
+import {useRoles} from "@/features/usuarios/hooks/useRoles";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
 import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
-import {UsuarioFormDialog} from "@/features/admin/usuarios/components/UsuarioFormDialog";
+import {UsuarioFormDialog} from "@/features/usuarios/components/admin/UsuarioFormDialog";
 
 export default function UsuariosManagementPage() {
     const {

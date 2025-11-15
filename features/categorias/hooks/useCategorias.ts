@@ -2,7 +2,7 @@
 
 import {useCrud} from "@/hooks/use-crud";
 import {Categoria, CreateCategoriaDto, UpdateCategoriaDto} from "@/types";
-import {categoriasService} from "@/features/admin/categorias/services/categorias.service";
+import {categoriasService} from "@/features/categorias/services/categorias.service";
 
 export function useCategorias() {
     const {
