@@ -75,7 +75,6 @@ export const getColumns = (
         id: "actions",
         cell: ({row}) => <DataTableRowActions
             row={row.original}
-            onEdit={onEdit}
             onDelete={onDelete}
             copyIdText="Copiar ID de Orden"
             CopyIdIcon={ShoppingCart}

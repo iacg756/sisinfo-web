@@ -1,11 +1,13 @@
 "use client";
 
 import React, {useCallback, useEffect, useMemo, useState} from "react";
-import {CreateOrdenCompraDto, Orden_Compra, SortOrder, UpdateOrdenCompraDto} from "@/types";
+import {CreateOrdenCompraDto, Orden_Compra, SortOrder} from "@/types";
 import {useOrdenesCompra} from "@/features/orden-compra/hooks/useOrdenesCompra";
 import {useProveedores} from "@/features/proveedores/hooks/useProveedores";
 import {useProductos} from "@/features/productos/hooks/useProductos";
-import {getColumns as getOrdenCompraColumns} from "@/features/orden-compra/components/OrdenCompraTable/OrdenCompraTableColumns";
+import {
+    getColumns as getOrdenCompraColumns
+} from "@/features/orden-compra/components/OrdenCompraTable/OrdenCompraTableColumns";
 import {DeleteOrdenCompraDialog} from "@/features/orden-compra/components/DeleteOrdenCompraDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle, CheckCircle, Clock, XCircle} from "lucide-react";
@@ -23,7 +25,6 @@ export default function OrdenCompraManagementPage() {
         error,
         fetchOrdenesCompra,
         createOrdenCompra,
-        updateOrdenCompra,
         deleteOrdenCompra,
         clearError,
     } = useOrdenesCompra();
@@ -41,7 +42,6 @@ export default function OrdenCompraManagementPage() {
 
     // Dialogs state
     const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
-    const [editingOrdenCompra, setEditingOrdenCompra] = useState<Orden_Compra | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingOrdenCompra, setDeletingOrdenCompra] = useState<Orden_Compra | null>(null);
 
@@ -72,14 +72,9 @@ export default function OrdenCompraManagementPage() {
     }, [debouncedSearchTerm, currentPage, pageSize, estadoFilter]);
 
     // CRUD Handlers
-    const handleFormSubmit = async (data: CreateOrdenCompraDto | UpdateOrdenCompraDto) => {
-        if (editingOrdenCompra) {
-            await updateOrdenCompra(editingOrdenCompra.id, data as UpdateOrdenCompraDto);
-        } else {
-            await createOrdenCompra(data as CreateOrdenCompraDto);
-        }
+    const handleFormSubmit = async (data: CreateOrdenCompraDto) => {
+        await createOrdenCompra(data);
         setIsFormDialogOpen(false);
-        setEditingOrdenCompra(null);
     };
 
     const handleDelete = async (id: number) => {
@@ -100,16 +95,9 @@ export default function OrdenCompraManagementPage() {
     };
 
     const handleCreateClick = () => {
-        setEditingOrdenCompra(null);
         setIsFormDialogOpen(true);
         clearError();
     };
-
-    const handleEditClick = useCallback((ordenCompra: Orden_Compra) => {
-        setEditingOrdenCompra(ordenCompra);
-        setIsFormDialogOpen(true);
-        clearError();
-    }, [clearError]);
 
     const handleDeleteClick = useCallback((ordenCompra: Orden_Compra) => {
         setDeletingOrdenCompra(ordenCompra);
@@ -118,7 +106,8 @@ export default function OrdenCompraManagementPage() {
     }, [clearError]);
 
     // Columns memoization
-    const columns = useMemo(() => getOrdenCompraColumns(handleEditClick, handleDeleteClick), [handleEditClick, handleDeleteClick]);
+    const columns = useMemo(() => getOrdenCompraColumns(() => {
+    }, handleDeleteClick), [handleDeleteClick]);
 
     return (
         <div className="flex-col space-y-8 p-4 sm:p-6 md:p-8 md:flex">
@@ -173,7 +162,6 @@ export default function OrdenCompraManagementPage() {
                 productos={productos}
                 loading={loading}
                 onSubmit={handleFormSubmit}
-                initialData={editingOrdenCompra}
             />
 
             <DeleteOrdenCompraDialog
