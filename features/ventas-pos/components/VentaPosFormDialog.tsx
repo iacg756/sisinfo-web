@@ -193,7 +193,7 @@ export function VentaPosFormDialog({
                                             key={index}
                                             className="grid grid-cols-[1fr_120px_120px] gap-4 p-3 border-t items-center"
                                         >
-                                            <div className="font-medium">{detalle.productoId}</div>
+                                            <div className="font-medium">{detalle.producto.nombre}</div>
                                             <div className="text-right">{detalle.cantidad}</div>
                                             <div
                                                 className="text-right">${Number(detalle.precioUnitarioCongelado).toFixed(2)}</div>
