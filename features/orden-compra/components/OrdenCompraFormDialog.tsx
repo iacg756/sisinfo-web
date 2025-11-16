@@ -195,7 +195,7 @@ export function OrdenCompraFormDialog({
                             <label className="text-sm font-medium">Productos Solicitados</label>
                             <div className="rounded-md border">
                                 <div
-                                    className="rounded-t-md grid grid-cols-[1fr_120px_120px] gap-4 p-3 bg-muted font-medium text-sm">
+                                    className="rounded-t-md grid grid-cols-[1fr_120px_120px] gap-4 p-3 bg-muted/30 font-medium text-sm">
                                     <div>Producto</div>
                                     <div className="text-right">Cantidad</div>
                                     <div className="text-right">Precio Unit.</div>
@@ -214,7 +214,7 @@ export function OrdenCompraFormDialog({
                                     ))}
                                 </ScrollArea>
                                 <div
-                                    className="rounded-b-md grid grid-cols-[1fr_120px_120px] gap-4 p-3 border-t bg-muted font-semibold">
+                                    className="rounded-b-md grid grid-cols-[1fr_120px_120px] gap-4 p-3 border-t bg-muted/30 font-semibold">
                                     <div>Total</div>
                                     <div className="text-right">
                                         {viewData.detalles?.reduce((sum, d) => sum + d.cantidadSolicitada, 0) || 0}
