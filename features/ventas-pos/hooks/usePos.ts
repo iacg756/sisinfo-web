@@ -142,9 +142,10 @@ export function usePos() {
         const received = typeof receivedAmount === 'number' ? receivedAmount : parseFloat(String(receivedAmount));
         if (isNaN(received) || received < total) {
             setError("El monto recibido es insuficiente.");
+            throw "Insufficient amount received";
             return;
         }
-        
+
         setError(null);
 
         const ventaDto: CreateVentaPosDto = {
@@ -166,7 +167,7 @@ export function usePos() {
             // Error is handled by the useVentaPos hook and set in the saleError state
         }
     };
-    
+
     const clearError = () => {
         setError(null);
         clearSaleError();

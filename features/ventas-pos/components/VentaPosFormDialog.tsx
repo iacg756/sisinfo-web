@@ -70,7 +70,16 @@ export function VentaPosFormDialog({
     useEffect(() => {
         if (open && !isViewMode) {
             resetForm();
+            fetchProductos({
+                page: 1,
+                limit: 10,
+                search: productSearch,
+                searchFields: ["nombre", "codigo"],
+                sortField: "nombre",
+                sortOrder: SortOrder.ASC,
+            });
         }
+
     }, [open, isViewMode, resetForm]);
 
     useEffect(() => {
@@ -196,7 +205,7 @@ export function VentaPosFormDialog({
                                             <div className="font-medium">{detalle.producto.nombre}</div>
                                             <div className="text-right">{detalle.cantidad}</div>
                                             <div
-                                                className="text-right">${Number(detalle.precioUnitarioCongelado).toFixed(2)}</div>
+                                                className="text-right">Bs. {Number(detalle.precioUnitarioCongelado).toFixed(2)}</div>
                                         </div>
                                     ))}
                                 </ScrollArea>
@@ -205,7 +214,7 @@ export function VentaPosFormDialog({
                                     <div>Total</div>
                                     <div></div>
                                     <div className="text-right">
-                                        ${Number(viewData.total).toFixed(2)}
+                                        Bs. {Number(viewData.total).toFixed(2)}
                                     </div>
                                 </div>
                             </div>
@@ -292,7 +301,7 @@ export function VentaPosFormDialog({
                             className="rounded-b-md grid grid-cols-[1fr_120px] gap-4 p-3 border-t bg-muted font-semibold">
                             <div>Total</div>
                             <div className="text-right">
-                                ${totalVenta.toFixed(2)}
+                                Bs. {totalVenta.toFixed(2)}
                             </div>
                         </div>
                     </div>

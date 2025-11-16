@@ -209,7 +209,7 @@ export function OrdenCompraFormDialog({
                                             <div className="font-medium">{detalle.producto.nombre}</div>
                                             <div className="text-right">{detalle.cantidadSolicitada}</div>
                                             <div
-                                                className="text-right">${Number(detalle.producto.precio).toFixed(2)}</div>
+                                                className="text-right">Bs. {Number(detalle.producto.precio).toFixed(2)}</div>
                                         </div>
                                     ))}
                                 </ScrollArea>
@@ -220,7 +220,7 @@ export function OrdenCompraFormDialog({
                                         {viewData.detalles?.reduce((sum, d) => sum + d.cantidadSolicitada, 0) || 0}
                                     </div>
                                     <div className="text-right">
-                                        ${viewData.detalles?.reduce((sum, d) => sum + (d.cantidadSolicitada * d.producto.precio), 0).toFixed(2) || '0.00'}
+                                        Bs. {(viewData.detalles?.reduce((sum, d) => sum + (d.cantidadSolicitada * d.producto.precio), 0) || 0).toFixed(2)}
                                     </div>
                                 </div>
                             </div>

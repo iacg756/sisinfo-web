@@ -7,6 +7,7 @@ import {PosProductSearch} from '@/features/ventas-pos/components/PosProductSearc
 import {PosCartTable} from '@/features/ventas-pos/components/PosCartTable';
 import {PosSummary} from '@/features/ventas-pos/components/PosSummary';
 import {PosStatusAlerts} from '@/features/ventas-pos/components/PosStatusAlerts';
+import {setEngine} from "node:crypto";
 
 export default function PosPage() {
     const {
@@ -32,6 +33,7 @@ export default function PosPage() {
 
     const handleCompleteSale = useCallback(async () => {
         try {
+
             await completeSale();
             clearCart()
         } catch {
