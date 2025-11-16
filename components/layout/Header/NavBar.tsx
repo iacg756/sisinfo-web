@@ -11,17 +11,23 @@ import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover"
 import {ScrollArea} from "@/components/ui/scroll-area"
 
 import {useIsMobile} from "@/hooks/use-mobile"
+import {useAlertas} from "@/features/alertas/hooks/useAlertas"
 
 export function NavBar() {
     const isMobile = useIsMobile()
-    const [notifications, setNotifications] = React.useState([
-        {id: 1, title: "Nueva orden", description: "Tienes una nueva orden pendiente"},
-        {id: 2, title: "Producto agotado", description: "El producto X está agotado"},
-    ])
-    const hasPendingNotifications = notifications.length > 0
+    const {alertas, fetchAlertas, deleteAlerta} = useAlertas()
+    const hasPendingNotifications = alertas.length > 0
 
-    const handleDeleteNotification = (id: number) => {
-        setNotifications(prev => prev.filter(n => n.id !== id))
+    React.useEffect(() => {
+        fetchAlertas()
+    }, [])
+
+    const handleDeleteNotification = async (id: number) => {
+        try {
+            await deleteAlerta(id)
+        } catch (error) {
+            console.error('Error al eliminar alerta:', error)
+        }
     }
 
     return (
@@ -51,12 +57,12 @@ export function NavBar() {
                                 <h4 className="font-semibold">Notificaciones</h4>
                                 {hasPendingNotifications && (
                                     <span className="text-xs text-muted-foreground">
-                                        {notifications.length} nueva{notifications.length !== 1 ? 's' : ''}
+                                        {alertas.length} nueva{alertas.length !== 1 ? 's' : ''}
                                     </span>
                                 )}
                             </div>
                             <ScrollArea className="h-[300px]">
-                                {notifications.length === 0 ? (
+                                {alertas.length === 0 ? (
                                     <div
                                         className="flex flex-col items-center justify-center py-8 text-center text-muted-foreground">
                                         <Bell className="h-8 w-8 mb-2 opacity-50"/>
@@ -64,22 +70,22 @@ export function NavBar() {
                                     </div>
                                 ) : (
                                     <div className="divide-y">
-                                        {notifications.map((notification) => (
-                                            <div key={notification.id}
+                                        {alertas.map((alerta) => (
+                                            <div key={alerta.alerta_Id}
                                                  className="flex items-start gap-3 p-4 hover:bg-accent transition-colors">
                                                 <div className="flex-1 space-y-1">
                                                     <p className="text-sm font-medium leading-none">
-                                                        {notification.title}
+                                                        {alerta.titulo}
                                                     </p>
                                                     <p className="text-sm text-muted-foreground">
-                                                        {notification.description}
+                                                        {alerta.descripcion}
                                                     </p>
                                                 </div>
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
                                                     className="h-8 w-8 shrink-0"
-                                                    onClick={() => handleDeleteNotification(notification.id)}
+                                                    onClick={() => handleDeleteNotification(alerta.alerta_Id)}
                                                 >
                                                     <X className="h-4 w-4"/>
                                                 </Button>
