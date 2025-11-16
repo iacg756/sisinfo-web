@@ -12,7 +12,7 @@ import {FormDialog} from "@/components/shared/Dialogs/FormDialog";
 import {FormSelect} from "@/components/shared/Form/FormSelect";
 import {Button} from "@/components/ui/button";
 import {Plus, Trash2} from "lucide-react";
-import {FormInput} from "@/components/shared/Form/FormInput";
+import {Input} from "@/components/ui/input";
 import {ScrollArea} from "@/components/ui/scroll-area";
 import {Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import {Badge} from "@/components/ui/badge";
@@ -195,7 +195,7 @@ export function OrdenCompraFormDialog({
                             <label className="text-sm font-medium">Productos Solicitados</label>
                             <div className="rounded-md border">
                                 <div
-                                    className="rounded-t-md grid grid-cols-[1fr_120px_120px] gap-4 p-3 bg-muted font-medium text-sm">
+                                    className="rounded-t-md grid grid-cols-[1fr_120px_120px] gap-4 p-3 bg-muted/30 font-medium text-sm">
                                     <div>Producto</div>
                                     <div className="text-right">Cantidad</div>
                                     <div className="text-right">Precio Unit.</div>
@@ -209,18 +209,18 @@ export function OrdenCompraFormDialog({
                                             <div className="font-medium">{detalle.producto.nombre}</div>
                                             <div className="text-right">{detalle.cantidadSolicitada}</div>
                                             <div
-                                                className="text-right">${parseFloat(detalle.producto.precio).toFixed(2)}</div>
+                                                className="text-right">Bs. {Number(detalle.producto.precio).toFixed(2)}</div>
                                         </div>
                                     ))}
                                 </ScrollArea>
                                 <div
-                                    className="rounded-b-md grid grid-cols-[1fr_120px_120px] gap-4 p-3 border-t bg-muted font-semibold">
+                                    className="rounded-b-md grid grid-cols-[1fr_120px_120px] gap-4 p-3 border-t bg-muted/30 font-semibold">
                                     <div>Total</div>
                                     <div className="text-right">
                                         {viewData.detalles?.reduce((sum, d) => sum + d.cantidadSolicitada, 0) || 0}
                                     </div>
                                     <div className="text-right">
-                                        ${viewData.detalles?.reduce((sum, d) => sum + (d.cantidadSolicitada * parseFloat(d.producto.precio)), 0).toFixed(2) || '0.00'}
+                                        Bs. {(viewData.detalles?.reduce((sum, d) => sum + (d.cantidadSolicitada * d.producto.precio), 0) || 0).toFixed(2)}
                                     </div>
                                 </div>
                             </div>
@@ -292,7 +292,7 @@ export function OrdenCompraFormDialog({
                                             emptyText={!proveedorId ? "Selecciona un proveedor primero." : "No se encontraron productos."}
                                             disabled={formLoading || !proveedorId}
                                         />
-                                        <FormInput
+                                        <Input
                                             id={`cantidad-${index}`}
                                             type="number"
                                             min="1"
