@@ -1,9 +1,10 @@
 "use client";
 
-import {useState, useMemo, useCallback} from "react";
-import {Producto, SortOrder} from "@/types";
+import {useState, useMemo, useCallback, useEffect} from "react";
+import {Producto, SortOrder, Venta_POS} from "@/types";
 import {useProductos} from "@/features/productos/hooks/useProductos";
-import {ventasPosService} from "@/features/ventas-pos/services/ventas.service";
+import {useVentaPos} from "@/features/ventas-pos/hooks/useVentaPos";
+import {useAuth} from "@/features/auth/hooks/useAuth";
 import {CreateVentaPosDto} from "@/types/create-venta-pos.dto.type";
 
 export interface CartItem {
@@ -15,9 +16,16 @@ export interface CartItem {
 export function usePos() {
     const [cart, setCart] = useState<CartItem[]>([]);
     const [receivedAmount, setReceivedAmount] = useState<number | string>('');
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const [lastSale, setLastSale] = useState<any>(null); // Can be typed better if we have a Venta_POS type
+    const [lastSale, setLastSale] = useState<Venta_POS | null>(null);
+
+    const {user} = useAuth();
+    const {
+        createVenta,
+        loading: isSubmitting,
+        error: saleError,
+        clearError: clearSaleError,
+        items: sales,
+    } = useVentaPos();
 
     const {
         productos,
@@ -25,6 +33,14 @@ export function usePos() {
         loading: productosLoading,
         fetchProductos,
     } = useProductos();
+
+    useEffect(() => {
+        if (saleError) {
+            setError(saleError);
+        }
+    }, [saleError]);
+
+    const [error, setError] = useState<string | null>(null);
 
     const searchProducts = useCallback((search: string, page: number = 1, append: boolean = false) => {
         fetchProductos({
@@ -116,6 +132,8 @@ export function usePos() {
         setCart([]);
         setReceivedAmount('');
         setError(null);
+        clearSaleError();
+        setLastSale(null);
     };
 
     const completeSale = async () => {
@@ -129,31 +147,29 @@ export function usePos() {
             setError("El monto recibido es insuficiente.");
             return;
         }
-
-        setIsSubmitting(true);
         setError(null);
-
         const ventaDto: CreateVentaPosDto = {
-            montoEntregado: received,
+            vendedor_id: user?.id || 14,
             detalles: cart.map(item => ({
-                productoId: item.producto.id,
+                producto_id: item.producto.id,
                 cantidad: item.cantidad,
-                precioUnitario: item.precioUnitarioCongelado,
             })),
         };
 
         try {
-            const result = await ventasPosService.createVenta(ventaDto);
-            setLastSale(result);
-            clearCart();
-            return result;
+            const result = await createVenta(ventaDto);
+            if (result) {
+                setLastSale(result);
+                clearCart();
+            }
         } catch (e: any) {
-            setError(e.message || "Ocurrió un error al completar la venta.");
-            throw e;
-        } finally {
-            setIsSubmitting(false);
         }
     };
+
+    const clearError = () => {
+        setError(null);
+        clearSaleError();
+    }
 
     return {
         // State
@@ -180,6 +196,6 @@ export function usePos() {
         clearCart,
         completeSale,
         searchProducts,
-        clearError: () => setError(null),
+        clearError,
     };
 }

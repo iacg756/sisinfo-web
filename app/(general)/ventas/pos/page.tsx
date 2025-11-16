@@ -43,7 +43,7 @@ export default function PosPage() {
     const handleCompleteSale = async () => {
         try {
             await completeSale();
-            // Success is handled by the `lastSale` state
+            clearCart();
         } catch (e) {
             // Error is handled by the `error` state
         }
