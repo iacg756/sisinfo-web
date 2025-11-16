@@ -18,7 +18,7 @@ export function usePos() {
     const [lastSale, setLastSale] = useState<Venta_POS | null>(null);
 
     const {
-        createVenta,
+        createVentaPos,
         loading: isSubmitting,
         error: saleError,
         clearError: clearSaleError,
@@ -147,7 +147,6 @@ export function usePos() {
         }
 
         setError(null);
-
         const ventaDto: CreateVentaPosDto = {
             // TODO: Replace with actual authenticated user ID
             vendedor_id: 1,
@@ -158,7 +157,7 @@ export function usePos() {
         };
 
         try {
-            const result = await createVenta(ventaDto);
+            const result = await createVentaPos(ventaDto);
             if (result) {
                 setLastSale(result);
                 clearCart();

@@ -33,7 +33,6 @@ export default function PosPage() {
 
     const handleCompleteSale = useCallback(async () => {
         try {
-
             await completeSale();
             clearCart()
         } catch {
