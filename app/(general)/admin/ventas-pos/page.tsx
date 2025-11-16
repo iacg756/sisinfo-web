@@ -44,7 +44,6 @@ export default function VentaPosManagementPage() {
             sortField: "creadoEn",
             sortOrder: SortOrder.DESC,
         });
-        console.log(ventasPos);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [debouncedSearchTerm, currentPage, pageSize]);
 

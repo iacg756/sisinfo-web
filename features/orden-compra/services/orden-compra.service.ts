@@ -38,10 +38,10 @@ class OrdenCompraService extends BaseService {
         return this.post<Orden_Compra, CreateOrdenCompraDto>('', data);
     }
 
-    async updateOrdenCompra(id: number, data: any): Promise<Orden_Compra> {
-        return this.put<Orden_Compra, any>(`/${id}`, data);
+    async updateOrdenCompra(id: number): Promise<Orden_Compra> {
+        return this.put<Orden_Compra, any>(`/${id}`, {});
     }
-    
+
     async deleteOrdenCompra(id: number): Promise<void> {
         return this.delete<void>(`/${id}`);
     }
