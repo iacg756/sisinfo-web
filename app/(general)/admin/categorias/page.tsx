@@ -3,15 +3,13 @@
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {useDebounce} from "@/hooks/use-debounce";
 import {Categoria, CreateCategoriaDto, UpdateCategoriaDto} from "@/types";
-import {useCategorias} from "@/features/admin/categorias/hooks/useCategorias";
-import {getColumns} from "@/features/admin/categorias/components/CategoriasTable/CategoriasTableColumns";
-import {EditCategoriaDialog} from "@/features/admin/categorias/components/EditCategoriaDialog";
-import {DeleteCategoriaDialog} from "@/features/admin/categorias/components/DeleteCategoriaDialog";
+import {useCategorias} from "@/features/categorias/hooks/useCategorias";
+import {getColumns} from "@/features/categorias/components/admin/CategoriasTable/CategoriasTableColumns";
+import {DeleteCategoriaDialog} from "@/features/categorias/components/admin/DeleteCategoriaDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
-import {CreateCategoriaDialog} from "@/features/admin/categorias/components/CreateCategoriaDialog";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
-import {CategoriasTableToolbar} from "@/features/admin/categorias/components/CategoriasTable/CategoriasTableToolbar";
+import {CategoriaFormDialog} from "@/features/categorias/components/admin/CategoriaFormDialog";
 
 export default function CategoriasManagementPage() {
     const {
@@ -26,8 +24,7 @@ export default function CategoriasManagementPage() {
         clearError,
     } = useCategorias();
 
-    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-    const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+    const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
     const [editingCategory, setEditingCategory] = useState<Categoria | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingCategory, setDeletingCategory] = useState<Categoria | null>(null);
@@ -42,14 +39,13 @@ export default function CategoriasManagementPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [debouncedSearchTerm, currentPage, pageSize]);
 
-    const handleCreate = async (data: CreateCategoriaDto) => {
-        await createCategoria(data);
-        setIsCreateDialogOpen(false);
-    };
-
-    const handleUpdate = async (id: number, data: UpdateCategoriaDto) => {
-        await updateCategoria(id, data);
-        setIsEditDialogOpen(false);
+    const handleFormSubmit = async (data: CreateCategoriaDto | UpdateCategoriaDto) => {
+        if (editingCategory) {
+            await updateCategoria(editingCategory.id, data as UpdateCategoriaDto);
+        } else {
+            await createCategoria(data as CreateCategoriaDto);
+        }
+        setIsFormDialogOpen(false);
         setEditingCategory(null);
     };
 
@@ -75,9 +71,14 @@ export default function CategoriasManagementPage() {
 
     const handleEditClick = useCallback((category: Categoria) => {
         setEditingCategory(category);
-        setIsEditDialogOpen(true);
+        setIsFormDialogOpen(true);
         clearError();
     }, [clearError]);
+
+    const handleCreateClick = () => {
+        setEditingCategory(null);
+        setIsFormDialogOpen(true);
+    }
 
     const handleOpenDeleteDialog = useCallback((category: Categoria) => {
         setDeletingCategory(category);
@@ -110,28 +111,22 @@ export default function CategoriasManagementPage() {
                 columns={columns}
                 data={categorias}
                 paginationMeta={paginationMeta}
-                handleCreate={() => setIsCreateDialogOpen(true)}
+                handleCreate={handleCreateClick}
                 onPageChange={handlePageChange}
                 onPageSizeChange={handlePageSizeChange}
                 onSearchChange={handleSearchChange}
                 searchTerm={searchTerm}
-                Toolbar={CategoriasTableToolbar}
+                createText="Crear Categoria"
+                searchPlaceholder="Filtrar por nombre..."
             >
             </DataTable>
 
-            <CreateCategoriaDialog
-                open={isCreateDialogOpen}
-                onOpenChange={setIsCreateDialogOpen}
+            <CategoriaFormDialog
+                open={isFormDialogOpen}
+                onOpenChange={setIsFormDialogOpen}
                 loading={loading}
-                handleCreate={handleCreate}
-            />
-
-            <EditCategoriaDialog
-                open={isEditDialogOpen}
-                onOpenChange={setIsEditDialogOpen}
-                category={editingCategory}
-                loading={loading}
-                handleUpdate={handleUpdate}
+                onSubmit={handleFormSubmit}
+                initialData={editingCategory}
             />
 
             <DeleteCategoriaDialog

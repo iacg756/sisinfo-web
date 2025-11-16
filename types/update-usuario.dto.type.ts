@@ -3,7 +3,7 @@ export interface UpdateUsuarioDto {
   nombre?: string;
   email?: string;
   password?: string;
-  telefono?: number;
+  telefono?: string;
   direccion?: string;
   rolId?: number;
 }

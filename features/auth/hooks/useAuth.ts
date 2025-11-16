@@ -3,7 +3,7 @@
 import {useState} from "react";
 import {useRouter} from "next/navigation";
 import {authService} from "@/features/auth/services/auth.service";
-import {LoginDto, RegisterDto} from "@/types";
+import {LoginDto, RegisterDto, Usuario} from "@/types";
 
 interface ApiError {
     response?: {

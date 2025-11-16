@@ -10,21 +10,13 @@ import {
     getFilteredRowModel,
     getPaginationRowModel,
     getSortedRowModel,
-    Table,
     useReactTable,
     VisibilityState,
 } from "@tanstack/react-table"
 import {DataTablePagination} from "@/components/shared/DataTable/DataTablePagination";
 import {PaginationMeta} from "@/types";
 import {DataTableContent} from "@/components/shared/DataTable/DataTableContent";
-
-
-interface TableToolbarProps<TData> {
-    table: Table<TData>;
-    handleCreate: () => void;
-    onSearchChange?: (value: string) => void;
-    searchTerm?: string;
-}
+import {DataTableToolbar} from "@/components/shared/DataTable/DataTableToolbar";
 
 
 interface DataTableProps<TData, TValue> {
@@ -36,7 +28,11 @@ interface DataTableProps<TData, TValue> {
     onPageSizeChange?: (pageSize: number) => void;
     onSearchChange?: (value: string) => void;
     searchTerm?: string;
-    Toolbar: <TData>({table, handleCreate, onSearchChange, searchTerm}: TableToolbarProps<TData>) => React.ReactNode,
+    createText: string;
+    searchPlaceholder?: string;
+    toolbarContent?: React.ReactNode;
+    isFiltered?: boolean;
+    onClearFilters?: () => void;
 }
 
 export function DataTable<TData, TValue>({
@@ -48,7 +44,11 @@ export function DataTable<TData, TValue>({
                                              onPageSizeChange,
                                              onSearchChange,
                                              searchTerm,
-                                             Toolbar,
+                                             createText,
+                                             searchPlaceholder,
+                                             toolbarContent,
+                                             isFiltered,
+                                             onClearFilters,
                                          }: DataTableProps<TData, TValue>) {
 
     const [rowSelection, setRowSelection] = React.useState({})
@@ -82,7 +82,18 @@ export function DataTable<TData, TValue>({
 
     return (
         <div className="space-y-4">
-            <Toolbar table={table} handleCreate={handleCreate} onSearchChange={onSearchChange} searchTerm={searchTerm}/>
+            <DataTableToolbar
+                table={table}
+                handleCreate={handleCreate}
+                onSearchChange={onSearchChange}
+                searchTerm={searchTerm}
+                createText={createText}
+                searchPlaceholder={searchPlaceholder}
+                isFiltered={isFiltered}
+                onClearFilters={onClearFilters}
+            >
+                {toolbarContent}
+            </DataTableToolbar>
             <DataTableContent table={table} columns={columns}/>
             <DataTablePagination
                 table={table}

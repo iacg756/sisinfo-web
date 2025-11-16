@@ -3,15 +3,13 @@
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {useDebounce} from "@/hooks/use-debounce";
 import {Proveedor, CreateProveedorDto, UpdateProveedorDto} from "@/types";
-import {useProveedores} from "@/features/admin/proveedores/hooks/useProveedores";
-import {getColumns} from "@/features/admin/proveedores/components/ProveedoresTable/ProveedoresTableColumns";
-import {EditProveedorDialog} from "@/features/admin/proveedores/components/EditProveedorDialog";
-import {DeleteProveedorDialog} from "@/features/admin/proveedores/components/DeleteProveedorDialog";
+import {useProveedores} from "@/features/proveedores/hooks/useProveedores";
+import {getColumns} from "@/features/proveedores/components/admin/ProveedoresTable/ProveedoresTableColumns";
+import {DeleteProveedorDialog} from "@/features/proveedores/components/admin/DeleteProveedorDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {AlertCircle} from "lucide-react";
-import {CreateProveedorDialog} from "@/features/admin/proveedores/components/CreateProveedorDialog";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
-import {ProveedoresTableToolbar} from "@/features/admin/proveedores/components/ProveedoresTable/ProveedoresTableToolbar";
+import {ProveedorFormDialog} from "@/features/proveedores/components/admin/ProveedorFormDialog";
 
 export default function ProveedoresManagementPage() {
     const {
@@ -26,8 +24,7 @@ export default function ProveedoresManagementPage() {
         clearError,
     } = useProveedores();
 
-    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-    const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+    const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
     const [editingProveedor, setEditingProveedor] = useState<Proveedor | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingProveedor, setDeletingProveedor] = useState<Proveedor | null>(null);
@@ -42,14 +39,13 @@ export default function ProveedoresManagementPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [debouncedSearchTerm, currentPage, pageSize]);
 
-    const handleCreate = async (data: CreateProveedorDto) => {
-        await createProveedor(data);
-        setIsCreateDialogOpen(false);
-    };
-
-    const handleUpdate = async (id: number, data: UpdateProveedorDto) => {
-        await updateProveedor(id, data);
-        setIsEditDialogOpen(false);
+    const handleFormSubmit = async (data: CreateProveedorDto | UpdateProveedorDto) => {
+        if (editingProveedor) {
+            await updateProveedor(editingProveedor.id, data as UpdateProveedorDto);
+        } else {
+            await createProveedor(data as CreateProveedorDto);
+        }
+        setIsFormDialogOpen(false);
         setEditingProveedor(null);
     };
 
@@ -75,9 +71,14 @@ export default function ProveedoresManagementPage() {
 
     const handleEditClick = useCallback((proveedor: Proveedor) => {
         setEditingProveedor(proveedor);
-        setIsEditDialogOpen(true);
+        setIsFormDialogOpen(true);
         clearError();
     }, [clearError]);
+
+    const handleCreateClick = () => {
+        setEditingProveedor(null);
+        setIsFormDialogOpen(true);
+    }
 
     const handleOpenDeleteDialog = useCallback((proveedor: Proveedor) => {
         setDeletingProveedor(proveedor);
@@ -110,28 +111,22 @@ export default function ProveedoresManagementPage() {
                 columns={columns}
                 data={proveedores}
                 paginationMeta={paginationMeta}
-                handleCreate={() => setIsCreateDialogOpen(true)}
+                handleCreate={handleCreateClick}
                 onPageChange={handlePageChange}
                 onPageSizeChange={handlePageSizeChange}
                 onSearchChange={handleSearchChange}
                 searchTerm={searchTerm}
-                Toolbar={ProveedoresTableToolbar}
+                createText="Crear Proveedor"
+                searchPlaceholder="Filtrar por nombre..."
             >
             </DataTable>
 
-            <CreateProveedorDialog
-                open={isCreateDialogOpen}
-                onOpenChange={setIsCreateDialogOpen}
+            <ProveedorFormDialog
+                open={isFormDialogOpen}
+                onOpenChange={setIsFormDialogOpen}
                 loading={loading}
-                handleCreate={handleCreate}
-            />
-
-            <EditProveedorDialog
-                open={isEditDialogOpen}
-                onOpenChange={setIsEditDialogOpen}
-                proveedor={editingProveedor}
-                loading={loading}
-                handleUpdate={handleUpdate}
+                onSubmit={handleFormSubmit}
+                initialData={editingProveedor}
             />
 
             <DeleteProveedorDialog
