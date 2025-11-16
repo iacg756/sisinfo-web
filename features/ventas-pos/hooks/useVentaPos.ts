@@ -1,36 +1,38 @@
 "use client";
 
 import {useCrud} from "@/hooks/use-crud";
-import {Venta_POS, CreateVentaPosDto, UpdateVentaPosDto} from "@/types";
+import {CreateVentaPosDto, UpdateVentaPosDto, Venta_POS} from "@/types";
 import {ventasPosService} from "@/features/ventas-pos/services/ventas.service";
 
 export function useVentaPos() {
     const {
-        items: ventas,
-        setItems: setVentas,
+        items: ventasPos,
+        setItems: setVentasPos,
         paginationMeta,
         loading,
         error,
-        fetchItems: fetchVentas,
-        createItem: createVenta,
-        updateItem: updateVenta,
-        deleteItem: deleteVenta,
+        fetchItems: fetchVentasPos,
+        createItem: createVentaPos,
+        updateItem: updateVentaPos,
+        deleteItem: deleteVentaPos,
         clearError,
     } = useCrud<Venta_POS, CreateVentaPosDto, UpdateVentaPosDto>({
-        create: ventasPosService.createVenta.bind(ventasPosService),
         getAll: ventasPosService.getAllVentasPos.bind(ventasPosService),
-    }, "ventas");
+        create: ventasPosService.createVenta.bind(ventasPosService),
+        update: ventasPosService.updateVenta.bind(ventasPosService),
+        delete: ventasPosService.deleteVenta.bind(ventasPosService),
+    }, "ventas-pos");
 
     return {
-        ventas,
-        setVentas,
+        ventasPos,
+        setVentasPos,
         paginationMeta,
         loading,
         error,
-        fetchVentas,
-        createVenta,
-        updateVenta,
-        deleteVenta,
+        fetchVentasPos,
+        createVentaPos,
+        updateVentaPos,
+        deleteVentaPos,
         clearError,
     };
 }

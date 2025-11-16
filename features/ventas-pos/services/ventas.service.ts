@@ -1,8 +1,11 @@
-import {CreateVentaPosDto, PaginatedResponse, PaginationQueryDto, Venta_POS} from "@/types";
+import {
+    CreateVentaPosDto,
+    PaginatedResponse,
+    PaginationQueryDto,
+    UpdateVentaPosDto,
+    Venta_POS
+} from "@/types";
 import {BaseService} from "@/services/api/base.service";
-
-class Venta_Pos {
-}
 
 class VentasPosService extends BaseService {
     constructor() {
@@ -13,7 +16,7 @@ class VentasPosService extends BaseService {
         return this.post<Venta_POS>("", data);
     }
 
-    async getAllVentasPos(params?: PaginationQueryDto): Promise<PaginatedResponse<Venta_Pos>> {
+    async getAllVentasPos(params?: PaginationQueryDto): Promise<PaginatedResponse<Venta_POS>> {
         const queryParams = new URLSearchParams();
         if (params?.page) queryParams.append('page', params.page.toString());
         if (params?.limit) queryParams.append('limit', params.limit.toString());
@@ -22,13 +25,23 @@ class VentasPosService extends BaseService {
         if (params?.sortField) queryParams.append('sortField', params.sortField);
         if (params?.sortOrder) queryParams.append('sortOrder', params.sortOrder);
         if (params?.filter) {
-            Object.entries(params.filter).forEach(([key, value]) => {
-                queryParams.append(`filter[${key}]`, String(value));
-            });
+            for (const [key, value] of Object.entries(params.filter)) {
+                if (value) {
+                    queryParams.append(key, value.toString());
+                }
+            }
         }
 
         const queryString = queryParams.toString();
-        return this.get<PaginatedResponse<Venta_Pos>>(queryString ? `?${queryString}` : '');
+        return this.get<PaginatedResponse<Venta_POS>>(queryString ? `?${queryString}` : '');
+    }
+
+    async updateVenta(id: number, data: UpdateVentaPosDto): Promise<Venta_POS> {
+        return this.put<Venta_POS>(`/${id}`, data);
+    }
+
+    async deleteVenta(id: number): Promise<void> {
+        return this.delete<void>(`/${id}`);
     }
 
 }
