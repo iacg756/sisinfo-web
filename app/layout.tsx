@@ -4,6 +4,7 @@ import "./globals.css";
 import {ThemeProvider} from "@/components/layout/Header/ThemeProvider";
 import {cn} from "@/lib/utils/cn";
 import {SidebarProvider} from "@/components/ui/sidebar";
+import {Toaster} from "@/components/ui/sonner";
 
 
 const geist = Geist({
@@ -40,6 +41,7 @@ export default function RootLayout({
                 <SidebarProvider className="flex flex-col">
                     {children}
                 </SidebarProvider>
+                <Toaster />
             </ThemeProvider>
             </body>
             </html>

@@ -5,12 +5,14 @@ import {Checkbox} from "@/components/ui/checkbox";
 import {Orden_Compra} from "@/types";
 import {Badge} from "@/components/ui/badge";
 import {DataTableRowActions} from "@/components/shared/DataTable/DataTableRowActions";
-import {ShoppingCart} from "lucide-react";
+import {Package, ShoppingCart} from "lucide-react";
 import {format} from "date-fns";
+import {DropdownMenuItem} from "@/components/ui/dropdown-menu";
 
 export const getColumns = (
     onDelete: (ordenCompra: Orden_Compra) => void,
-    onView?: (ordenCompra: Orden_Compra) => void
+    onView?: (ordenCompra: Orden_Compra) => void,
+    onMarkAsReceived?: (ordenCompra: Orden_Compra) => void
 ): ColumnDef<Orden_Compra>[] => [
     {
         id: "select",
@@ -79,6 +81,13 @@ export const getColumns = (
             onDelete={onDelete}
             copyIdText="Copiar ID de Orden"
             CopyIdIcon={ShoppingCart}
-        />,
+        >
+            {onMarkAsReceived && row.original.estado === 'pendiente' && (
+                <DropdownMenuItem onClick={() => onMarkAsReceived(row.original)}>
+                    <Package className="mr-2 h-4 w-4" />
+                    Marcar como Recibido
+                </DropdownMenuItem>
+            )}
+        </DataTableRowActions>,
     },
 ]

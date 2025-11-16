@@ -15,8 +15,11 @@ import {DataTable} from "@/components/shared/DataTable/DataTable";
 import {useDebounce} from "@/hooks/use-debounce";
 import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
 import {OrdenCompraFormDialog} from "@/features/orden-compra/components/OrdenCompraFormDialog";
+import {useToast} from "@/hooks/use-toast";
 
 export default function OrdenCompraManagementPage() {
+    const {toast} = useToast();
+
     // Main data state
     const {
         ordenesCompra,
@@ -25,6 +28,7 @@ export default function OrdenCompraManagementPage() {
         error,
         fetchOrdenesCompra,
         createOrdenCompra,
+        updateOrdenCompra,
         deleteOrdenCompra,
         clearError,
     } = useOrdenesCompra();
@@ -113,8 +117,34 @@ export default function OrdenCompraManagementPage() {
         clearError();
     }, [clearError]);
 
+    const handleMarkAsReceived = useCallback(async (ordenCompra: Orden_Compra) => {
+        if (ordenCompra.estado !== 'pendiente') {
+            toast({
+                title: "Orden no válida",
+                description: "Solo se pueden marcar como recibidas las órdenes pendientes.",
+                variant: "destructive",
+            });
+            return;
+        }
+
+        try {
+            await updateOrdenCompra(ordenCompra.id, {});
+
+            toast({
+                title: "Orden actualizada",
+                description: "La orden ha sido marcada como recibida.",
+            });
+        } catch {
+            toast({
+                title: "Error",
+                description: "Ocurrió un error al marcar la orden como recibida.",
+                variant: "destructive",
+            });
+        }
+    }, [updateOrdenCompra, toast]);
+
     // Columns memoization
-    const columns = useMemo(() => getOrdenCompraColumns(handleDeleteClick, handleViewClick), [handleDeleteClick, handleViewClick]);
+    const columns = useMemo(() => getOrdenCompraColumns(handleDeleteClick, handleViewClick, handleMarkAsReceived), [handleDeleteClick, handleViewClick, handleMarkAsReceived]);
 
     return (
         <div className="flex-col space-y-8 p-4 sm:p-6 md:p-8 md:flex">
