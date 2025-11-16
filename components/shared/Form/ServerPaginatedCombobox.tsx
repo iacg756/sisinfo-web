@@ -91,7 +91,7 @@ export function ServerPaginatedCombobox({
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-[500px] p-0" align="start">
-                <Command filter={() => true}>
+                <Command filter={() => 1}>
                     <CommandInput
                         placeholder={searchPlaceholder}
                         value={searchTerm}

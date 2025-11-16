@@ -38,7 +38,7 @@ export function PosProductSearch({
     const productOptions = useMemo((): ComboboxOption[] =>
             productos.map(p => ({
                 value: p.id.toString(),
-                label: `${p.nombre} - $${parseFloat(p.precio).toFixed(2)} (Stock: ${p.stock})`,
+                label: `${p.nombre} - $${parseFloat(String(p.precio)).toFixed(2)} (Stock: ${p.stock})`,
             })),
         [productos]);
 

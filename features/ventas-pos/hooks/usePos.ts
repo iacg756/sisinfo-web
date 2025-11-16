@@ -15,6 +15,7 @@ export interface CartItem {
 export function usePos() {
     const [cart, setCart] = useState<CartItem[]>([]);
     const [receivedAmount, setReceivedAmount] = useState<number | string>('');
+    const [lastSale, setLastSale] = useState<Venta_POS | null>(null);
 
     const {
         createVenta,
@@ -88,7 +89,7 @@ export function usePos() {
                 {
                     producto: product,
                     cantidad: 1,
-                    precioUnitarioCongelado: parseFloat(product.precio),
+                    precioUnitarioCongelado: product.precio,
                 },
             ]);
         }
@@ -143,7 +144,7 @@ export function usePos() {
             setError("El monto recibido es insuficiente.");
             return;
         }
-
+        
         setError(null);
 
         const ventaDto: CreateVentaPosDto = {
@@ -156,13 +157,16 @@ export function usePos() {
         };
 
         try {
-            await createVenta(ventaDto);
-            clearCart();
+            const result = await createVenta(ventaDto);
+            if (result) {
+                setLastSale(result);
+                clearCart();
+            }
         } catch (e: any) {
             // Error is handled by the useVentaPos hook and set in the saleError state
         }
     };
-
+    
     const clearError = () => {
         setError(null);
         clearSaleError();
@@ -174,6 +178,7 @@ export function usePos() {
         receivedAmount,
         isSubmitting,
         error,
+        lastSale,
         productos,
         productosLoading,
         paginationMeta,

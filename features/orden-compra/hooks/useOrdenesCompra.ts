@@ -18,6 +18,7 @@ export function useOrdenesCompra() {
     } = useCrud<Orden_Compra, CreateOrdenCompraDto, any>({
         getAll: ordenCompraService.getAllOrdenesCompra.bind(ordenCompraService),
         create: ordenCompraService.createOrdenCompra.bind(ordenCompraService),
+        update: ordenCompraService.updateOrdenCompra.bind(ordenCompraService),
         delete: ordenCompraService.deleteOrdenCompra.bind(ordenCompraService),
     }, "ordenes-compra");
 

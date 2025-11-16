@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useCallback } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { usePos } from '@/features/ventas-pos/hooks/usePos';
-import { PosProductSearch } from '@/features/ventas-pos/components/PosProductSearch';
-import { PosCartTable } from '@/features/ventas-pos/components/PosCartTable';
-import { PosSummary } from '@/features/ventas-pos/components/PosSummary';
-import { PosStatusAlerts } from '@/features/ventas-pos/components/PosStatusAlerts';
+import React, {useCallback} from 'react';
+import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card';
+import {usePos} from '@/features/ventas-pos/hooks/usePos';
+import {PosProductSearch} from '@/features/ventas-pos/components/PosProductSearch';
+import {PosCartTable} from '@/features/ventas-pos/components/PosCartTable';
+import {PosSummary} from '@/features/ventas-pos/components/PosSummary';
+import {PosStatusAlerts} from '@/features/ventas-pos/components/PosStatusAlerts';
 
 export default function PosPage() {
     const {
@@ -33,7 +33,8 @@ export default function PosPage() {
     const handleCompleteSale = useCallback(async () => {
         try {
             await completeSale();
-        } catch (e) {
+            clearCart()
+        } catch {
             // Error is handled and displayed by the hook/alert component
         }
     }, [completeSale]);
@@ -63,10 +64,9 @@ export default function PosPage() {
             </Card>
         </div>
     );
-
     const renderSidebar = () => (
         <div className="lg:col-span-1 sticky top-20">
-            <PosStatusAlerts error={error} lastSale={lastSale} />
+            <PosStatusAlerts error={error} lastSale={lastSale}/>
             <PosSummary
                 subtotal={subtotal}
                 total={total}

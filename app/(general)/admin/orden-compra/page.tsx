@@ -166,7 +166,6 @@ export default function OrdenCompraManagementPage() {
                 open={isFormDialogOpen}
                 onOpenChange={setIsFormDialogOpen}
                 proveedores={proveedores}
-                productos={productos}
                 loading={loading}
                 onSubmit={handleFormSubmit}
                 mode="create"
@@ -176,7 +175,6 @@ export default function OrdenCompraManagementPage() {
                 open={isViewDialogOpen}
                 onOpenChange={setIsViewDialogOpen}
                 proveedores={proveedores}
-                productos={productos}
                 loading={loading}
                 viewData={viewingOrdenCompra}
                 mode="view"
