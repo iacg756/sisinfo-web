@@ -149,7 +149,7 @@ export function usePos() {
         }
         setError(null);
         const ventaDto: CreateVentaPosDto = {
-            vendedor_id: user?.id || 14,
+            vendedor_id: user?.id || 14, //TODO id from auth
             detalles: cart.map(item => ({
                 producto_id: item.producto.id,
                 cantidad: item.cantidad,
