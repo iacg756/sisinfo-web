@@ -16,7 +16,6 @@ interface ApiError {
 export function useAuth() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [user, setUser] = useState<Usuario>(null);
     const router = useRouter();
 
     const clearError = () => {
@@ -42,7 +41,6 @@ export function useAuth() {
         setError(null);
         try {
             const response = await authService.login(data);
-            setUser(response.user)
             if (response) {
                 router.push("/admin");
             }
@@ -55,7 +53,6 @@ export function useAuth() {
     };
 
     return {
-        user,
         loading,
         error,
         clearError,
