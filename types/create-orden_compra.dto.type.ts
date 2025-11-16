@@ -1,4 +1,6 @@
+import { CreateDetalleOrdenCompraDto } from './create-detalle_orden_compra.dto.type';
+
 export interface CreateOrdenCompraDto {
-  almacen_id: number;
   proveedor_id: number;
+  detalles: CreateDetalleOrdenCompraDto[];
 }
