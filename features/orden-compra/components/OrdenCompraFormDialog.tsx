@@ -16,7 +16,7 @@ import {Input} from "@/components/ui/input";
 import {ScrollArea} from "@/components/ui/scroll-area";
 import {Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import {Badge} from "@/components/ui/badge";
-import {format} from "date-fns";
+import {formatBoliviaDate} from "@/lib/utils/date";
 import {useProductos} from "@/features/productos/hooks/useProductos";
 import {ServerPaginatedCombobox} from "@/components/shared/Form/ServerPaginatedCombobox";
 
@@ -175,7 +175,7 @@ export function OrdenCompraFormDialog({
                             </div>
                             <div>
                                 <label className="text-sm font-medium text-muted-foreground">Fecha de Creación</label>
-                                <p className="text-base">{format(new Date(viewData.fechaCreacion), "dd/MM/yyyy HH:mm")}</p>
+                                <p className="text-base">{formatBoliviaDate(viewData.fechaCreacion, "dd/MM/yyyy HH:mm")}</p>
                             </div>
                             <div>
                                 <label className="text-sm font-medium text-muted-foreground">Estado</label>

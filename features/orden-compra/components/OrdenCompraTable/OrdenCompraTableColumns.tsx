@@ -6,7 +6,7 @@ import {Orden_Compra} from "@/types";
 import {Badge} from "@/components/ui/badge";
 import {DataTableRowActions} from "@/components/shared/DataTable/DataTableRowActions";
 import {Package, ShoppingCart} from "lucide-react";
-import {format} from "date-fns";
+import {formatBoliviaDate} from "@/lib/utils/date";
 import {DropdownMenuItem} from "@/components/ui/dropdown-menu";
 
 export const getColumns = (
@@ -45,7 +45,7 @@ export const getColumns = (
     {
         accessorKey: "fechaCreacion",
         header: "Fecha de Creación",
-        cell: ({row}) => format(new Date(row.original.fechaCreacion), "dd/MM/yyyy HH:mm"),
+        cell: ({row}) => formatBoliviaDate(row.original.fechaCreacion, "dd/MM/yyyy HH:mm"),
     },
     {
         accessorKey: "estado",

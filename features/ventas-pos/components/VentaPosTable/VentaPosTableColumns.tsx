@@ -5,7 +5,7 @@ import {Checkbox} from "@/components/ui/checkbox";
 import {Venta_POS} from "@/types";
 import {DataTableRowActions} from "@/components/shared/DataTable/DataTableRowActions";
 import {ShoppingCart} from "lucide-react";
-import {format} from "date-fns";
+import {formatBoliviaDate} from "@/lib/utils/date";
 
 export const getColumns = (
     onDelete: (venta: Venta_POS) => void,
@@ -42,7 +42,7 @@ export const getColumns = (
     {
         accessorKey: "creadoEn",
         header: "Fecha de Creación",
-        cell: ({row}) => format(new Date(row.original.creadoEn), "dd/MM/yyyy HH:mm"),
+        cell: ({row}) => formatBoliviaDate(row.original.creadoEn, "dd/MM/yyyy HH:mm"),
     },
     {
         accessorKey: "total",
