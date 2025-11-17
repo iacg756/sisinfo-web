@@ -59,10 +59,10 @@ export function PosCartTable({cart, updateQuantity, removeFromCart}: PosCartTabl
                                     </div>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                    ${parseFloat(String(item.precioUnitarioCongelado)).toFixed(2)}
+                                    Bs. {parseFloat(String(item.precioUnitarioCongelado)).toFixed(2)}
                                 </TableCell>
                                 <TableCell className="text-right">
-                                    ${(item.precioUnitarioCongelado * item.cantidad).toFixed(2)}
+                                    Bs. {(item.precioUnitarioCongelado * item.cantidad).toFixed(2)}
                                 </TableCell>
                                 <TableCell>
                                     <Button

@@ -5,9 +5,10 @@ import { ProductoCard } from "./ProductoCard";
 interface ProductoListProps {
     productos: Producto[];
     onViewDetails: (producto: Producto) => void;
+    onAddToCart: (producto: Producto) => void;
 }
 
-export const ProductoList: React.FC<ProductoListProps> = ({ productos, onViewDetails }) => {
+export const ProductoList: React.FC<ProductoListProps> = ({ productos, onViewDetails, onAddToCart }) => {
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {productos.map((producto) => (
@@ -15,6 +16,7 @@ export const ProductoList: React.FC<ProductoListProps> = ({ productos, onViewDet
                     key={producto.id}
                     producto={producto}
                     onViewDetails={onViewDetails}
+                    onAddToCart={onAddToCart}
                 />
             ))}
         </div>
