@@ -4,6 +4,7 @@ import {ColumnDef} from "@tanstack/react-table";
 import {Checkbox} from "@/components/ui/checkbox";
 import {Lote} from "@/types";
 import {DataTableRowActions} from "@/components/shared/DataTable/DataTableRowActions";
+import {Badge} from "@/components/ui/badge";
 
 export const getColumns = (
     onEdit: (lote: Lote) => void,
@@ -57,8 +58,25 @@ export const getColumns = (
     },
     {
         accessorKey: "esta_vencido",
-        header: "Vencido",
-        cell: ({row}) => row.original.esta_vencido ? "Vencido" : 'Vigente',
+        header: "Estado",
+        cell: ({row}) => {
+            const vencido = row.original.esta_vencido;
+            let variant: "default" | "secondary" | "destructive";
+            let text: string;
+            if (vencido) {
+                text = "Vencido"
+                variant = "secondary";
+            } else {
+                text = "Vigente"
+                variant = "default";
+            }
+
+            return (
+                <Badge variant={variant}>
+                    {text}
+                </Badge>
+            );
+        },
     },
     {
         id: "actions",

@@ -5,6 +5,7 @@ import {Checkbox} from "@/components/ui/checkbox";
 import {Usuario} from "@/types";
 import {DataTableRowActions} from "@/components/shared/DataTable/DataTableRowActions";
 import {UserIcon} from "lucide-react";
+import {Badge} from "@/components/ui/badge";
 
 export const getColumns = (
     onEdit: (usuario: Usuario) => void,
@@ -57,6 +58,13 @@ export const getColumns = (
         accessorFn: row => row.rol.nombre,
         id: "rol",
         header: "Rol",
+        cell: ({row}) => {
+            return (
+                <Badge variant="default">
+                    {row.original.rol.nombre}
+                </Badge>
+            );
+        },
         filterFn: (row, id, value) => {
             return value.includes(row.getValue(id));
         },
