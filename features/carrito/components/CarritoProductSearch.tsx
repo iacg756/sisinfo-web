@@ -7,8 +7,10 @@ import {useDebounce} from '@/hooks/use-debounce';
 import {Producto, PaginatedResponse} from '@/types';
 import Image from "next/image";
 
+import { Button } from '@/components/ui/button';
+
 interface CarritoProductSearchProps {
-    searchProducts: (query: string, page?: number) => void;
+    searchProducts: (query: string, page?: number, append?: boolean) => void;
     addProductToCart: (product: Producto) => void;
     productos: Producto[];
     loading: boolean;
@@ -16,17 +18,24 @@ interface CarritoProductSearchProps {
 }
 
 export function CarritoProductSearch({
-                                         searchProducts,
-                                         addProductToCart,
-                                         productos,
-                                         loading,
-                                     }: CarritoProductSearchProps) {
+    searchProducts,
+    addProductToCart,
+    productos,
+    loading,
+    paginationMeta,
+}: CarritoProductSearchProps) {
     const [searchQuery, setSearchQuery] = useState('');
     const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
     useEffect(() => {
-        searchProducts(debouncedSearchQuery);
+        searchProducts(debouncedSearchQuery, 1, false);
     }, [debouncedSearchQuery, searchProducts]);
+
+    const handleLoadMore = () => {
+        if (paginationMeta && paginationMeta.currentPage < paginationMeta.totalPages) {
+            searchProducts(debouncedSearchQuery, paginationMeta.currentPage + 1, true);
+        }
+    };
 
     return (
         <Card>
@@ -38,7 +47,7 @@ export function CarritoProductSearch({
                         placeholder="Buscar producto por nombre, código..."
                     />
                     <CommandList>
-                        {loading && <div className="p-4 text-center">Buscando...</div>}
+                        {loading && productos.length === 0 && <div className="p-4 text-center">Buscando...</div>}
                         {!loading && !productos.length && debouncedSearchQuery.length > 2 && (
                             <CommandEmpty>No se encontraron productos.</CommandEmpty>
                         )}
@@ -62,10 +71,17 @@ export function CarritoProductSearch({
                                     </div>
                                 </div>
                                 <div className="font-mono text-right">
-                                    ${Number(producto.precio).toFixed(2)}
+                                    Bs. {Number(producto.precio).toFixed(2)}
                                 </div>
                             </CommandItem>
                         ))}
+                        {paginationMeta && paginationMeta.currentPage < paginationMeta.totalPages && (
+                            <CommandItem onSelect={handleLoadMore} className="flex justify-center">
+                                <Button variant="link">
+                                    {loading ? "Cargando..." : "Cargar más productos"}
+                                </Button>
+                            </CommandItem>
+                        )}
                     </CommandList>
                 </Command>
             </CardContent>

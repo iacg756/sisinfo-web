@@ -62,17 +62,6 @@ export default function CarritoPage() {
                         loading={productosLoading}
                         paginationMeta={paginationMeta}
                     />
-                    {paginationMeta && paginationMeta.currentPage < paginationMeta.totalPages && (
-                        <div className="flex justify-center mt-4">
-                            <Button
-                                onClick={() => searchProducts("", paginationMeta.currentPage + 1, true)}
-                                disabled={productosLoading}
-                                variant="secondary"
-                            >
-                                {productosLoading ? "Cargando..." : "Cargar más productos"}
-                            </Button>
-                        </div>
-                    )}
                 </CardContent>
             </Card>
         </div>
