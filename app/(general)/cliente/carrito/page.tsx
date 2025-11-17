@@ -7,6 +7,7 @@ import {CarritoProductSearch} from "@/features/carrito/components/CarritoProduct
 import {CarritoCartTable} from "@/features/carrito/components/CarritoCartTable";
 import {CarritoSummary} from "@/features/carrito/components/CarritoSummary";
 import {CarritoStatusAlerts} from "@/features/carrito/components/CarritoStatusAlerts";
+import {Button} from "@/components/ui/button";
 
 export default function CarritoPage() {
     const {
@@ -61,6 +62,17 @@ export default function CarritoPage() {
                         loading={productosLoading}
                         paginationMeta={paginationMeta}
                     />
+                    {paginationMeta && paginationMeta.currentPage < paginationMeta.totalPages && (
+                        <div className="flex justify-center mt-4">
+                            <Button
+                                onClick={() => searchProducts("", paginationMeta.currentPage + 1, true)}
+                                disabled={productosLoading}
+                                variant="secondary"
+                            >
+                                {productosLoading ? "Cargando..." : "Cargar más productos"}
+                            </Button>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </div>

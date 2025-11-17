@@ -58,10 +58,10 @@ export function CarritoCartTable({cart, updateQuantity, removeFromCart}: Carrito
                                 />
                             </TableCell>
                             <TableCell className="text-right font-mono">
-                                ${Number(item.producto.precio).toFixed(2)}
+                                Bs. {Number(item.producto.precio).toFixed(2)}
                             </TableCell>
                             <TableCell className="text-right font-mono">
-                                ${(item.producto.precio * item.cantidad).toFixed(2)}
+                                Bs. {(item.producto.precio * item.cantidad).toFixed(2)}
                             </TableCell>
                             <TableCell className="text-right">
                                 <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.id)}>

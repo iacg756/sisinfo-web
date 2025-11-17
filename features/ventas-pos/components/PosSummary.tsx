@@ -38,11 +38,11 @@ export function PosSummary({
             <CardContent className="space-y-4">
                 <div className="flex justify-between text-muted-foreground">
                     <span>Subtotal</span>
-                    <span>${subtotal.toFixed(2)}</span>
+                    <span>Bs. {subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between font-bold text-lg border-t pt-4">
                     <span>Total</span>
-                    <span>${total.toFixed(2)}</span>
+                    <span>Bs. {total.toFixed(2)}</span>
                 </div>
                 <div className="space-y-2 pt-4">
                     <label htmlFor="received-amount" className="text-sm font-medium">Monto Recibido</label>
@@ -59,7 +59,7 @@ export function PosSummary({
                 </div>
                 <div className={`flex justify-between font-bold text-xl ${change >= 0 ? 'text-primary' : 'text-destructive'}`}>
                     <span>{change >= 0 ? "Cambio" : "Faltante"}</span>
-                    <span>${Math.abs(change).toFixed(2)}</span>
+                    <span>Bs. {Math.abs(change).toFixed(2)}</span>
                 </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-2">

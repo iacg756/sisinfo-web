@@ -32,16 +32,16 @@ export function CarritoSummary({
             <CardContent className="space-y-4">
                 <div className="flex justify-between">
                     <span>Subtotal</span>
-                    <span className="font-mono">${subtotal.toFixed(2)}</span>
+                    <span className="font-mono">Bs. {subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
-                    <span>Impuestos</span>
-                    <span className="font-mono">${tax.toFixed(2)}</span>
+                    <span>Descuento</span>
+                    <span className="font-mono">Bs. {tax.toFixed(2)}</span>
                 </div>
                 <Separator/>
                 <div className="flex justify-between font-bold text-lg">
                     <span>Total</span>
-                    <span className="font-mono">${total.toFixed(2)}</span>
+                    <span className="font-mono">Bs. {total.toFixed(2)}</span>
                 </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-2">
