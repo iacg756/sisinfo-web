@@ -13,9 +13,14 @@ import {ScrollArea} from "@/components/ui/scroll-area"
 import {useIsMobile} from "@/hooks/use-mobile"
 import {useAlertas} from "@/features/alertas/hooks/useAlertas"
 
+import {useCarrito} from "@/features/carrito/hooks/useCarrito";
+import Link from "next/link";
+import {ShoppingCart} from "lucide-react";
+
 export function NavBar() {
     const isMobile = useIsMobile()
     const {alertas, fetchAlertas, deleteAlerta} = useAlertas()
+    const {totalItems} = useCarrito();
     const hasPendingNotifications = alertas.length > 0
 
     React.useEffect(() => {
@@ -42,6 +47,18 @@ export function NavBar() {
                 </NavigationMenu>
                 <div className="ml-auto flex items-center space-x-4">
                     <ModeToggle/>
+
+                    <Link href="/cliente/carrito" passHref>
+                        <Button variant="ghost" size="icon" className="relative">
+                            <ShoppingCart className="h-5 w-5"/>
+                            {totalItems > 0 && (
+                                <span
+                                    className="absolute top-0 right-0 h-5 w-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs">
+                                    {totalItems}
+                                </span>
+                            )}
+                        </Button>
+                    </Link>
 
                     <Popover>
                         <PopoverTrigger asChild>

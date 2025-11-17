@@ -1,17 +1,19 @@
-"use client";
+"use client"
 
-import React, {useEffect, useState, useCallback} from "react";
+import {useCarrito} from "@/features/carrito/hooks/useCarrito";
+import {useToast} from "@/hooks/use-toast";
+import {useEffect, useState} from "react";
 import {useDebounce} from "@/hooks/use-debounce";
+import {Producto, SortOrder} from "@/types";
 import {useProductos} from "@/features/productos/hooks/useProductos";
 import {useCategorias} from "@/features/categorias/hooks/useCategorias";
-import {ProductoList} from "@/features/productos/components/cliente/ProductoList";
-import {ProductoDetailDialog} from "@/features/productos/components/cliente/ProductoDetailDialog";
-import {Skeleton} from "@/components/ui/skeleton";
-import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
+import {AlertCircle, Search, ShoppingBag} from "lucide-react";
 import {Input} from "@/components/ui/input";
 import {Button} from "@/components/ui/button";
-import {Categoria, Producto, SortOrder} from "@/types";
-import {AlertCircle, Search, ShoppingBag} from "lucide-react";
+import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
+import {Skeleton} from "@/components/ui/skeleton";
+import {ProductoList} from "@/features/productos/components/cliente/ProductoList";
+import {ProductoDetailDialog} from "@/features/productos/components/cliente/ProductoDetailDialog";
 
 export default function InicioPage() {
     // State for filters and pagination
@@ -36,6 +38,8 @@ export default function InicioPage() {
         fetchProductos,
     } = useProductos();
     const {categorias, fetchCategorias} = useCategorias();
+    const {addProductToCart} = useCarrito();
+    const {toast} = useToast();
 
     // Initial data fetch for categories
     useEffect(() => {
@@ -80,6 +84,22 @@ export default function InicioPage() {
     const handleViewDetails = (producto: Producto) => {
         setSelectedProducto(producto);
         setIsDetailDialogOpen(true);
+    };
+
+    const handleAddToCart = (producto: Producto) => {
+        addProductToCart(producto);
+        toast({
+            title: "Producto añadido",
+            description: `${producto.nombre} ha sido añadido a tu carrito.`,
+        });
+    };
+
+    const handleAddToCartFromDialog = (producto: Producto, quantity: number) => {
+        addProductToCart(producto, quantity);
+        toast({
+            title: "Producto añadido",
+            description: `${quantity} x ${producto.nombre} ha sido añadido a tu carrito.`,
+        });
     };
 
     const handleSelectCategory = (id: number | null) => {
@@ -181,7 +201,11 @@ export default function InicioPage() {
                             )}
 
                             {displayedProductos.length > 0 &&
-                                <ProductoList productos={displayedProductos} onViewDetails={handleViewDetails}/>}
+                                <ProductoList
+                                    productos={displayedProductos}
+                                    onViewDetails={handleViewDetails}
+                                    onAddToCart={handleAddToCart}
+                                />}
 
                             <div className="flex justify-center mt-8">
                                 {hasMorePages && (
@@ -199,6 +223,7 @@ export default function InicioPage() {
                 producto={selectedProducto}
                 open={isDetailDialogOpen}
                 onOpenChange={setIsDetailDialogOpen}
+                onAddToCart={handleAddToCartFromDialog}
             />
         </div>
     );

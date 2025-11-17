@@ -58,7 +58,7 @@ export function useCarrito() {
     const tax = useMemo(() => subtotal * 0.0, [subtotal]); // Assuming 0% tax
     const total = useMemo(() => subtotal + tax, [subtotal, tax]);
 
-    const addProductToCart = async (product: Producto) => {
+    const addProductToCart = async (product: Producto, quantity: number = 1) => {
         if (product.stock <= 0) {
             setError(`El producto "${product.nombre}" está agotado.`);
             return;
@@ -66,15 +66,16 @@ export function useCarrito() {
         const existingItem = detallesCarrito.find(item => item.producto.id === product.id);
 
         if (existingItem) {
-            if (existingItem.cantidad < product.stock) {
-                await updateQuantity(existingItem.id, existingItem.cantidad + 1);
+            const newQuantity = existingItem.cantidad + quantity;
+            if (newQuantity <= product.stock) {
+                await updateQuantity(existingItem.id, newQuantity);
             } else {
                 setError(`No hay más stock disponible para "${product.nombre}".`);
             }
         } else {
             try {
                 setError(null);
-                await carritoService.agregarProducto(product.id, 1);
+                await carritoService.agregarProducto(product.id, quantity);
                 await loadCarrito(); // Recargar para obtener el estado más reciente
             } catch (err: any) {
                 setError(err.message || 'Error al agregar producto al carrito');

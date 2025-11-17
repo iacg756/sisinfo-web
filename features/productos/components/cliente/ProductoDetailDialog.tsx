@@ -18,27 +18,50 @@ interface ProductoDetailDialogProps {
     producto: Producto | null;
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    onAddToCart: (producto: Producto, quantity: number) => void;
 }
 
 export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
     producto,
     open,
     onOpenChange,
+    onAddToCart,
 }) => {
     const [quantity, setQuantity] = useState(1);
+
+    // Reset quantity when dialog opens or product changes
+    React.useEffect(() => {
+        if (open) {
+            setQuantity(1);
+        }
+    }, [open, producto]);
 
     if (!producto) {
         return null;
     }
 
     const handleQuantityChange = (amount: number) => {
-        setQuantity((prev) => Math.max(1, prev + amount));
+        setQuantity((prev) => {
+            const newQuantity = prev + amount;
+            if (newQuantity < 1) return 1;
+            if (newQuantity > producto.stock) return producto.stock;
+            return newQuantity;
+        });
+    };
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = Number(e.target.value);
+        if (value < 1) {
+            setQuantity(1);
+        } else if (value > producto.stock) {
+            setQuantity(producto.stock);
+        } else {
+            setQuantity(value);
+        }
     };
 
     const handleAddToCart = () => {
-        // Implement add to cart logic here
-        console.log(`Adding ${quantity} of ${producto.nombre} to cart.`);
-        // Optionally close dialog or show a toast
+        onAddToCart(producto, quantity);
         onOpenChange(false);
     };
 
@@ -50,7 +73,7 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
                     <div className="p-4 md:p-6 flex items-center justify-center bg-muted/20 rounded-l-lg">
                         <div className="relative aspect-square w-full max-w-md">
                             <Image
-                                src={producto.foto_url || "/placeholder.svg"}
+                                src={producto.imagen || "/placeholder.svg"}
                                 alt={producto.nombre}
                                 fill
                                 className="rounded-lg object-contain"
@@ -85,8 +108,8 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
                                 <p className="text-4xl font-bold text-primary">
                                     Bs. {parseFloat(String(producto.precio)).toFixed(2)}
                                 </p>
-                                <Badge variant={producto.estado_disponibilidad === 'disponible' ? 'default' : 'secondary'}>
-                                    {producto.estado_disponibilidad === 'disponible' ? 'Disponible' : 'Agotado'}
+                                <Badge variant={producto.stock > 0 ? 'default' : 'destructive'}>
+                                    {producto.stock > 0 ? `Disponible (${producto.stock})` : 'Agotado'}
                                 </Badge>
                             </div>
                         </div>
@@ -105,19 +128,21 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
                                 <Input
                                     type="number"
                                     value={quantity}
-                                    onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
+                                    onChange={handleInputChange}
                                     className="w-20 text-center"
                                     min={1}
+                                    max={producto.stock}
                                 />
                                 <Button
                                     variant="outline"
                                     size="icon"
                                     onClick={() => handleQuantityChange(1)}
+                                    disabled={quantity >= producto.stock}
                                 >
                                     <Plus className="h-4 w-4" />
                                 </Button>
                             </div>
-                            <Button className="w-full" onClick={handleAddToCart}>
+                            <Button className="w-full" onClick={handleAddToCart} disabled={producto.stock === 0}>
                                 <ShoppingCart className="mr-2 h-4 w-4" />
                                 Añadir al carrito
                             </Button>
