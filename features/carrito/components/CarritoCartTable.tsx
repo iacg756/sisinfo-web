@@ -39,7 +39,7 @@ export function CarritoCartTable({cart, updateQuantity, removeFromCart}: Carrito
                         <TableRow key={item.id}>
                             <TableCell>
                                 <Image
-                                    src={item.producto.imagen || '/placeholder.png'}
+                                    src={'/placeholder.png'}
                                     alt={item.producto.nombre}
                                     width={60}
                                     height={60}

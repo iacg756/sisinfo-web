@@ -13,7 +13,7 @@ class VentasPosService extends BaseService {
     }
 
     async createVenta(data: CreateVentaPosDto): Promise<Venta_POS> {
-        return this.post<Venta_POS>("", data);
+        return this.post<Venta_POS, CreateVentaPosDto>("", data);
     }
 
     async getAllVentasPos(params?: PaginationQueryDto): Promise<PaginatedResponse<Venta_POS>> {
@@ -37,7 +37,7 @@ class VentasPosService extends BaseService {
     }
 
     async updateVenta(id: number, data: UpdateVentaPosDto): Promise<Venta_POS> {
-        return this.put<Venta_POS>(`/${id}`, data);
+        return this.put<Venta_POS, UpdateVentaPosDto>(`/${id}`, data);
     }
 
     async deleteVenta(id: number): Promise<void> {

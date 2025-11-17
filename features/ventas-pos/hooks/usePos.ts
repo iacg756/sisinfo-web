@@ -157,11 +157,8 @@ export function usePos() {
         };
 
         try {
-            const result = await createVentaPos(ventaDto);
-            if (result) {
-                setLastSale(result);
-                clearCart();
-            }
+            await createVentaPos(ventaDto);
+            clearCart();
         } catch (e: any) {
             // Error is handled by the useVentaPos hook and set in the saleError state
         }

@@ -1,3 +1,5 @@
+export * from './add-producto-carrito.dto.type';
+export * from './update-producto-carrito.dto.type';
 export * from './alerta.type';
 export * from './calificacion.type';
 export * from './carrito_compra.type';
