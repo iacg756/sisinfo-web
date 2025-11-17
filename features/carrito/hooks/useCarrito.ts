@@ -1,0 +1,165 @@
+"use client";
+
+import {useState, useMemo, useCallback, useEffect} from "react";
+import {Detalle_Carrito, Producto, SortOrder} from "@/types";
+import {carritoService} from "@/features/carrito/services/carrito.service";
+import {useProductos} from "@/features/productos/hooks/useProductos";
+
+export function useCarrito() {
+    const [detallesCarrito, setDetallesCarrito] = useState<Detalle_Carrito[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    const {
+        productos,
+        paginationMeta,
+        loading: productosLoading,
+        fetchProductos,
+    } = useProductos();
+
+    const loadCarrito = useCallback(async () => {
+        try {
+            setLoading(true);
+            setError(null);
+            const carritoData = await carritoService.getCarrito();
+            setDetallesCarrito(carritoData.detalles || []);
+        } catch (err: any) {
+            setError(err.message || 'Error al cargar el carrito');
+            console.error('Error loading cart:', err);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadCarrito();
+    }, [loadCarrito]);
+
+    const searchProducts = useCallback((search: string, page: number = 1, append: boolean = false) => {
+        fetchProductos({
+            page,
+            limit: 10,
+            search,
+            searchFields: ["nombre", "codigo", "descripcion"],
+            sortField: "nombre",
+            sortOrder: SortOrder.ASC,
+            filter: {estado_disponibilidad: 'disponible'},
+            append,
+        });
+    }, []);
+
+    const subtotal = useMemo(() => {
+        return detallesCarrito.reduce(
+            (acc, item) => acc + (item.producto?.precio ?? 0) * item.cantidad,
+            0
+        );
+    }, [detallesCarrito]);
+
+    const tax = useMemo(() => subtotal * 0.0, [subtotal]); // Assuming 0% tax
+    const total = useMemo(() => subtotal + tax, [subtotal, tax]);
+
+    const addProductToCart = async (product: Producto) => {
+        if (product.stock <= 0) {
+            setError(`El producto "${product.nombre}" está agotado.`);
+            return;
+        }
+        const existingItem = detallesCarrito.find(item => item.producto.id === product.id);
+
+        if (existingItem) {
+            if (existingItem.cantidad < product.stock) {
+                await updateQuantity(existingItem.id, existingItem.cantidad + 1);
+            } else {
+                setError(`No hay más stock disponible para "${product.nombre}".`);
+            }
+        } else {
+            try {
+                setError(null);
+                await carritoService.agregarProducto(product.id, 1);
+                await loadCarrito(); // Recargar para obtener el estado más reciente
+            } catch (err: any) {
+                setError(err.message || 'Error al agregar producto al carrito');
+                console.error('Error adding to cart:', err);
+            }
+        }
+    };
+
+    const updateQuantity = async (detalleId: number, newQuantity: number) => {
+        const item = detallesCarrito.find(item => item.id === detalleId);
+        if (!item) return;
+
+        if (newQuantity <= 0) {
+            await removeFromCart(detalleId);
+            return;
+        }
+
+        if (newQuantity > item.producto.stock) {
+            setError(`La cantidad solicitada para "${item.producto.nombre}" supera el stock disponible (${item.producto.stock}).`);
+            newQuantity = item.producto.stock;
+        }
+
+        try {
+            setError(null);
+            // Optimistic UI update
+            setDetallesCarrito(prev => prev.map(d => d.id === detalleId ? {...d, cantidad: newQuantity} : d));
+            await carritoService.actualizarCantidad(detalleId, newQuantity);
+            // Optional: reload from server to ensure consistency, but optimistic is faster
+            // await loadCarrito(); 
+        } catch (err: any) {
+            setError(err.message || 'Error al actualizar la cantidad');
+            console.error('Error updating quantity:', err);
+            await loadCarrito(); // Revert optimistic update on error
+        }
+    };
+
+    const removeFromCart = async (detalleId: number) => {
+        try {
+            setError(null);
+            // Optimistic UI update
+            setDetallesCarrito(prev => prev.filter(item => item.id !== detalleId));
+            await carritoService.eliminarProducto(detalleId);
+        } catch (err: any) {
+            setError(err.message || 'Error al eliminar producto del carrito');
+            console.error('Error removing from cart:', err);
+            await loadCarrito(); // Revert optimistic update on error
+        }
+    };
+
+    const clearCart = async () => {
+        try {
+            setError(null);
+            await carritoService.vaciarCarrito();
+            setDetallesCarrito([]);
+        } catch (err: any) {
+            setError(err.message || 'Error al vaciar el carrito');
+            console.error('Error clearing cart:', err);
+        }
+    };
+
+    const clearError = () => {
+        setError(null);
+    }
+
+    return {
+        // State
+        detallesCarrito,
+        loading,
+        error,
+        productos,
+        productosLoading,
+        paginationMeta,
+
+        // Calculated values
+        subtotal,
+        tax,
+        total,
+
+        // Actions
+        addProductToCart,
+        updateQuantity,
+        removeFromCart,
+        clearCart,
+        searchProducts,
+        clearError,
+        reloadCarrito: loadCarrito,
+    };
+}
