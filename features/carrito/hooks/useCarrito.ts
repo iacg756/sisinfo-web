@@ -140,6 +140,7 @@ export function useCarrito() {
         setError(null);
     }
 
+    const totalItems = detallesCarrito.length;
     return {
         // State
         detallesCarrito,
@@ -148,6 +149,7 @@ export function useCarrito() {
         productos,
         productosLoading,
         paginationMeta,
+        totalItems,
 
         // Calculated values
         subtotal,
