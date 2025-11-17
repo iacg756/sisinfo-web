@@ -42,7 +42,7 @@ export default function OrdenCompraManagementPage() {
 
     // Related data state (for dropdowns in forms)
     const {proveedores, fetchProveedores} = useProveedores();
-    const {productos, fetchProductos} = useProductos();
+    const {fetchProductos} = useProductos();
 
     // Dialogs state
     const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);

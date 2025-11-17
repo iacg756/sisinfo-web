@@ -1,9 +1,10 @@
 "use client";
 
 import {useState, useMemo, useCallback, useEffect} from "react";
-import {Detalle_Carrito, Producto, SortOrder} from "@/types";
+import {Detalle_Carrito, ErrorResponse, Producto, SortOrder} from "@/types";
 import {carritoService} from "@/features/carrito/services/carrito.service";
 import {useProductos} from "@/features/productos/hooks/useProductos";
+import {isAxiosError} from "axios";
 
 export function useCarrito() {
     const [detallesCarrito, setDetallesCarrito] = useState<Detalle_Carrito[]>([]);
@@ -23,8 +24,16 @@ export function useCarrito() {
             setError(null);
             const carritoData = await carritoService.getCarrito();
             setDetallesCarrito(carritoData.detalles || []);
-        } catch (err: any) {
-            setError(err.message || 'Error al cargar el carrito');
+        } catch (err) {
+            if (isAxiosError(err) && err.response) {
+                const apiError = err.response.data as ErrorResponse;
+                const errorMessage = Array.isArray(apiError.message) ? apiError.message.join(', ') : apiError.message;
+                setError(errorMessage || 'Error al cargar el carrito');
+            } else if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError('An unknown error occurred');
+            }
             console.error('Error loading cart:', err);
         } finally {
             setLoading(false);
@@ -77,8 +86,16 @@ export function useCarrito() {
                 setError(null);
                 await carritoService.agregarProducto(product.id, quantity);
                 await loadCarrito(); // Recargar para obtener el estado más reciente
-            } catch (err: any) {
-                setError(err.message || 'Error al agregar producto al carrito');
+            } catch (err) {
+                if (isAxiosError(err) && err.response) {
+                    const apiError = err.response.data as ErrorResponse;
+                    const errorMessage = Array.isArray(apiError.message) ? apiError.message.join(', ') : apiError.message;
+                    setError(errorMessage || 'Error al agregar producto al carrito');
+                } else if (err instanceof Error) {
+                    setError(err.message);
+                } else {
+                    setError('An unknown error occurred');
+                }
                 console.error('Error adding to cart:', err);
             }
         }
@@ -105,8 +122,16 @@ export function useCarrito() {
             await carritoService.actualizarCantidad(detalleId, newQuantity);
             // Optional: reload from server to ensure consistency, but optimistic is faster
             // await loadCarrito(); 
-        } catch (err: any) {
-            setError(err.message || 'Error al actualizar la cantidad');
+        } catch (err) {
+            if (isAxiosError(err) && err.response) {
+                const apiError = err.response.data as ErrorResponse;
+                const errorMessage = Array.isArray(apiError.message) ? apiError.message.join(', ') : apiError.message;
+                setError(errorMessage || 'Error al actualizar la cantidad');
+            } else if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError('An unknown error occurred');
+            }
             console.error('Error updating quantity:', err);
             await loadCarrito(); // Revert optimistic update on error
         }
@@ -118,8 +143,16 @@ export function useCarrito() {
             // Optimistic UI update
             setDetallesCarrito(prev => prev.filter(item => item.id !== detalleId));
             await carritoService.eliminarProducto(detalleId);
-        } catch (err: any) {
-            setError(err.message || 'Error al eliminar producto del carrito');
+        } catch (err) {
+            if (isAxiosError(err) && err.response) {
+                const apiError = err.response.data as ErrorResponse;
+                const errorMessage = Array.isArray(apiError.message) ? apiError.message.join(', ') : apiError.message;
+                setError(errorMessage || 'Error al eliminar producto del carrito');
+            } else if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError('An unknown error occurred');
+            }
             console.error('Error removing from cart:', err);
             await loadCarrito(); // Revert optimistic update on error
         }
@@ -130,8 +163,16 @@ export function useCarrito() {
             setError(null);
             await carritoService.vaciarCarrito();
             setDetallesCarrito([]);
-        } catch (err: any) {
-            setError(err.message || 'Error al vaciar el carrito');
+        } catch (err) {
+            if (isAxiosError(err) && err.response) {
+                const apiError = err.response.data as ErrorResponse;
+                const errorMessage = Array.isArray(apiError.message) ? apiError.message.join(', ') : apiError.message;
+                setError(errorMessage || 'Error al vaciar el carrito');
+            } else if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError('An unknown error occurred');
+            }
             console.error('Error clearing cart:', err);
         }
     };
@@ -140,7 +181,10 @@ export function useCarrito() {
         setError(null);
     }
 
-    const totalItems = detallesCarrito.length;
+    const totalItems = useMemo(() => {
+        return detallesCarrito.reduce((acc, item) => acc + item.cantidad, 0);
+    }, [detallesCarrito]);
+
     return {
         // State
         detallesCarrito,

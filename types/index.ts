@@ -36,6 +36,7 @@ export * from './suministro_producto.type';
 export * from './update-categoria.dto.type';
 export * from './update-cupon_descuento.dto.type';
 export * from './update-lote.dto.type';
+export * from './update-orden_compra.dto.type';
 export * from './update-producto.dto.type';
 export * from './update-proveedor.dto.type';
 export * from './update-usuario.dto.type';

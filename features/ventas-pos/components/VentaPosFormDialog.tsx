@@ -80,7 +80,7 @@ export function VentaPosFormDialog({
             });
         }
 
-    }, [open, isViewMode, resetForm]);
+    }, [open, isViewMode, resetForm, productSearch]);
 
     useEffect(() => {
         setProductPage(1);
@@ -93,8 +93,7 @@ export function VentaPosFormDialog({
             sortField: "nombre",
             sortOrder: SortOrder.ASC,
         });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [productSearch]);
+    }, [productSearch, setProductos]);
 
 
     const loadMoreProducts = useCallback(() => {
@@ -120,7 +119,7 @@ export function VentaPosFormDialog({
 
     const handleSubmit = async () => {
         // TODO: Get user from auth context
-        const vendedor_id = 1;
+        const vendedor_id = 12;
         if (onSubmit && detalles.every(d => d.productoId && d.cantidad > 0)) {
             const dataToSubmit: CreateVentaPosDto = {
                 vendedor_id,
@@ -154,8 +153,12 @@ export function VentaPosFormDialog({
                 detalle.precio = product.precio;
                 detalle.productoNombre = product.nombre;
             }
-        } else {
-            (newDetalles[index] as any)[field] = value;
+        } else if (field === 'cantidad' && typeof value === 'number') {
+            detalle.cantidad = value;
+        } else if (field === 'precio' && typeof value === 'number') {
+            detalle.precio = value;
+        } else if (field === 'productoNombre' && typeof value === 'string') {
+            detalle.productoNombre = value;
         }
         setDetalles(newDetalles);
     };

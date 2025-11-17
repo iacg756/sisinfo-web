@@ -3,10 +3,11 @@
 import React from 'react';
 import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert';
 import {AlertCircle, CheckCircle} from 'lucide-react';
+import {Venta_POS} from "@/types";
 
 interface CarritoStatusAlertsProps {
     error: string | null;
-    lastSale?: any; // Replace with a proper type if you have one for sales
+    lastSale?: Venta_POS | null; 
 }
 
 export function CarritoStatusAlerts({error, lastSale}: CarritoStatusAlertsProps) {

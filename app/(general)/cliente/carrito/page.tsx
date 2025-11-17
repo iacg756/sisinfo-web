@@ -7,7 +7,7 @@ import {CarritoProductSearch} from "@/features/carrito/components/CarritoProduct
 import {CarritoCartTable} from "@/features/carrito/components/CarritoCartTable";
 import {CarritoSummary} from "@/features/carrito/components/CarritoSummary";
 import {CarritoStatusAlerts} from "@/features/carrito/components/CarritoStatusAlerts";
-import {Button} from "@/components/ui/button";
+
 
 export default function CarritoPage() {
     const {

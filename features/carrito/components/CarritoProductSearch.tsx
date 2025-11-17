@@ -14,7 +14,7 @@ interface CarritoProductSearchProps {
     addProductToCart: (product: Producto) => void;
     productos: Producto[];
     loading: boolean;
-    paginationMeta: PaginatedResponse<any>['meta'] | null;
+    paginationMeta: PaginatedResponse<Producto>['meta'] | null;
 }
 
 export function CarritoProductSearch({

@@ -4,7 +4,6 @@ import React, {useEffect, useMemo, useState, useCallback} from "react";
 import {
     CreateOrdenCompraDto,
     Proveedor,
-    Producto,
     Orden_Compra,
     SortOrder
 } from "@/types";

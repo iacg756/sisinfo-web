@@ -3,6 +3,7 @@
 import React from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Categoria } from "@/types";
+import Image from "next/image";
 
 interface CategoriaDetailDialogProps {
   categoria: Categoria | null;
@@ -25,11 +26,15 @@ export const CategoriaDetailDialog: React.FC<CategoriaDetailDialogProps> = ({
         </DialogHeader>
         <div className="space-y-4">
           {categoria.imagen && (
-            <img
-              src={categoria.imagen}
-              alt={categoria.nombre}
-              className="rounded-lg w-full h-48 object-cover"
-            />
+            <div className="relative w-full h-48">
+              <Image
+                src={categoria.imagen}
+                alt={categoria.nombre}
+                layout="fill"
+                objectFit="cover"
+                className="rounded-lg"
+              />
+            </div>
           )}
           <p className="text-sm text-muted-foreground">
             {categoria.descripcion || "Sin descripción disponible."}

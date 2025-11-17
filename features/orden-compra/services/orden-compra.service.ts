@@ -2,7 +2,7 @@ import {BaseService} from '@/services/api/base.service';
 import type {
     Orden_Compra,
     CreateOrdenCompraDto,
-
+    UpdateOrdenCompraDto,
     PaginatedResponse,
     PaginationQueryDto
 } from '@/types';
@@ -38,8 +38,8 @@ class OrdenCompraService extends BaseService {
         return this.post<Orden_Compra, CreateOrdenCompraDto>('', data);
     }
 
-    async updateOrdenCompra(id: number): Promise<Orden_Compra> {
-        return this.put<Orden_Compra, any>(`/${id}`, {});
+    async updateOrdenCompra(id: number, data: UpdateOrdenCompraDto): Promise<Orden_Compra> {
+        return this.put<Orden_Compra, UpdateOrdenCompraDto>(`/${id}`, data);
     }
 
     async deleteOrdenCompra(id: number): Promise<void> {

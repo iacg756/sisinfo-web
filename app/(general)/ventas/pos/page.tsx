@@ -7,7 +7,7 @@ import {PosProductSearch} from '@/features/ventas-pos/components/PosProductSearc
 import {PosCartTable} from '@/features/ventas-pos/components/PosCartTable';
 import {PosSummary} from '@/features/ventas-pos/components/PosSummary';
 import {PosStatusAlerts} from '@/features/ventas-pos/components/PosStatusAlerts';
-import {setEngine} from "node:crypto";
+
 
 export default function PosPage() {
     const {
@@ -38,7 +38,7 @@ export default function PosPage() {
         } catch {
             // Error is handled and displayed by the hook/alert component
         }
-    }, [completeSale]);
+    }, [completeSale, clearCart]);
 
     const renderMainContent = () => (
         <div className="lg:col-span-2">

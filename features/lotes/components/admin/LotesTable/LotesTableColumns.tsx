@@ -56,6 +56,11 @@ export const getColumns = (
         cell: ({row}) => row.original.fechaVencimiento ? new Date(row.original.fechaVencimiento).toLocaleDateString() : 'N/A',
     },
     {
+        accessorKey: "esta_vencido",
+        header: "Vencido",
+        cell: ({row}) => row.original.esta_vencido ? "Vencido" : 'Vigente',
+    },
+    {
         id: "actions",
         cell: ({row}) => <DataTableRowActions
             row={row.original}

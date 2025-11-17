@@ -159,7 +159,7 @@ export function usePos() {
         try {
             await createVentaPos(ventaDto);
             clearCart();
-        } catch (e: any) {
+        } catch {
             // Error is handled by the useVentaPos hook and set in the saleError state
         }
     };

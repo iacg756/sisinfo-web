@@ -1,7 +1,7 @@
 "use client";
 
 import {useCrud} from "@/hooks/use-crud";
-import {CreateOrdenCompraDto, Orden_Compra} from "@/types";
+import {CreateOrdenCompraDto, Orden_Compra, UpdateOrdenCompraDto} from "@/types";
 import {ordenCompraService} from "@/features/orden-compra/services/orden-compra.service";
 
 export function useOrdenesCompra() {
@@ -15,7 +15,7 @@ export function useOrdenesCompra() {
         updateItem: updateOrdenCompra,
         deleteItem: deleteOrdenCompra,
         clearError,
-    } = useCrud<Orden_Compra, CreateOrdenCompraDto, any>({
+    } = useCrud<Orden_Compra, CreateOrdenCompraDto, UpdateOrdenCompraDto>({
         getAll: ordenCompraService.getAllOrdenesCompra.bind(ordenCompraService),
         create: ordenCompraService.createOrdenCompra.bind(ordenCompraService),
         update: ordenCompraService.updateOrdenCompra.bind(ordenCompraService),

@@ -33,7 +33,7 @@ export function PosProductSearch({
         const nextPage = page + 1;
         setPage(nextPage);
         searchProducts(search, nextPage, true);
-    }, [page, paginationMeta, productos.length, search]);
+    }, [page, paginationMeta, productos.length, search, searchProducts]);
 
     const productOptions = useMemo((): ComboboxOption[] =>
             productos.map(p => ({

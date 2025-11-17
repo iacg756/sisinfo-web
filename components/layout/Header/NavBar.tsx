@@ -25,7 +25,7 @@ export function NavBar() {
 
     React.useEffect(() => {
         fetchAlertas()
-    }, [])
+    }, [fetchAlertas])
 
     const handleDeleteNotification = async (id: number) => {
         try {

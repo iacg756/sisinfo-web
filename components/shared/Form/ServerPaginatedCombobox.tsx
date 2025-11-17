@@ -65,7 +65,7 @@ export function ServerPaginatedCombobox({
 
     React.useEffect(() => {
         onSearchChange(debouncedSearchTerm);
-    }, [debouncedSearchTerm]);
+    }, [debouncedSearchTerm, onSearchChange]);
 
     const hasMore = options.length < totalCount;
 
@@ -127,7 +127,7 @@ export function ServerPaginatedCombobox({
                         </CommandGroup>
                         {hasMore && (
                             <CommandItem
-                                onSelect={(e) => {
+                                onSelect={() => {
                                     fetchNextPage();
                                 }}
                                 className="justify-center text-center text-sm text-muted-foreground cursor-pointer"
