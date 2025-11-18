@@ -78,7 +78,7 @@ export function PosCartTable({cart, updateQuantity, removeFromCart}: PosCartTabl
                     ) : (
                         <TableRow>
                             <TableCell colSpan={5} className="h-24 text-center">
-                                El carrito está vacío. Busca un producto para comenzar.
+                                Busca un producto para comenzar.
                             </TableCell>
                         </TableRow>
                     )}
