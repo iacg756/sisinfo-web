@@ -50,7 +50,7 @@ export function usePos() {
             filter: {estado_disponibilidad: 'disponible'},
             append,
         });
-    }, [fetchProductos]);
+    }, []);
 
     const subtotal = useMemo(() => {
         return cart.reduce(
