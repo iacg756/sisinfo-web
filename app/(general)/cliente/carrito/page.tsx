@@ -1,12 +1,23 @@
+
 "use client";
 
 import React from 'react';
-import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card';
-import {useCarrito} from "@/features/carrito/hooks/useCarrito";
-import {CarritoProductSearch} from "@/features/carrito/components/CarritoProductSearch";
-import {CarritoCartTable} from "@/features/carrito/components/CarritoCartTable";
-import {CarritoSummary} from "@/features/carrito/components/CarritoSummary";
-import {CarritoStatusAlerts} from "@/features/carrito/components/CarritoStatusAlerts";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useCarrito } from "@/features/carrito/hooks/useCarrito";
+import { CarritoProductSearch } from "@/features/carrito/components/CarritoProductSearch";
+import { CarritoCartTable } from "@/features/carrito/components/CarritoCartTable";
+import { CarritoSummary } from "@/features/carrito/components/CarritoSummary";
+import { CarritoStatusAlerts } from "@/features/carrito/components/CarritoStatusAlerts";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 
 
 export default function CarritoPage() {
@@ -27,10 +38,21 @@ export default function CarritoPage() {
         searchProducts,
     } = useCarrito();
 
+    const [isCheckoutModalOpen, setIsCheckoutModalOpen] = React.useState(false);
+    const router = useRouter();
+
     const handleCompleteSale = () => {
-        // TODO: Implement checkout process
-        alert("Función 'Proceder al Pago' no implementada. Total: $" + total.toFixed(2));
+        setIsCheckoutModalOpen(true);
     };
+
+    const checkDeliveryAvailability = () => {
+        const now = new Date();
+        const hour = now.getHours();
+        // Mock hours: 7 AM (07:00) to 9 PM (21:00)
+        return hour >= 7 && hour < 21;
+    };
+
+    const isDeliveryAvailable = checkDeliveryAvailability();
 
     const renderMainContent = () => (
         <div className="lg:col-span-2 flex flex-col gap-8">
@@ -69,13 +91,13 @@ export default function CarritoPage() {
 
     const renderSidebar = () => (
         <div className="lg:col-span-1 sticky top-20">
-            <CarritoStatusAlerts error={error}/>
+            <CarritoStatusAlerts error={error} />
             <CarritoSummary
                 subtotal={subtotal}
                 tax={tax}
                 total={total}
                 cartLength={detallesCarrito.length}
-                isSubmitting={false} // Replace with actual submitting state if/when checkout is implemented
+                isSubmitting={false}
                 onCompleteSale={handleCompleteSale}
                 onCancelSale={clearCart}
             />
@@ -86,6 +108,39 @@ export default function CarritoPage() {
         <div className="container mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
             {renderMainContent()}
             {renderSidebar()}
+
+            <Dialog open={isCheckoutModalOpen} onOpenChange={setIsCheckoutModalOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Elija su método de entrega</DialogTitle>
+                        <DialogDescription>
+                            Seleccione cómo desea recibir su pedido.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="flex flex-col gap-4 py-4">
+                        <Button
+                            className="w-full"
+                            disabled={!isDeliveryAvailable}
+                            onClick={() => router.push('/cliente/delivery')}
+                        >
+                            Delivery a Domicilio
+                            {!isDeliveryAvailable && " (Fuera de horario 07:00 - 21:00)"}
+                        </Button>
+                        <Button
+                            className="w-full"
+                            variant="outline"
+                            onClick={() => router.push('/cliente/recoger')}
+                        >
+                            Recojo en Tienda
+                        </Button>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="ghost" onClick={() => setIsCheckoutModalOpen(false)}>
+                            Cancelar
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
