@@ -1,5 +1,5 @@
-import {BaseService} from '@/services/api/base.service';
-import type {Carrito_Compra, Detalle_Carrito} from '@/types';
+import { BaseService } from '@/services/api/base.service';
+import type { Carrito_Compra, Detalle_Carrito } from '@/types';
 
 interface AddToCartDto {
     productoId: number;
@@ -11,7 +11,7 @@ interface UpdateCartQuantityDto {
 }
 
 // TODO: Replace with actual user ID from auth context
-const userId = 12;
+const userId = 1;
 
 class CarritoService extends BaseService {
     constructor() {
@@ -23,11 +23,11 @@ class CarritoService extends BaseService {
     }
 
     async agregarProducto(productoId: number, cantidad: number): Promise<Detalle_Carrito> {
-        return this.post<Detalle_Carrito, AddToCartDto>(`/carrito/${userId}`, {productoId, cantidad});
+        return this.post<Detalle_Carrito, AddToCartDto>(`/carrito/${userId}`, { productoId, cantidad });
     }
 
     async actualizarCantidad(detalleId: number, cantidad: number): Promise<Detalle_Carrito> {
-        return this.put<Detalle_Carrito, UpdateCartQuantityDto>(`/carrito/item/${userId}/${detalleId}`, {cantidad});
+        return this.put<Detalle_Carrito, UpdateCartQuantityDto>(`/carrito/item/${userId}/${detalleId}`, { cantidad });
     }
 
     async eliminarProducto(detalleId: number): Promise<void> {
