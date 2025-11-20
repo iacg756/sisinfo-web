@@ -1,13 +1,13 @@
 "use client";
 
-import React, {useState, useEffect} from 'react';
-import {Command, CommandInput, CommandList, CommandEmpty, CommandItem} from '@/components/ui/command';
-import {Card, CardContent} from '@/components/ui/card';
-import {useDebounce} from '@/hooks/use-debounce';
-import {Producto, PaginatedResponse} from '@/types';
+import React, { useState, useEffect } from 'react';
+import { Command, CommandInput, CommandList, CommandEmpty, CommandItem } from '@/components/ui/command';
+import { Card, CardContent } from '@/components/ui/card';
+import { useDebounce } from '@/hooks/use-debounce';
+import { Producto, PaginatedResponse } from '@/types';
 import Image from "next/image";
 
-import {Button} from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 
 interface CarritoProductSearchProps {
     searchProducts: (query: string, page?: number, append?: boolean) => void;
@@ -18,12 +18,12 @@ interface CarritoProductSearchProps {
 }
 
 export function CarritoProductSearch({
-                                         searchProducts,
-                                         addProductToCart,
-                                         productos,
-                                         loading,
-                                         paginationMeta,
-                                     }: CarritoProductSearchProps) {
+    searchProducts,
+    addProductToCart,
+    productos,
+    loading,
+    paginationMeta,
+}: CarritoProductSearchProps) {
     const [searchQuery, setSearchQuery] = useState('');
     const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
@@ -59,7 +59,7 @@ export function CarritoProductSearch({
                             >
                                 <div className="flex items-center gap-4">
                                     <Image
-                                        src={'/placeholder.png'}
+                                        src={producto.foto_url || "/placeholder.png"}
                                         alt={producto.nombre}
                                         width={40}
                                         height={40}

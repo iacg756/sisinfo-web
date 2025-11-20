@@ -6,6 +6,7 @@ import { FormDialog } from "@/components/shared/Dialogs/FormDialog";
 import { FormInput } from "@/components/shared/Form/FormInput";
 import { FormTextarea } from "@/components/shared/Form/FormTextarea";
 import { FormSelect } from "@/components/shared/Form/FormSelect";
+import { ImageUploadField } from "@/components/shared/Form/ImageUploadField";
 
 type ProductoFormData = Omit<CreateProductoDto, 'categoriaId' | 'proveedorId' | 'precio' | 'stock' | 'umbral_minimo'> & {
     categoriaId: number | null;
@@ -13,6 +14,7 @@ type ProductoFormData = Omit<CreateProductoDto, 'categoriaId' | 'proveedorId' | 
     precio: string;
     stock: string;
     umbral_minimo: string;
+    foto_url?: string;
 };
 
 
@@ -26,6 +28,7 @@ const initialState: ProductoFormData = {
     estado_disponibilidad: "disponible",
     categoriaId: null,
     proveedorId: null,
+    foto_url: "",
 };
 
 interface ProductoFormDialogProps {
@@ -62,6 +65,7 @@ export function ProductoFormDialog({
                     precio: String(initialData.precio),
                     stock: String(initialData.stock),
                     umbral_minimo: String(initialData.umbral_minimo),
+                    foto_url: initialData.foto_url || "",
                 });
             } else {
                 setFormData(initialState);
@@ -73,13 +77,17 @@ export function ProductoFormDialog({
         const { id, value } = e.target;
         setFormData(prev => ({ ...prev, [id]: value }));
     };
-    
+
     const handleSelectChange = (id: keyof ProductoFormData, value: string) => {
         setFormData(prev => ({ ...prev, [id]: value as "disponible" | "agotado" }));
     };
 
     const handleNumericSelectChange = (id: keyof ProductoFormData, value: string) => {
         setFormData(prev => ({ ...prev, [id]: parseInt(value) }));
+    };
+
+    const handleImageUpload = (url: string) => {
+        setFormData(prev => ({ ...prev, foto_url: url }));
     };
 
     const handleSubmit = async () => {
@@ -144,6 +152,7 @@ export function ProductoFormDialog({
             onCancel={() => onOpenChange(false)}
             submitDisabled={isFormInvalid()}
         >
+            <ImageUploadField id="foto_url" label="Imagen" value={formData.foto_url} onChange={handleImageUpload} disabled={loading} />
             <FormInput id="codigo" label="Código" value={formData.codigo} onChange={handleChange} placeholder="Ej. 111222333" disabled={loading} />
             <FormInput id="nombre" label="Nombre" value={formData.nombre} onChange={handleChange} placeholder="Ej. Laptop" disabled={loading} />
             <FormTextarea id="descripcion" label="Descripción" value={formData.descripcion} onChange={handleChange} placeholder="Ej. Laptop de alto rendimiento" disabled={loading} />

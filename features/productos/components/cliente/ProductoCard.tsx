@@ -7,9 +7,9 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
-import {Button} from "@/components/ui/button";
-import {Producto} from "@/types";
-import {ShoppingCart} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Producto } from "@/types";
+import { ShoppingCart } from "lucide-react";
 
 interface ProductoCardProps {
     producto: Producto;
@@ -17,7 +17,7 @@ interface ProductoCardProps {
     onAddToCart: (producto: Producto) => void;
 }
 
-export const ProductoCard: React.FC<ProductoCardProps> = ({producto, onViewDetails, onAddToCart}) => {
+export const ProductoCard: React.FC<ProductoCardProps> = ({ producto, onViewDetails, onAddToCart }) => {
     return (
         <Card className="flex flex-col overflow-hidden">
             <CardHeader>
@@ -27,7 +27,7 @@ export const ProductoCard: React.FC<ProductoCardProps> = ({producto, onViewDetai
                 <div className="border rounded-lg p-2">
                     <div className="relative aspect-square">
                         <Image
-                            src={"/placeholder.svg"}
+                            src={producto.foto_url || "/placeholder.png"}
                             alt={producto.nombre}
                             fill
                             className="rounded-md object-cover"
@@ -42,7 +42,7 @@ export const ProductoCard: React.FC<ProductoCardProps> = ({producto, onViewDetai
                         Ver Detalles
                     </Button>
                     <Button onClick={() => onAddToCart(producto)}>
-                        <ShoppingCart className="mr-2 h-4 w-4"/>
+                        <ShoppingCart className="mr-2 h-4 w-4" />
                         Añadir
                     </Button>
                 </div>

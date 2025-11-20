@@ -1,6 +1,6 @@
-import React, {useState} from "react";
-import {Badge} from "@/components/ui/badge";
-import {Button} from "@/components/ui/button";
+import React, { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogContent,
@@ -8,10 +8,10 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import {Input} from "@/components/ui/input";
-import {Separator} from "@/components/ui/separator";
-import {Producto} from "@/types";
-import {Minus, Plus, ShoppingCart} from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { Producto } from "@/types";
+import { Minus, Plus, ShoppingCart } from "lucide-react";
 import Image from "next/image";
 
 interface ProductoDetailDialogProps {
@@ -22,11 +22,11 @@ interface ProductoDetailDialogProps {
 }
 
 export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
-                                                                              producto,
-                                                                              open,
-                                                                              onOpenChange,
-                                                                              onAddToCart,
-                                                                          }) => {
+    producto,
+    open,
+    onOpenChange,
+    onAddToCart,
+}) => {
     const [quantity, setQuantity] = useState(1);
 
     // Reset quantity when dialog opens or product changes
@@ -70,10 +70,10 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
             <DialogContent className="sm:max-w-4xl p-0 max-h-[90vh] overflow-y-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 bg-card text-card-foreground rounded-lg shadow-lg">
                     {/* Left Column: Image */}
-                    <div className="p-4 md:p-6 flex items-center justify-center bg-muted/20 rounded-l-lg">
+                    <div className="flex items-center justify-center bg-muted/20 rounded-l-lg">
                         <div className="relative aspect-square w-full max-w-md">
                             <Image
-                                src={"/placeholder.svg"}
+                                src={producto.foto_url || "/placeholder.png"}
                                 alt={producto.nombre}
                                 fill
                                 className="rounded-lg object-contain"
@@ -93,7 +93,7 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
                                 </p>
                             </DialogHeader>
 
-                            <Separator className="my-4"/>
+                            <Separator className="my-4" />
 
                             <div className="mb-4">
                                 <h4 className="font-semibold text-lg mb-2">Descripción:</h4>
@@ -102,7 +102,7 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
                                 </DialogDescription>
                             </div>
 
-                            <Separator className="my-4"/>
+                            <Separator className="my-4" />
 
                             <div className="flex items-center justify-between mb-4">
                                 <p className="text-4xl font-bold text-primary">
@@ -123,7 +123,7 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
                                     onClick={() => handleQuantityChange(-1)}
                                     disabled={quantity <= 1}
                                 >
-                                    <Minus className="h-4 w-4"/>
+                                    <Minus className="h-4 w-4" />
                                 </Button>
                                 <Input
                                     type="number"
@@ -139,11 +139,11 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
                                     onClick={() => handleQuantityChange(1)}
                                     disabled={quantity >= producto.stock}
                                 >
-                                    <Plus className="h-4 w-4"/>
+                                    <Plus className="h-4 w-4" />
                                 </Button>
                             </div>
                             <Button className="w-full" onClick={handleAddToCart} disabled={producto.stock === 0}>
-                                <ShoppingCart className="mr-2 h-4 w-4"/>
+                                <ShoppingCart className="mr-2 h-4 w-4" />
                                 Añadir al carrito
                             </Button>
                             <Button variant="outline" className="w-full" onClick={() => onOpenChange(false)}>

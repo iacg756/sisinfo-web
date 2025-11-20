@@ -1,11 +1,11 @@
 "use client";
 
 import React from 'react';
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/table';
-import {Detalle_Carrito} from '@/types';
-import {Button} from '@/components/ui/button';
-import {Input} from '@/components/ui/input';
-import {Trash2} from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Detalle_Carrito } from '@/types';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Trash2 } from 'lucide-react';
 import Image from "next/image";
 
 interface CarritoCartTableProps {
@@ -14,7 +14,7 @@ interface CarritoCartTableProps {
     removeFromCart: (detalleId: number) => void;
 }
 
-export function CarritoCartTable({cart, updateQuantity, removeFromCart}: CarritoCartTableProps) {
+export function CarritoCartTable({ cart, updateQuantity, removeFromCart }: CarritoCartTableProps) {
     return (
         <Table>
             <TableHeader>
@@ -39,7 +39,7 @@ export function CarritoCartTable({cart, updateQuantity, removeFromCart}: Carrito
                         <TableRow key={item.id}>
                             <TableCell>
                                 <Image
-                                    src={'/placeholder.png'}
+                                    src={item.producto.foto_url || "/placeholder.png"}
                                     alt={item.producto.nombre}
                                     width={60}
                                     height={60}
@@ -65,7 +65,7 @@ export function CarritoCartTable({cart, updateQuantity, removeFromCart}: Carrito
                             </TableCell>
                             <TableCell className="text-right">
                                 <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.id)}>
-                                    <Trash2 className="h-4 w-4 "/>
+                                    <Trash2 className="h-4 w-4 " />
                                 </Button>
                             </TableCell>
                         </TableRow>
