@@ -43,4 +43,5 @@ export * from './update-usuario.dto.type';
 export * from './update-venta-pos.dto.type';
 export * from './usuario.type';
 export * from './venta_pos.type';
+export * from './cloudinary-response.type';
 export * from './zona_geografica.type';

@@ -8,5 +8,6 @@ export interface CreateProductoDto {
   estado_disponibilidad: string;
   stock: number;
   umbral_minimo: number;
+  foto_url?: string;
 }
 
