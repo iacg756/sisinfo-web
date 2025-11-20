@@ -40,17 +40,15 @@ export default function CheckoutPage() {
                 {/* COLUMNA 2: MAPA (Centro) */}
                 <div className="md:col-span-6">
                     <h3 className="text-xl font-bold mb-4">Seleccionar ubicación</h3>
-                    <div className="h-[500px] w-full rounded-xl overflow-hidden border shadow-sm bg-slate-200 flex items-center justify-center">
-                        <p className="text-muted-foreground">Mapa temporalmente desactivado para depuración.</p>
-                    </div>
-                    {/* <div className="h-[500px] w-full rounded-xl overflow-hidden border shadow-sm">
+                    <div className="h-[500px] w-full rounded-xl overflow-hidden border shadow-sm">
+                         {/* Reutilizamos tu mapa existente */}
                          <LocationMap onLocationSelect={setLocation} />
                     </div>
                     {location && (
                         <p className="text-sm text-muted-foreground mt-2 text-center">
                             Ubicación seleccionada: {location.lat.toFixed(5)}, {location.lng.toFixed(5)}
                         </p>
-                    )} */}
+                    )}
                 </div>
 
                 {/* COLUMNA 3: RESUMEN (Extremo derecho) */}
