@@ -24,46 +24,44 @@ export default function CheckoutPage() {
 
     return (
         <div className="min-h-screen bg-background p-4 md:p-8">
-            <div className="max-w-[1600px] mx-auto">
-                <h1 className="text-3xl font-bold mb-8 text-foreground">Detalles para el envío</h1>
+            <h1 className="text-3xl font-bold mb-8 text-foreground text-center">Detalles para el envío</h1>
 
-                {/* LAYOUT DE 3 COLUMNAS */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-                    
-                    {/* COLUMNA 1: FORMULARIO (Extremo izquierdo) */}
-                    <div className="md:col-span-3">
-                        <CheckoutForm 
-                            formData={formData} 
-                            onChange={handleInputChange} 
-                        />
-                    </div>
-
-                    {/* COLUMNA 2: MAPA (Centro) */}
-                    <div className="md:col-span-6">
-                        <h3 className="text-xl font-bold mb-4">Seleccionar ubicación</h3>
-                        <div className="h-[500px] w-full rounded-xl overflow-hidden border shadow-sm">
-                             {/* Reutilizamos tu mapa existente */}
-                             <LocationMap onLocationSelect={setLocation} />
-                        </div>
-                        {location && (
-                            <p className="text-sm text-muted-foreground mt-2 text-center">
-                                Ubicación seleccionada: {location.lat.toFixed(5)}, {location.lng.toFixed(5)}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* COLUMNA 3: RESUMEN (Extremo derecho) */}
-                    <div className="md:col-span-3">
-                        <OrderSummary 
-                            items={cartItems}
-                            subtotal={subtotal}
-                            deliveryFee={deliveryFee}
-                            total={total}
-                            onPlaceOrder={handleSubmitOrder}
-                        />
-                    </div>
-
+            {/* LAYOUT DE 3 COLUMNAS */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+                
+                {/* COLUMNA 1: FORMULARIO (Extremo izquierdo) */}
+                <div className="md:col-span-3">
+                    <CheckoutForm 
+                        formData={formData} 
+                        onChange={handleInputChange} 
+                    />
                 </div>
+
+                {/* COLUMNA 2: MAPA (Centro) */}
+                <div className="md:col-span-6">
+                    <h3 className="text-xl font-bold mb-4">Seleccionar ubicación</h3>
+                    <div className="h-[500px] w-full rounded-xl overflow-hidden border shadow-sm">
+                         {/* Reutilizamos tu mapa existente */}
+                         <LocationMap onLocationSelect={setLocation} />
+                    </div>
+                    {location && (
+                        <p className="text-sm text-muted-foreground mt-2 text-center">
+                            Ubicación seleccionada: {location.lat.toFixed(5)}, {location.lng.toFixed(5)}
+                        </p>
+                    )}
+                </div>
+
+                {/* COLUMNA 3: RESUMEN (Extremo derecho) */}
+                <div className="md:col-span-3">
+                    <OrderSummary 
+                        items={cartItems}
+                        subtotal={subtotal}
+                        deliveryFee={deliveryFee}
+                        total={total}
+                        onPlaceOrder={handleSubmitOrder}
+                    />
+                </div>
+
             </div>
         </div>
     );
