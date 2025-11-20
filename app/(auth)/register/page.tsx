@@ -16,7 +16,7 @@ export default function RegisterPage() {
         nombre: "",
         ci: "",
         email: "",
-        telf: 0,
+        telefono: "",
         direccion: "",
         password: "",
     });
@@ -24,7 +24,7 @@ export default function RegisterPage() {
     const [passwordError, setPasswordError] = useState<string | null>(null);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.id === 'telf' ? parseInt(e.target.value) || 0 : e.target.value;
+        const value = e.target.value;
         setFormData({ ...formData, [e.target.id]: value });
     };
 
@@ -37,7 +37,6 @@ export default function RegisterPage() {
             setPasswordError("Las contraseñas no coinciden.");
             return;
         }
-
         await register(formData);
     };
 
@@ -81,8 +80,8 @@ export default function RegisterPage() {
                         <Input id="email" placeholder="email@example.com" type="email" value={formData.email} onChange={handleChange} disabled={loading} required />
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="telf">Teléfono</Label>
-                        <Input id="telf" placeholder="099123456" type="tel" value={formData.telf || ''} onChange={handleChange} disabled={loading} required />
+                        <Label htmlFor="telefono">Teléfono</Label>
+                        <Input id="telefono" placeholder="099123456" type="tel" value={formData.telefono} onChange={handleChange} disabled={loading} required />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="direccion">Dirección</Label>

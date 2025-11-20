@@ -1,31 +1,35 @@
 "use client"
 
 import * as React from "react"
-import {Bell, X} from "lucide-react"
+import { Bell, X } from "lucide-react"
 
-import {NavigationMenu, NavigationMenuItem, NavigationMenuList,} from "@/components/ui/navigation-menu"
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
-import {ModeToggle} from "@/components/layout/Header/ModeToggle"
-import {Button} from "@/components/ui/button"
-import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover"
-import {ScrollArea} from "@/components/ui/scroll-area"
+import { NavigationMenu, NavigationMenuItem, NavigationMenuList, } from "@/components/ui/navigation-menu"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { ModeToggle } from "@/components/layout/Header/ModeToggle"
+import { Button } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
-import {useIsMobile} from "@/hooks/use-mobile"
-import {useAlertas} from "@/features/alertas/hooks/useAlertas"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { useAlertas } from "@/features/alertas/hooks/useAlertas"
+import { useAuth } from "@/features/auth/hooks/useAuth"
 
-import {useCarrito} from "@/features/carrito/hooks/useCarrito";
+import { useCarrito } from "@/features/carrito/hooks/useCarrito";
 import Link from "next/link";
-import {ShoppingCart} from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 
 export function NavBar() {
     const isMobile = useIsMobile()
-    const {alertas, fetchAlertas, deleteAlerta} = useAlertas()
-    const {totalItems} = useCarrito();
+    const { alertas, fetchAlertas, deleteAlerta } = useAlertas()
+    const { totalItems } = useCarrito();
+    const { user, logout, isAuthenticated } = useAuth();
     const hasPendingNotifications = alertas.length > 0
 
     React.useEffect(() => {
-        fetchAlertas()
-    }, [fetchAlertas])
+        if (isAuthenticated) {
+            fetchAlertas()
+        }
+    }, [fetchAlertas, isAuthenticated])
 
     const handleDeleteNotification = async (id: number) => {
         try {
@@ -46,11 +50,11 @@ export function NavBar() {
                     </NavigationMenuList>
                 </NavigationMenu>
                 <div className="ml-auto flex items-center space-x-4">
-                    <ModeToggle/>
+                    <ModeToggle />
 
                     <Link href="/cliente/carrito" passHref>
                         <Button variant="ghost" size="icon" className="relative">
-                            <ShoppingCart className="h-5 w-5"/>
+                            <ShoppingCart className="h-5 w-5" />
                             {totalItems > 0 && (
                                 <span
                                     className="absolute top-0 right-0 h-5 w-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs">
@@ -63,9 +67,9 @@ export function NavBar() {
                     <Popover>
                         <PopoverTrigger asChild>
                             <Button variant="ghost" size="icon" className="relative">
-                                <Bell className="h-5 w-5"/>
+                                <Bell className="h-5 w-5" />
                                 {hasPendingNotifications && (
-                                    <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500"/>
+                                    <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500" />
                                 )}
                             </Button>
                         </PopoverTrigger>
@@ -82,14 +86,14 @@ export function NavBar() {
                                 {alertas.length === 0 ? (
                                     <div
                                         className="flex flex-col items-center justify-center py-8 text-center text-muted-foreground">
-                                        <Bell className="h-8 w-8 mb-2 opacity-50"/>
+                                        <Bell className="h-8 w-8 mb-2 opacity-50" />
                                         <p className="text-sm">No hay notificaciones</p>
                                     </div>
                                 ) : (
                                     <div className="divide-y">
                                         {alertas.map((alerta) => (
                                             <div key={alerta.alerta_Id}
-                                                 className="flex items-start gap-3 p-4 hover:bg-accent transition-colors">
+                                                className="flex items-start gap-3 p-4 hover:bg-accent transition-colors">
                                                 <div className="flex-1 space-y-1">
                                                     <p className="text-sm font-medium leading-none">
                                                         {alerta.titulo}
@@ -104,7 +108,7 @@ export function NavBar() {
                                                     className="h-8 w-8 shrink-0"
                                                     onClick={() => handleDeleteNotification(alerta.alerta_Id)}
                                                 >
-                                                    <X className="h-4 w-4"/>
+                                                    <X className="h-4 w-4" />
                                                 </Button>
                                             </div>
                                         ))}
@@ -114,10 +118,21 @@ export function NavBar() {
                         </PopoverContent>
                     </Popover>
 
-                    <Avatar>
-                        <AvatarImage src="https://github.com/shadcn.png"/>
-                        <AvatarFallback>CN</AvatarFallback>
-                    </Avatar>
+                    {isAuthenticated ? (
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium hidden md:block">{user?.nombre}</span>
+                            <Button variant="ghost" size="icon" onClick={() => logout()} title="Cerrar Sesión">
+                                <Avatar>
+                                    <AvatarImage src={`https://ui-avatars.com/api/?name=${user?.nombre}&background=random`} />
+                                    <AvatarFallback>{user?.nombre?.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                            </Button>
+                        </div>
+                    ) : (
+                        <Link href="/login">
+                            <Button>Iniciar Sesión</Button>
+                        </Link>
+                    )}
                 </div>
             </div>
         </div>
