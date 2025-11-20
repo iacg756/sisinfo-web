@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { carritoService } from '@/features/carrito/services/carrito.service';
 import { pedidoFisicoService } from '@/features/recoger/services/pedido-fisico.service';
-import { cuponService } from '@/features/cupon_descuento/services/cupon.service';
+//import { cuponService } from '@/features/cupon_descuento/services/cupon.service';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import type { CreatePedidoDto, Pedido } from '@/types';
 import { useToast } from '@/hooks/use-toast';
