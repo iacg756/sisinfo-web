@@ -15,7 +15,7 @@ export const LocationMap: React.FC<LocationMapProps> = ({ onLocationSelect }) =>
   return (
     <div className="w-full h-full rounded-xl overflow-hidden border shadow-sm relative bg-slate-100 group">
       {/* Contenedor del mapa */}
-      <div ref={mapContainer} className="w-full" style={{ height: '400px', width: '100%' }} />
+      <div ref={mapContainer} className="w-full" style={{ height: '100%', width: '100%' }} />
       
       {/* Botón Eliminar */}
       {hasMarker && (
