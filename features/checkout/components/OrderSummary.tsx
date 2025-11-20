@@ -50,7 +50,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
                 </div>
                 <div className="flex justify-between">
                     <span className="text-muted-foreground">Delivery</span>
-                    <span>{deliveryFee > 0 ? `${deliveryFee.toFixed(2)} Bs.` : 'Gratis'}</span>
+                    <span>{deliveryFee > 0 ? `${deliveryFee.toFixed(2)} Bs.` : '-'}</span>
                 </div>
             </div>
 
