@@ -22,7 +22,6 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
         <div className="bg-card text-card-foreground rounded-xl border shadow-sm p-6 sticky top-4">
             <div className="flex justify-between items-center mb-4">
                 <h3 className="font-semibold text-lg">Resumen de la orden</h3>
-                <button className="text-xs text-muted-foreground hover:underline">Editar carrito</button>
             </div>
 
             <div className="mb-4">
@@ -53,10 +52,6 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
                 <div className="flex justify-between">
                     <span className="text-muted-foreground">Delivery</span>
                     <span>{deliveryFee > 0 ? `${deliveryFee.toFixed(2)} Bs.` : 'Gratis'}</span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground">Impuestos</span>
-                    <span>0 Bs.</span>
                 </div>
             </div>
 
