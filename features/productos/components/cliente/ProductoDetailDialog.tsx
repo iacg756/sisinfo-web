@@ -19,6 +19,7 @@ interface ProductoDetailDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onAddToCart: (producto: Producto, quantity: number) => void;
+    isAuthenticated: boolean;
 }
 
 export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
@@ -26,6 +27,7 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
     open,
     onOpenChange,
     onAddToCart,
+    isAuthenticated,
 }) => {
     const [quantity, setQuantity] = useState(1);
 
@@ -148,10 +150,21 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
                                     <Plus className="h-4 w-4" />
                                 </Button>
                             </div>
-                            <Button className="w-full" onClick={handleAddToCart} disabled={producto.stock === 0}>
-                                <ShoppingCart className="mr-2 h-4 w-4" />
-                                Añadir al carrito
-                            </Button>
+                            {isAuthenticated ? (
+                                <Button className="w-full" onClick={handleAddToCart} disabled={producto.stock === 0}>
+                                    <ShoppingCart className="mr-2 h-4 w-4" />
+                                    Añadir al carrito
+                                </Button>
+                            ) : (
+                                <div className="text-center p-4 border border-dashed rounded-md">
+                                    <p className="text-sm text-muted-foreground mb-2">
+                                        Inicia sesión para añadir productos al carrito
+                                    </p>
+                                    <Button variant="secondary" className="w-full" onClick={() => window.location.href = '/login'}>
+                                        Iniciar sesión
+                                    </Button>
+                                </div>
+                            )}
                             <Button variant="outline" className="w-full" onClick={() => onOpenChange(false)}>
                                 Cerrar
                             </Button>

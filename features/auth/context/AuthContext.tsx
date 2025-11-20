@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const response = await authService.login(data);
             setUser(response.usuario);
             localStorage.setItem('user', JSON.stringify(response.usuario));
-            router.push('/');
+            router.push('/cliente');
         } catch (err: any) {
             setError(err.response?.data?.message || "Error al iniciar sesión");
         } finally {

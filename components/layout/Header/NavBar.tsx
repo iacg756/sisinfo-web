@@ -45,7 +45,7 @@ export function NavBar() {
                 <NavigationMenu viewport={isMobile}>
                     <NavigationMenuList>
                         <NavigationMenuItem>
-                            Mercado Lite
+                            <Link href="/">Mercado Lite</Link>
                         </NavigationMenuItem>
                     </NavigationMenuList>
                 </NavigationMenu>

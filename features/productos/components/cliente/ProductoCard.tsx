@@ -15,9 +15,10 @@ interface ProductoCardProps {
     producto: Producto;
     onViewDetails: (producto: Producto) => void;
     onAddToCart: (producto: Producto) => void;
+    isAuthenticated: boolean;
 }
 
-export const ProductoCard: React.FC<ProductoCardProps> = ({ producto, onViewDetails, onAddToCart }) => {
+export const ProductoCard: React.FC<ProductoCardProps> = ({ producto, onViewDetails, onAddToCart, isAuthenticated }) => {
     return (
         <Card className="flex flex-col overflow-hidden">
             <CardHeader>
@@ -47,9 +48,13 @@ export const ProductoCard: React.FC<ProductoCardProps> = ({ producto, onViewDeta
                     <Button variant="outline" onClick={() => onViewDetails(producto)}>
                         Ver Detalles
                     </Button>
-                    <Button onClick={() => onAddToCart(producto)}>
+                    <Button
+                        onClick={() => onAddToCart(producto)}
+                        disabled={!isAuthenticated}
+                        title={!isAuthenticated ? "Inicia sesión para comprar" : ""}
+                    >
                         <ShoppingCart className="mr-2 h-4 w-4" />
-                        Añadir
+                        {isAuthenticated ? "Añadir" : "Inicia sesión"}
                     </Button>
                 </div>
             </CardFooter>
