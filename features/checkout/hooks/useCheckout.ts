@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { useCarrito } from "@/features/carrito/hooks/useCarrito";
 
-// Simulamos tipos de datos
+// Aligning CartItem with Detalle_Carrito for OrderSummary compatibility
 export interface CartItem {
     id: string;
     name: string;
@@ -11,6 +12,19 @@ export interface CartItem {
 }
 
 export const useCheckout = () => {
+    // Integrate useCarrito hook
+    const { detallesCarrito, subtotal: cartSubtotal } = useCarrito();
+
+    // Transform detallesCarrito to CartItem[] for OrderSummary compatibility
+    const processedCartItems: CartItem[] = useMemo(() => {
+        return detallesCarrito.map(detalle => ({
+            id: String(detalle.producto.id), // Assuming product id is suitable for unique key
+            name: detalle.producto.nombre,
+            qty: detalle.cantidad,
+            price: detalle.producto.precio,
+        }));
+    }, [detallesCarrito]);
+
     // 1. Estado del Formulario
     const [formData, setFormData] = useState({
         address: "",
@@ -27,18 +41,10 @@ export const useCheckout = () => {
     // 2. Estado del Mapa
     const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
 
-    // 3. Datos del Carrito (MOCK - Esto debería venir de tu Context de Carrito real)
-    const cartItems: CartItem[] = [
-        { id: '1', name: 'Pasta dental', qty: 1, price: 15 },
-        { id: '2', name: 'Fideos', qty: 2, price: 12 },
-        { id: '3', name: 'Coca cola', qty: 1, price: 12 },
-        { id: '4', name: 'Galletas', qty: 2, price: 8 },
-    ];
-
     // Cálculos
-    const subtotal = cartItems.reduce((acc, item) => acc + (item.price * item.qty), 0);
-    const deliveryFee = 10; // Costo fijo de ejemplo
-    const total = subtotal + deliveryFee;
+    // Use subtotal from useCarrito, add deliveryFee
+    const deliveryFee = 10; // Costo fijo de ejemplo, podría venir de una configuración o API
+    const total = cartSubtotal + deliveryFee;
 
     // Handlers
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -59,7 +65,9 @@ export const useCheckout = () => {
         console.log("ORDEN ENVIADA:", {
             ...formData,
             location,
-            items: cartItems,
+            items: processedCartItems, // Use real cart items
+            subtotal: cartSubtotal,
+            deliveryFee,
             total
         });
         alert("¡Pedido realizado con éxito!");
@@ -70,8 +78,8 @@ export const useCheckout = () => {
         handleInputChange,
         location,
         setLocation,
-        cartItems,
-        subtotal,
+        cartItems: processedCartItems, // Provide processed cart items
+        subtotal: cartSubtotal, // Provide subtotal from useCarrito
         deliveryFee,
         total,
         handleSubmitOrder
