@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Detalle_Carrito } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Trash2 } from 'lucide-react';
+import { ImageIcon, Trash2 } from 'lucide-react';
 import Image from "next/image";
 
 interface CarritoCartTableProps {
@@ -38,13 +38,19 @@ export function CarritoCartTable({ cart, updateQuantity, removeFromCart }: Carri
                     cart.map((item) => (
                         <TableRow key={item.id}>
                             <TableCell>
-                                <Image
-                                    src={item.producto.foto_url || "/placeholder.png"}
-                                    alt={item.producto.nombre}
-                                    width={60}
-                                    height={60}
-                                    className="rounded-md object-cover"
-                                />
+                                {item.producto.foto_url ? (
+                                    <Image
+                                        src={item.producto.foto_url}
+                                        alt={item.producto.nombre}
+                                        width={80}
+                                        height={80}
+                                        className="rounded-md object-cover border"
+                                    />
+                                ) : (
+                                    <div className="w-20 h-20 rounded-md border bg-muted flex items-center justify-center">
+                                        <ImageIcon className="h-1/3 w-1/3 text-muted-foreground" />
+                                    </div>
+                                )}
                             </TableCell>
                             <TableCell className="font-medium">{item.producto.nombre}</TableCell>
                             <TableCell>

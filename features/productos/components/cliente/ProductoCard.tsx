@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Producto } from "@/types";
-import { ShoppingCart } from "lucide-react";
+import { ImageIcon, ShoppingCart } from "lucide-react";
 
 interface ProductoCardProps {
     producto: Producto;
@@ -26,12 +26,18 @@ export const ProductoCard: React.FC<ProductoCardProps> = ({ producto, onViewDeta
             <CardContent>
                 <div className="border rounded-lg p-2">
                     <div className="relative aspect-square">
-                        <Image
-                            src={producto.foto_url || "/placeholder.png"}
-                            alt={producto.nombre}
-                            fill
-                            className="rounded-md object-cover"
-                        />
+                        {producto.foto_url ? (
+                            <Image
+                                src={producto.foto_url}
+                                alt={producto.nombre}
+                                fill
+                                className="rounded-md object-cover border"
+                            />
+                        ) : (
+                            <div className="w-full h-full rounded-md border bg-muted flex items-center justify-center">
+                                <ImageIcon className="text-muted-foreground h-1/3 w-1/3" />
+                            </div>
+                        )}
                     </div>
                 </div>
             </CardContent>

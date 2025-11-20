@@ -11,7 +11,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Producto } from "@/types";
-import { Minus, Plus, ShoppingCart } from "lucide-react";
+import { ImageIcon, Minus, Plus, ShoppingCart } from "lucide-react";
 import Image from "next/image";
 
 interface ProductoDetailDialogProps {
@@ -72,12 +72,18 @@ export const ProductoDetailDialog: React.FC<ProductoDetailDialogProps> = ({
                     {/* Left Column: Image */}
                     <div className="flex items-center justify-center bg-muted/20 rounded-l-lg">
                         <div className="relative aspect-square w-full max-w-md">
-                            <Image
-                                src={producto.foto_url || "/placeholder.png"}
-                                alt={producto.nombre}
-                                fill
-                                className="rounded-lg object-contain"
-                            />
+                            {producto.foto_url ? (
+                                <Image
+                                    src={producto.foto_url}
+                                    alt={producto.nombre}
+                                    fill
+                                    className="rounded-md object-cover border"
+                                />
+                            ) : (
+                                <div className="w-full h-full rounded-md flex items-center justify-center">
+                                    <ImageIcon className="text-muted-foreground h-1/3 w-1/3" />
+                                </div>
+                            )}
                         </div>
                     </div>
 

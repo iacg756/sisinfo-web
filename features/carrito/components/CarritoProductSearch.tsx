@@ -8,6 +8,7 @@ import { Producto, PaginatedResponse } from '@/types';
 import Image from "next/image";
 
 import { Button } from '@/components/ui/button';
+import { ImageIcon } from 'lucide-react';
 
 interface CarritoProductSearchProps {
     searchProducts: (query: string, page?: number, append?: boolean) => void;
@@ -58,13 +59,19 @@ export function CarritoProductSearch({
                                 className="flex items-center justify-between cursor-pointer"
                             >
                                 <div className="flex items-center gap-4">
-                                    <Image
-                                        src={producto.foto_url || "/placeholder.png"}
-                                        alt={producto.nombre}
-                                        width={40}
-                                        height={40}
-                                        className="rounded-md object-cover"
-                                    />
+                                    {producto.foto_url ? (
+                                        <Image
+                                            src={producto.foto_url}
+                                            alt={producto.nombre}
+                                            width={60}
+                                            height={60}
+                                            className="rounded-md object-cover border"
+                                        />
+                                    ) : (
+                                        <div className="w-15 h-15 rounded-md border bg-muted flex items-center justify-center">
+                                            <ImageIcon className="text-muted-foreground h-1/3 w-1/3" />
+                                        </div>
+                                    )}
                                     <div>
                                         <div className="font-medium">{producto.nombre}</div>
                                         <div className="text-sm text-muted-foreground">Stock: {producto.stock}</div>
