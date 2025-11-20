@@ -1,25 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-
-const openStreetMapStyle = {
-    version: 8,
-    sources: {
-        osm: {
-            type: 'raster',
-            tiles: ['https://a.tile.openstreetmap.org/{z}/{x}/{y}.png'],
-            tileSize: 256,
-            attribution: '&copy; OpenStreetMap Contributors',
-        },
-    },
-    layers: [
-        {
-            id: 'osm',
-            type: 'raster',
-            source: 'osm',
-        },
-    ],
-};
+import { mapService } from '@/features/checkout/services/map.service';
 
 export interface Location {
     lat: number;
@@ -92,7 +74,7 @@ export const useLocationMap = ({ onLocationSelect }: UseLocationMapProps) => {
 
         map.current = new maplibregl.Map({
             container: mapContainer.current,
-            style: openStreetMapStyle, // Usamos el objeto de estilo
+            style: mapService.getOpenStreetMapStyle(), // Usamos el servicio
             center: [initialLng, initialLat],
             zoom: initialZoom
         });
