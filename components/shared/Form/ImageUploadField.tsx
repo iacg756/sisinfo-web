@@ -13,6 +13,7 @@ interface ImageUploadFieldProps {
     value?: string;
     onChange: (url: string) => void;
     disabled?: boolean;
+    folder?: string;
 }
 
 export function ImageUploadField({
@@ -21,6 +22,7 @@ export function ImageUploadField({
     value,
     onChange,
     disabled,
+    folder,
 }: ImageUploadFieldProps) {
     const { upload, isLoading } = useImageUpload();
     const [previewUrl, setPreviewUrl] = useState<string | undefined>(value);
@@ -30,7 +32,7 @@ export function ImageUploadField({
         if (!file) return;
 
         try {
-            const result = await upload(file);
+            const result = await upload(file, folder);
             const cloudinaryUrl = result.secure_url;
             onChange(cloudinaryUrl);
             setPreviewUrl(cloudinaryUrl);

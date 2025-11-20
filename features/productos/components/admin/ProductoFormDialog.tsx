@@ -152,7 +152,7 @@ export function ProductoFormDialog({
             onCancel={() => onOpenChange(false)}
             submitDisabled={isFormInvalid()}
         >
-            <ImageUploadField id="foto_url" label="Imagen" value={formData.foto_url} onChange={handleImageUpload} disabled={loading} />
+            <ImageUploadField id="foto_url" label="Imagen" value={formData.foto_url} onChange={handleImageUpload} disabled={loading} folder="mercado-lite/productos" />
             <FormInput id="codigo" label="Código" value={formData.codigo} onChange={handleChange} placeholder="Ej. 111222333" disabled={loading} />
             <FormInput id="nombre" label="Nombre" value={formData.nombre} onChange={handleChange} placeholder="Ej. Laptop" disabled={loading} />
             <FormTextarea id="descripcion" label="Descripción" value={formData.descripcion} onChange={handleChange} placeholder="Ej. Laptop de alto rendimiento" disabled={loading} />

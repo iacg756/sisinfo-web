@@ -7,11 +7,11 @@ export function useImageUpload() {
     const [error, setError] = useState<Error | null>(null);
     const [data, setData] = useState<CloudinaryResponse | null>(null);
 
-    const upload = async (file: File) => {
+    const upload = async (file: File, folder?: string) => {
         setIsLoading(true);
         setError(null);
         try {
-            const result = await imagesService.upload(file);
+            const result = await imagesService.upload(file, folder);
             setData(result);
             return result;
         } catch (err) {

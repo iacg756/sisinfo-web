@@ -7,9 +7,12 @@ class ImagesService extends BaseService {
         super('/images');
     }
 
-    async upload(file: File): Promise<CloudinaryResponse> {
+    async upload(file: File, folder?: string): Promise<CloudinaryResponse> {
         const formData = new FormData();
         formData.append('file', file);
+        if (folder) {
+            formData.append('folder', folder);
+        }
 
         const response = await apiClient.post<CloudinaryResponse>(
             `${this.baseUrl}/upload`,
