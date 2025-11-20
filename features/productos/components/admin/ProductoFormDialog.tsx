@@ -134,7 +134,8 @@ export function ProductoFormDialog({
                 parseInt(umbral_minimo) === initialData?.umbral_minimo &&
                 formData.estado_disponibilidad === initialData?.estado_disponibilidad &&
                 categoriaId === initialData?.categoria.id &&
-                proveedorId === initialData?.proveedor.id
+                proveedorId === initialData?.proveedor.id &&
+                (formData.foto_url || "") === (initialData?.foto_url || "")
             );
         }
         return false;
