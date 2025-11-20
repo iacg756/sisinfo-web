@@ -25,7 +25,6 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
             </div>
 
             <div className="mb-4">
-                <p className="font-bold text-sm mb-2">Pedido #{Math.floor(Math.random() * 1000)}</p>
                 <div className="space-y-2 max-h-[200px] overflow-y-auto pr-2">
                     {items.map((item) => (
                         <div key={item.id} className="flex justify-between text-sm">
