@@ -42,9 +42,9 @@ export const useCheckout = () => {
     const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
 
     // Cálculos
-    // Use subtotal from useCarrito, add deliveryFee
-    const deliveryFee = 10; // Costo fijo de ejemplo, podría venir de una configuración o API
-    const total = cartSubtotal + deliveryFee;
+    // Use subtotal from useCarrito, without adding deliveryFee
+    const deliveryFee = 0; // Se ha eliminado el costo de envío por ahora
+    const total = cartSubtotal; // El total es solo el subtotal del carrito por ahora
 
     // Handlers
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
