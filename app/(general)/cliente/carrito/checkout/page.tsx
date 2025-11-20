@@ -30,16 +30,16 @@ export default function CheckoutPage() {
                 {/* LAYOUT DE 3 COLUMNAS */}
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
                     
-                    {/* COLUMNA 1: FORMULARIO (Ocupa 4 de 12 espacios en pantallas medianas y grandes) */}
-                    <div className="md:col-span-4">
+                    {/* COLUMNA 1: FORMULARIO (Extremo izquierdo) */}
+                    <div className="md:col-span-3">
                         <CheckoutForm 
                             formData={formData} 
                             onChange={handleInputChange} 
                         />
                     </div>
 
-                    {/* COLUMNA 2: MAPA (Ocupa 5 de 12 espacios en pantallas medianas y grandes) */}
-                    <div className="md:col-span-5">
+                    {/* COLUMNA 2: MAPA (Centro) */}
+                    <div className="md:col-span-6">
                         <h3 className="text-xl font-bold mb-4">Seleccionar ubicación</h3>
                         <div className="h-[500px] w-full rounded-xl overflow-hidden border shadow-sm">
                              {/* Reutilizamos tu mapa existente */}
@@ -52,7 +52,7 @@ export default function CheckoutPage() {
                         )}
                     </div>
 
-                    {/* COLUMNA 3: RESUMEN (Ocupa 3 de 12 espacios en pantallas medianas y grandes) */}
+                    {/* COLUMNA 3: RESUMEN (Extremo derecho) */}
                     <div className="md:col-span-3">
                         <OrderSummary 
                             items={cartItems}
