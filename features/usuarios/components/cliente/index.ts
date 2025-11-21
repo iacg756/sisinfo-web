@@ -1,1 +1,0 @@
-export { EditPerfilClienteForm } from "./EditPerfilClienteForm";

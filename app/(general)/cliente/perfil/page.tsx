@@ -3,7 +3,7 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { usePerfilCliente } from "@/features/usuarios/hooks/usePerfilCliente";
-import { EditPerfilClienteForm } from "@/features/usuarios/components/cliente";
+import { EditPerfilClienteForm } from "@/features/usuarios/components/cliente/EditPerfilClienteForm";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import Link from "next/link";
