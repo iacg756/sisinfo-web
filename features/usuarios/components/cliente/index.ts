@@ -1,0 +1,1 @@
+export { EditPerfilClienteForm } from "./EditPerfilClienteForm";
