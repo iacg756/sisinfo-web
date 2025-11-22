@@ -1,20 +1,21 @@
 "use client";
 
 import React from 'react';
+import { format } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Calendar, Clock } from 'lucide-react';
+import { Calendar as CalendarIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+import { Input } from '@/components/ui/input';
 
 interface SelectorProgramacionProps {
   fechaEntrega: string | undefined;
   horaEntrega: string | undefined;
   onFechaChange: (fecha: string) => void;
   onHoraChange: (hora: string) => void;
-  onHorariosSolicitados: (fecha: string) => void;
-  horariosDisponibles: string[];
-  cargandoHorarios?: boolean;
 }
 
 export function SelectorProgramacion({
@@ -22,23 +23,23 @@ export function SelectorProgramacion({
   horaEntrega,
   onFechaChange,
   onHoraChange,
-  onHorariosSolicitados,
-  horariosDisponibles,
-  cargandoHorarios = false
 }: SelectorProgramacionProps) {
-  const fechaMinima = new Date().toISOString().split('T')[0];
-  const fechaMaxima = new Date();
-  fechaMaxima.setDate(fechaMaxima.getDate() + 7);
-  const fechaMaximaStr = fechaMaxima.toISOString().split('T')[0];
+  const [open, setOpen] = React.useState(false);
+  const date = fechaEntrega ? new Date(fechaEntrega + "T00:00:00") : undefined;
 
-  const handleFechaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fecha = e.target.value;
-    onFechaChange(fecha);
-    
-    if (fecha) {
-      onHorariosSolicitados(fecha);
+  const handleDateSelect = (selectedDate: Date | undefined) => {
+    setOpen(false);
+    if (selectedDate) {
+      const formattedDate = selectedDate.toISOString().split('T')[0];
+      onFechaChange(formattedDate);
     }
   };
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0); 
+  const next7days = new Date();
+  next7days.setDate(today.getDate() + 7);
+  next7days.setHours(23, 59, 59, 999);
 
   return (
     <Card>
@@ -54,19 +55,33 @@ export function SelectorProgramacion({
             <Label htmlFor="fecha-entrega" className="text-sm font-medium">
               Fecha de entrega *
             </Label>
-            <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="fecha-entrega"
-                type="date"
-                value={fechaEntrega || ''}
-                onChange={handleFechaChange}
-                min={fechaMinima}
-                max={fechaMaximaStr}
-                required
-                className="pl-10"
-              />
-            </div>
+            <Popover open={open} onOpenChange={setOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant={"outline"}
+                  id="date-picker"
+                  className={cn(
+                    "w-full justify-start text-left font-normal",
+                    !date && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {date ? format(date, "PPP") : <span>Seleccione una fecha</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={date}
+                  onSelect={handleDateSelect}
+                  disabled={{ before: today, after: next7days }}
+                  initialFocus
+                  captionLayout="dropdown"
+                  fromDate={today}
+                  toDate={next7days}
+                />
+              </PopoverContent>
+            </Popover>
             <p className="text-xs text-muted-foreground">
               Selecciona una fecha dentro de los próximos 7 días
             </p>
@@ -74,42 +89,18 @@ export function SelectorProgramacion({
 
           {/* Selector de Hora */}
           <div className="space-y-2">
-            <Label htmlFor="hora-entrega" className="text-sm font-medium">
+            <Label htmlFor="time-picker" className="text-sm font-medium">
               Hora de entrega *
             </Label>
-            <div className="relative">
-              <Clock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Select 
-                value={horaEntrega || ''} 
-                onValueChange={onHoraChange} 
-                disabled={!fechaEntrega || cargandoHorarios}
-              >
-                <SelectTrigger className="pl-10">
-                  <SelectValue 
-                    placeholder={
-                      cargandoHorarios 
-                        ? "Cargando horarios..." 
-                        : fechaEntrega 
-                        ? "Selecciona hora" 
-                        : "Primero selecciona fecha"
-                    } 
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  {horariosDisponibles.length > 0 ? (
-                    horariosDisponibles.map((horario) => (
-                      <SelectItem key={horario} value={horario}>
-                        {horario}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <div className="px-2 py-1.5 text-sm text-muted-foreground text-center">
-                      {fechaEntrega ? "No hay horarios disponibles" : "Selecciona una fecha primero"}
-                    </div>
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
+            <Input
+              id="time-picker"
+              type="time"
+              value={horaEntrega}
+              onChange={(e) => onHoraChange(e.target.value)}
+              disabled={!fechaEntrega}
+              step="1"
+              className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+            />
             <p className="text-xs text-muted-foreground">
               Horario de retiro en tienda
             </p>
@@ -118,9 +109,9 @@ export function SelectorProgramacion({
 
         {/* Confirmación de programación - más discreta */}
         {fechaEntrega && horaEntrega && (
-          <div className="p-2 bg-gray-50 border border-gray-200 rounded">
-            <p className="text-sm text-gray-700">
-              Programado para: <strong>{new Date(fechaEntrega).toLocaleDateString()}</strong> a las <strong>{horaEntrega}</strong>
+          <div>
+            <p className="text-sm font-medium">
+              Programado para: <strong>{format(new Date(fechaEntrega + "T00:00:00"), "PPP")}</strong> a las <strong>{horaEntrega}</strong>
             </p>
           </div>
         )}

@@ -1,8 +1,7 @@
 "use client";
 
-import React, {useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card';
-import {Input} from '@/components/ui/input';
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/components/ui/select';
 import {Button} from '@/components/ui/button';
 import {usePedidoFisico} from '@/features/recoger/hooks/usePedidoFisico';
@@ -22,11 +21,8 @@ export function PedidoFisicoForm() {
     loading, 
     submitting, 
     submitPedido, 
-    existingPedido, 
     checkCupon,
     requiereProgramacion,
-    horariosDisponibles,
-    cargarHorariosDisponibles,
     userData,
     isAuthenticated
   } = usePedidoFisico();
@@ -37,17 +33,16 @@ export function PedidoFisicoForm() {
   const [cupon, setCupon] = useState<string>('');
   const [cuponPreview, setCuponPreview] = useState<{discount:number; newTotal:number; cupon:any} | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [cargandoHorarios, setCargandoHorarios] = useState(false);
 
   const totalNumber = useMemo(() => Number(total ?? 0), [total]);
   const totalConDescuento = useMemo(() => cuponPreview?.newTotal ?? totalNumber, [cuponPreview, totalNumber]);
   const descuento = useMemo(() => cuponPreview?.discount ?? 0, [cuponPreview]);
 
-  const handleCargarHorarios = async (fecha: string) => {
-    setCargandoHorarios(true);
-    await cargarHorariosDisponibles(fecha);
-    setCargandoHorarios(false);
-  };
+  useEffect(() => {
+    if (fechaEntrega) {
+      setHoraEntrega(undefined); // Resetear hora al cambiar fecha
+    }
+  }, [fechaEntrega]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,20 +102,6 @@ export function PedidoFisicoForm() {
 
   if (loading) return <p>Cargando datos...</p>;
 
-  if (existingPedido) {
-    return (
-      <PedidoInfoCard
-        clienteId={userData?.id || 0}
-        clienteNombre={userData?.nombre || 'Usuario'}
-        estado={existingPedido.estado}
-        total={existingPedido.total}
-        tipoEntrega={existingPedido.tipoEntrega}
-        metodoPago={existingPedido.metodoPago}
-        fechaProgramada={existingPedido.fecha_entrega_programada}
-      />
-    );
-  }
-
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -133,12 +114,10 @@ export function PedidoFisicoForm() {
           
           <PedidoInfoCard
             clienteId={userData?.id || 0}
-            clienteNombre={userData?.nombre || 'Usuario'}
             estado="pendiente"
             total={totalNumber}
             tipoEntrega="retiro_tienda"
             metodoPago={metodoPago}
-            requiereProgramacion={requiereProgramacion}
           />
         </div>
 
@@ -151,9 +130,6 @@ export function PedidoFisicoForm() {
               horaEntrega={horaEntrega}
               onFechaChange={setFechaEntrega}
               onHoraChange={setHoraEntrega}
-              onHorariosSolicitados={handleCargarHorarios}
-              horariosDisponibles={horariosDisponibles.find(h => h.fecha === fechaEntrega)?.horarios || []}
-              cargandoHorarios={cargandoHorarios}
             />
           )}
 
@@ -174,16 +150,6 @@ export function PedidoFisicoForm() {
                   </SelectContent>
                 </Select>
               </div>
-
-              {/* Mensaje informativo sobre programación */}
-              {requiereProgramacion && !fechaEntrega && (
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-md">
-                  <p className="text-sm text-amber-800">
-                    ⚠️ Para completar tu pedido de <strong>{totalNumber.toFixed(2)} Bs</strong>, 
-                    debes programar fecha y hora de retiro arriba.
-                  </p>
-                </div>
-              )}
 
               <div>
                 <label className="text-sm font-medium">Cupón (opcional)</label>

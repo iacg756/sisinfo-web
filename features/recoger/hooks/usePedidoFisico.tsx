@@ -1,17 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { carritoService } from '@/features/carrito/services/carrito.service';
 import { pedidoFisicoService } from '@/features/recoger/services/pedido-fisico.service';
-//import { cuponService } from '@/features/cupon_descuento/services/cupon.service';
+import { cuponService } from '@/features/recoger/services/cupon.service';
 import { useAuth } from '@/features/auth/context/AuthContext';
-import type { CreatePedidoDto, Pedido } from '@/types';
+import type { CreatePedidoDto } from '@/types';
 import { useToast } from '@/hooks/use-toast';
-
-interface HorarioDisponible {
-  fecha: string;
-  horarios: string[];
-}
 
 interface UserData {
   id: number;
@@ -26,11 +22,10 @@ export function usePedidoFisico() {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [total, setTotal] = useState<number>(0);
-  const [existingPedido, setExistingPedido] = useState<Pedido | null>(null);
-  const [horariosDisponibles, setHorariosDisponibles] = useState<HorarioDisponible[]>([]);
   const [userData, setUserData] = useState<UserData | null>(null);
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
+  const router = useRouter();
 
   const requiereProgramacion = useMemo(() => total > 500, [total]);
 
@@ -41,7 +36,9 @@ export function usePedidoFisico() {
         id: user.id,
         nombre: user.nombre || 'Usuario',
         email: user.email,
-        // Solo incluimos los campos que realmente existen
+        ci: user.ci,
+        telefono: user.telefono,
+        direccion: user.direccion,
       });
     }
   }, [user, isAuthenticated]);
@@ -70,25 +67,6 @@ export function usePedidoFisico() {
     console.log('ℹ️  Carga de pedido existente deshabilitada temporalmente');
   }, []);
 
-  const cargarHorariosDisponibles = useCallback(async (fecha: string) => {
-    if (!isAuthenticated) return [];
-    
-    try {
-      const horarios = await pedidoFisicoService.getHorariosDisponibles(fecha);
-      setHorariosDisponibles(prev => {
-        const existente = prev.find(h => h.fecha === fecha);
-        if (existente) {
-          return prev.map(h => h.fecha === fecha ? { ...h, horarios } : h);
-        }
-        return [...prev, { fecha, horarios }];
-      });
-      return horarios;
-    } catch (err) {
-      console.error('Error cargando horarios', err);
-      return [];
-    }
-  }, [isAuthenticated]);
-
   useEffect(() => {
     if (isAuthenticated) {
       loadCartTotal();
@@ -109,7 +87,7 @@ export function usePedidoFisico() {
       }
 
       const body: CreatePedidoDto = {
-        cliente_id: userData?.id || 0, // Usar el ID del usuario autenticado
+          cliente_id: userData?.id ?? user?.id ?? 0, // Usar el ID del usuario autenticado
         tipo_entrega: 'retiro_tienda',
         metodo_pago: payload.metodo_pago,
         total: payload.total,
@@ -120,7 +98,6 @@ export function usePedidoFisico() {
       };
 
       const created = await pedidoFisicoService.createPedido(body);
-      setExistingPedido(created);
       
       toast({
         title: 'Pedido creado',
@@ -128,6 +105,7 @@ export function usePedidoFisico() {
           ? `Tu pedido fue programado para el ${new Date(payload.fecha_entrega_programada).toLocaleDateString()}`
           : 'Tu pedido fue creado correctamente'
       });
+      router.push('/cliente');
       return created;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'No se pudo crear el pedido';
@@ -140,17 +118,21 @@ export function usePedidoFisico() {
     } finally {
       setSubmitting(false);
     }
-  }, [requiereProgramacion, toast, isAuthenticated, userData]);
+  }, [requiereProgramacion, toast, isAuthenticated, userData, router]);
 
   const checkCupon = useCallback(async (codigo: string) => {
     if (!codigo || !isAuthenticated) return null;
     try {
       const res = await cuponService.aplicarCupon(codigo, total);
       if (!res) return null;
+
+      const descuento = res.descuento_aplicado ?? 0;
+      const totalConDescuento = res.total_con_descuento ?? (total - descuento);
+
       return {
         cupon: res.cupon,
-        discount: res.descuentoAplicado ?? res.descuento_aplicado ?? 0,
-        newTotal: res.totalConDescuento ?? res.total_con_descuento ?? (total - (res.descuentoAplicado ?? 0)),
+        discount: descuento,
+        newTotal: totalConDescuento,
       };
     } catch (err) {
       console.error('Error validando cupon', err);
@@ -162,13 +144,10 @@ export function usePedidoFisico() {
     loading,
     submitting,
     total,
-    existingPedido,
     requiereProgramacion,
-    horariosDisponibles,
     userData,
     isAuthenticated,
     submitPedido,
-    cargarHorariosDisponibles,
     reload: () => {
       loadCartTotal();
       loadExistingPedido();
