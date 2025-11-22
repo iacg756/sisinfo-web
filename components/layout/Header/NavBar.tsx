@@ -49,6 +49,8 @@ export function NavBar() {
         router.push('/cliente/perfil')
     }
 
+    const avatarSrc = user?.foto_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.nombre || "")}&background=random`;
+
     return (
         <div className="bg-background sticky top-0 z-50 flex w-full items-center border-b">
             <div className="flex h-16 items-center px-4 container mx-auto">
@@ -135,7 +137,7 @@ export function NavBar() {
                                 <PopoverTrigger asChild>
                                     <Button variant="ghost" size="icon" title="Menú de usuario">
                                         <Avatar>
-                                            <AvatarImage src={user?.foto_url || `https://ui-avatars.com/api/?name=${user?.nombre}&background=random`} />
+                                            <AvatarImage src={avatarSrc} className="object-cover" />
                                             <AvatarFallback>{user?.nombre?.charAt(0)}</AvatarFallback>
                                         </Avatar>
                                     </Button>

@@ -30,14 +30,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const token = localStorage.getItem('token');
             if (token) {
                 try {
+                    // Try to load from local storage first for immediate UI
                     const storedUser = localStorage.getItem('user');
                     if (storedUser) {
                         setUser(JSON.parse(storedUser));
                     }
+
+                    // Then validate token and get fresh user data
+                    const response = await authService.checkAuthStatus();
+                    setUser(response.usuario);
+                    localStorage.setItem('user', JSON.stringify(response.usuario));
                 } catch (error) {
                     console.error("Failed to restore auth state", error);
                     localStorage.removeItem('token');
                     localStorage.removeItem('user');
+                    setUser(null);
                 }
             }
             setLoading(false);

@@ -8,6 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function PerfilClientePage() {
   const { usuario, loading, error, updatePerfil } = usePerfilCliente();
@@ -81,7 +82,11 @@ export default function PerfilClientePage() {
         {/* Sidebar */}
         <div className="lg:col-span-1">
           <Card className="sticky top-20">
-            <CardHeader>
+            <CardHeader className="flex flex-col items-center">
+              <Avatar className="w-24 h-24 mb-4">
+                <AvatarImage src={usuario.foto_url || `https://ui-avatars.com/api/?name=${usuario.nombre}&background=random`} />
+                <AvatarFallback>{usuario.nombre.charAt(0)}</AvatarFallback>
+              </Avatar>
               <CardTitle>Información de Perfil</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
