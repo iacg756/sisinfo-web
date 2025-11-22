@@ -26,10 +26,10 @@ export function NavBar() {
     const hasPendingNotifications = alertas.length > 0
 
     React.useEffect(() => {
-        if (isAuthenticated) {
-            fetchAlertas()
+        if (isAuthenticated && user?.id) {
+            fetchAlertas(user.id)
         }
-    }, [fetchAlertas, isAuthenticated])
+    }, [fetchAlertas, isAuthenticated, user?.id])
 
     const handleDeleteNotification = async (id: number) => {
         try {
