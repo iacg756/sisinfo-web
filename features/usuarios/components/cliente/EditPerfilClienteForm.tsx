@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Usuario, UpdatePerfilClienteDto } from "@/types";
 
 import { FormInput } from "@/components/shared/Form/FormInput";
+import { ImageUploadField } from "@/components/shared/Form/ImageUploadField";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
@@ -22,6 +23,7 @@ export function EditPerfilClienteForm({ usuario, onSuccess, onSubmit }: EditPerf
     email: usuario?.email ?? "",
     telefono: usuario?.telefono ?? "",
     direccion: usuario?.direccion ?? "",
+    foto_url: usuario?.foto_url ?? "",
     password: "",
     repeatPassword: "",
   });
@@ -39,6 +41,7 @@ export function EditPerfilClienteForm({ usuario, onSuccess, onSubmit }: EditPerf
         email: usuario.email ?? "",
         telefono: usuario.telefono ?? "",
         direccion: usuario.direccion ?? "",
+        foto_url: usuario.foto_url ?? "",
         password: "",
         repeatPassword: "",
       });
@@ -50,6 +53,12 @@ export function EditPerfilClienteForm({ usuario, onSuccess, onSubmit }: EditPerf
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setFormData(prev => ({ ...prev, [id]: value }));
+    setError(null);
+    setSuccess(false);
+  };
+
+  const handleImageUpload = (url: string) => {
+    setFormData(prev => ({ ...prev, foto_url: url }));
     setError(null);
     setSuccess(false);
   };
@@ -82,6 +91,7 @@ export function EditPerfilClienteForm({ usuario, onSuccess, onSubmit }: EditPerf
       formData.email !== (usuario?.email ?? "") ||
       formData.telefono !== (usuario?.telefono ?? "") ||
       formData.direccion !== (usuario?.direccion ?? "") ||
+      formData.foto_url !== (usuario?.foto_url ?? "") ||
       formData.password.trim() !== ""
     );
   };
@@ -116,6 +126,7 @@ export function EditPerfilClienteForm({ usuario, onSuccess, onSubmit }: EditPerf
         email: formData.email,
         telefono: formData.telefono,
         direccion: formData.direccion,
+        foto_url: formData.foto_url,
       };
 
       // Only include password if it was changed
@@ -175,6 +186,15 @@ export function EditPerfilClienteForm({ usuario, onSuccess, onSubmit }: EditPerf
           </AlertDescription>
         </Alert>
       )}
+
+      <ImageUploadField
+        id="foto_url"
+        label="Foto de Perfil"
+        value={formData.foto_url}
+        onChange={handleImageUpload}
+        disabled={loading}
+        folder="mercado-lite/usuarios"
+      />
 
       <FormInput
         id="ci"

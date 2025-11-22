@@ -5,4 +5,5 @@ export interface UpdatePerfilClienteDto {
   password?: string;
   telefono?: string;
   direccion?: string;
+  foto_url?: string;
 }

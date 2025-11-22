@@ -135,7 +135,7 @@ export function NavBar() {
                                 <PopoverTrigger asChild>
                                     <Button variant="ghost" size="icon" title="Menú de usuario">
                                         <Avatar>
-                                            <AvatarImage src={`https://ui-avatars.com/api/?name=${user?.nombre}&background=random`} />
+                                            <AvatarImage src={user?.foto_url || `https://ui-avatars.com/api/?name=${user?.nombre}&background=random`} />
                                             <AvatarFallback>{user?.nombre?.charAt(0)}</AvatarFallback>
                                         </Avatar>
                                     </Button>
