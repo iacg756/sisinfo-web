@@ -13,6 +13,7 @@ interface AuthContextType {
     login: (data: LoginDto) => Promise<void>;
     register: (data: RegisterDto) => Promise<void>;
     logout: () => Promise<void>;
+    updateUser: (user: Usuario) => void;
     clearError: () => void;
 }
 
@@ -88,10 +89,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     };
 
+    const updateUser = (updatedUser: Usuario) => {
+        setUser(updatedUser);
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+    };
+
     const clearError = () => setError(null);
 
     return (
-        <AuthContext.Provider value={{ user, isAuthenticated: !!user, loading, error, login, register, logout, clearError }}>
+        <AuthContext.Provider value={{ user, isAuthenticated: !!user, loading, error, login, register, logout, updateUser, clearError }}>
             {children}
         </AuthContext.Provider>
     );

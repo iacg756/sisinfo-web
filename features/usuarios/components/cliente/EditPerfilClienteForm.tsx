@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Usuario, UpdatePerfilClienteDto } from "@/types";
-import { usuariosService } from "@/features/usuarios/services/usuarios.service";
+
 import { FormInput } from "@/components/shared/Form/FormInput";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -12,9 +12,10 @@ import { isAxiosError } from "axios";
 interface EditPerfilClienteFormProps {
   usuario: Usuario;
   onSuccess?: () => void;
+  onSubmit: (data: UpdatePerfilClienteDto) => Promise<void>;
 }
 
-export function EditPerfilClienteForm({ usuario, onSuccess }: EditPerfilClienteFormProps) {
+export function EditPerfilClienteForm({ usuario, onSuccess, onSubmit }: EditPerfilClienteFormProps) {
   const [formData, setFormData] = useState({
     ci: usuario?.ci ?? "",
     nombre: usuario?.nombre ?? "",
@@ -122,9 +123,9 @@ export function EditPerfilClienteForm({ usuario, onSuccess }: EditPerfilClienteF
         dataToSubmit.password = formData.password;
       }
 
-      await usuariosService.updateUsuario(usuario.id, dataToSubmit);
+      await onSubmit(dataToSubmit);
       setSuccess(true);
-      
+
       // Reset password fields after success
       setFormData(prev => ({
         ...prev,

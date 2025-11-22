@@ -7,13 +7,16 @@ import { isAxiosError } from "axios";
 import { useAuth } from "@/features/auth/context/AuthContext";
 
 export function usePerfilCliente() {
-  const { user: authUser, isAuthenticated } = useAuth();
+  const { user: authUser, isAuthenticated, updateUser, loading: authLoading } = useAuth();
+  const auth = { updateUser }; // Wrapper to keep consistent usage below
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchUsuario = useCallback(async () => {
+    if (authLoading) return;
+
     if (!isAuthenticated || !authUser?.id) {
       setLoading(false);
       return;
@@ -23,6 +26,7 @@ export function usePerfilCliente() {
       setLoading(true);
       setError(null);
       const data = await usuariosService.getUsuarioById(authUser.id);
+      console.log(data);
       setUsuario(data);
     } catch (err) {
       if (isAxiosError(err) && err.response) {
@@ -40,7 +44,7 @@ export function usePerfilCliente() {
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, authUser?.id]);
+  }, [isAuthenticated, authUser?.id, authLoading]);
 
   useEffect(() => {
     fetchUsuario();
@@ -58,6 +62,7 @@ export function usePerfilCliente() {
         setError(null);
         const updatedUser = await usuariosService.updateUsuario(usuario.id, data);
         setUsuario(updatedUser);
+        auth.updateUser(updatedUser);
         return updatedUser;
       } catch (err) {
         if (isAxiosError(err) && err.response) {

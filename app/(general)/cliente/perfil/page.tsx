@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { usePerfilCliente } from "@/features/usuarios/hooks/usePerfilCliente";
 import { EditPerfilClienteForm } from "@/features/usuarios/components/cliente/EditPerfilClienteForm";
@@ -67,7 +67,13 @@ export default function PerfilClientePage() {
               <CardTitle>Editar Mi Perfil</CardTitle>
             </CardHeader>
             <CardContent>
-              <EditPerfilClienteForm usuario={usuario} onSuccess={() => {}} />
+              <EditPerfilClienteForm
+                usuario={usuario}
+                onSubmit={async (data) => {
+                  await updatePerfil(data);
+                }}
+                onSuccess={() => { }}
+              />
             </CardContent>
           </Card>
         </div>
