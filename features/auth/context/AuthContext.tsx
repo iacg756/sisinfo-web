@@ -13,6 +13,7 @@ interface AuthContextType {
     login: (data: LoginDto) => Promise<void>;
     register: (data: RegisterDto) => Promise<void>;
     logout: () => Promise<void>;
+    updateUser: (user: Usuario) => void;
     clearError: () => void;
 }
 
@@ -29,14 +30,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const token = localStorage.getItem('token');
             if (token) {
                 try {
+                    // Try to load from local storage first for immediate UI
                     const storedUser = localStorage.getItem('user');
                     if (storedUser) {
                         setUser(JSON.parse(storedUser));
                     }
+
+                    // Then validate token and get fresh user data
+                    const response = await authService.checkAuthStatus();
+                    setUser(response.usuario);
+                    localStorage.setItem('user', JSON.stringify(response.usuario));
                 } catch (error) {
                     console.error("Failed to restore auth state", error);
                     localStorage.removeItem('token');
                     localStorage.removeItem('user');
+                    setUser(null);
                 }
             }
             setLoading(false);
@@ -88,10 +96,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     };
 
+    const updateUser = (updatedUser: Usuario) => {
+        setUser(updatedUser);
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+    };
+
     const clearError = () => setError(null);
 
     return (
-        <AuthContext.Provider value={{ user, isAuthenticated: !!user, loading, error, login, register, logout, clearError }}>
+        <AuthContext.Provider value={{ user, isAuthenticated: !!user, loading, error, login, register, logout, updateUser, clearError }}>
             {children}
         </AuthContext.Provider>
     );

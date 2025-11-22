@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Bell, X } from "lucide-react"
+import { Bell, X, User, LogOut } from "lucide-react"
 
 import { NavigationMenu, NavigationMenuItem, NavigationMenuList, } from "@/components/ui/navigation-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -17,9 +17,11 @@ import { useAuth } from "@/features/auth/hooks/useAuth"
 import { useCarrito } from "@/features/carrito/hooks/useCarrito";
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export function NavBar() {
     const isMobile = useIsMobile()
+    const router = useRouter()
     const { alertas, fetchAlertas, deleteAlerta } = useAlertas()
     const { totalItems } = useCarrito();
     const { user, logout, isAuthenticated } = useAuth();
@@ -38,6 +40,16 @@ export function NavBar() {
             console.error('Error al eliminar alerta:', error)
         }
     }
+
+    const handleLogout = async () => {
+        await logout()
+    }
+
+    const handleProfileClick = () => {
+        router.push('/cliente/perfil')
+    }
+
+    const avatarSrc = user?.foto_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.nombre || "")}&background=random`;
 
     return (
         <div className="bg-background sticky top-0 z-50 flex w-full items-center border-b">
@@ -121,12 +133,34 @@ export function NavBar() {
                     {isAuthenticated ? (
                         <div className="flex items-center gap-2">
                             <span className="text-sm font-medium hidden md:block">{user?.nombre}</span>
-                            <Button variant="ghost" size="icon" onClick={() => logout()} title="Cerrar Sesión">
-                                <Avatar>
-                                    <AvatarImage src={`https://ui-avatars.com/api/?name=${user?.nombre}&background=random`} />
-                                    <AvatarFallback>{user?.nombre?.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                            </Button>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button variant="ghost" size="icon" title="Menú de usuario">
+                                        <Avatar>
+                                            <AvatarImage src={avatarSrc} className="object-cover" />
+                                            <AvatarFallback>{user?.nombre?.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-48 p-0" align="end">
+                                    <div className="flex flex-col">
+                                        <button
+                                            onClick={handleProfileClick}
+                                            className="flex items-center gap-2 px-4 py-3 hover:bg-accent text-sm font-medium transition-colors border-b"
+                                        >
+                                            <User className="h-4 w-4" />
+                                            Mi Perfil
+                                        </button>
+                                        <button
+                                            onClick={handleLogout}
+                                            className="flex items-center gap-2 px-4 py-3 hover:bg-accent text-sm font-medium transition-colors text-red-600 hover:text-red-700"
+                                        >
+                                            <LogOut className="h-4 w-4" />
+                                            Cerrar Sesión
+                                        </button>
+                                    </div>
+                                </PopoverContent>
+                            </Popover>
                         </div>
                     ) : (
                         <Link href="/login">

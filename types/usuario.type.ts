@@ -7,6 +7,7 @@ export interface Usuario {
   nombre: string;
   telefono?: string;
   direccion?: string;
+  foto_url?: string;
   rol: Rol;
   creador?: Usuario;
   creadoEn: Date;

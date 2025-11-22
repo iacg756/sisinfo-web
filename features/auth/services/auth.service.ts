@@ -30,6 +30,10 @@ class AuthService extends BaseService {
         }
         return response;
     }
+
+    async checkAuthStatus(): Promise<{ usuario: Usuario }> {
+        return this.get<{ usuario: Usuario }>("/check-status");
+    }
 }
 
 export const authService = new AuthService();

@@ -6,4 +6,5 @@ export interface UpdateUsuarioDto {
   telefono?: string;
   direccion?: string;
   rolId?: number;
+  foto_url?: string;
 }

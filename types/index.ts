@@ -40,6 +40,7 @@ export * from './update-orden_compra.dto.type';
 export * from './update-producto.dto.type';
 export * from './update-proveedor.dto.type';
 export * from './update-usuario.dto.type';
+export * from './update-perfil-cliente.dto.type';
 export * from './update-venta-pos.dto.type';
 export * from './usuario.type';
 export * from './venta_pos.type';

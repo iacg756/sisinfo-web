@@ -35,6 +35,10 @@ class UsuariosService extends BaseService {
     async deleteUsuario(id: number): Promise<void> {
         return this.delete<void>(`/${id}`);
     }
+
+    async getUsuarioById(id: number): Promise<Usuario> {
+        return this.get<Usuario>(`/${id}`);
+    }
 }
 
 export const usuariosService = new UsuariosService();
