@@ -64,7 +64,7 @@ export function usePedidoFisico() {
 
   const loadExistingPedido = useCallback(async () => {
     // COMENTADO TEMPORALMENTE - No hay endpoint para esto
-    console.log('ℹ️  Carga de pedido existente deshabilitada temporalmente');
+    console.log('Carga de pedido existente deshabilitada temporalmente');
   }, []);
 
   useEffect(() => {

@@ -27,42 +27,20 @@ class PedidoFisicoService extends BaseService {
       }
     }
 
-    console.warn('⚠️  CREACIÓN DE PEDIDO SIMULADA - Endpoint no implementado en backend');
-
-    // Simulación temporal - reemplazar con endpoint real luego
-    const pedidoSimulado: Pedido = {
-      id: Math.floor(Math.random() * 1000),
-      cliente: {
-        id: data.cliente_id,
-        ci: '1234567',
-        email: 'cliente@ejemplo.com',
-        nombre: 'Cliente Demo',
-        telefono: '12345678',
-        direccion: 'Av. Siempre Viva 123',
-        rol: { id: 2, nombre: 'cliente' },
-        creadoEn: new Date(),
-      },
-      zona: { id: 1, nombre: 'Zona Central', costo_envio: 10 },
-      direccionEnvio: data.direccion_envio || 'Av. Siempre Viva 123',
-      costoEnvioCalculado: data.costo_envio_calculado || 0,
-      total: data.total,
-      estado: 'pendiente',
-      tipoEntrega: data.tipo_entrega,
-      metodoPago: data.metodo_pago,
-      fechaEntregaProgramada: data.fecha_entrega_programada ? new Date(data.fecha_entrega_programada) : undefined,
-      creadoEn: new Date(),
-      cupon: data.cupon_codigo ? { id: 1, codigo: data.cupon_codigo, valor: 10, es_porcentaje: false, fecha_vencimiento: new Date() } : undefined,
-    };
-
-    return Promise.resolve(pedidoSimulado);
+    // Llamada real al backend
+    try {
+      const created = await this.post<Pedido, CreatePedidoDto>(`/`, data);
+      return created;
+    } catch (err) {
+      // Re-lanzar para que el hook/llamador lo maneje y muestre toasts/errores
+      throw err;
+    }
   }
 
   async getPedidoByCliente(): Promise<Pedido | null> {
     // No hay endpoint para obtener pedido actual
     return null;
   }
-
-
 }
 
 export const pedidoFisicoService = new PedidoFisicoService();

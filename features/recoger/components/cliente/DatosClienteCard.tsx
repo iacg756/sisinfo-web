@@ -65,19 +65,11 @@ export function DatosClienteCard({ userData, isAuthenticated }: DatosClienteCard
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Header con ID */}
-        <div className="flex items-center justify-between">
-          <Badge variant="secondary" className="text-xs">
-            ID: {userData.id}
-          </Badge>
-        </div>
-
-        {/* Información del usuario */}
         <div className="space-y-3">
           <div className="flex items-start gap-3">
             <User className="h-4 w-4 text-muted-foreground mt-0.5" />
             <div className="flex-1">
-              <p className="text-sm font-medium text-gray-900">Nombre completo</p>
+              <p>Nombre completo</p>
               <p className="text-sm text-muted-foreground">{userData.nombre}</p>
             </div>
           </div>
@@ -95,7 +87,7 @@ export function DatosClienteCard({ userData, isAuthenticated }: DatosClienteCard
           <div className="flex items-start gap-3">
             <Mail className="h-4 w-4 text-muted-foreground mt-0.5" />
             <div className="flex-1">
-              <p className="text-sm font-medium text-gray-900">Correo electrónico</p>
+              <p>Correo electrónico</p>
               <p className="text-sm text-muted-foreground break-all">{userData.email}</p>
             </div>
           </div>
