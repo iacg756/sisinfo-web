@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { Bell, X, User, LogOut } from "lucide-react"
+import { Bell, X, User, LogOut, Shield, ShoppingBag, Warehouse } from "lucide-react"
 
 import { NavigationMenu, NavigationMenuItem, NavigationMenuList, } from "@/components/ui/navigation-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { ModeToggle } from "@/components/layout/Header/ModeToggle"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
@@ -63,21 +64,30 @@ export function NavBar() {
                         {user?.rol === Role.ADMIN && (
                             <NavigationMenuItem className="ml-4">
                                 <Link href="/admin">
-                                    <Button variant="ghost">Admin</Button>
+                                    <Button variant="ghost" className="gap-2">
+                                        <Shield className="h-4 w-4" />
+                                        Admin
+                                    </Button>
                                 </Link>
                             </NavigationMenuItem>
                         )}
                         {user?.rol === Role.VENTAS && (
                             <NavigationMenuItem className="ml-4">
                                 <Link href="/ventas/pos">
-                                    <Button variant="ghost">Ventas POS</Button>
+                                    <Button variant="ghost" className="gap-2">
+                                        <ShoppingBag className="h-4 w-4" />
+                                        Ventas POS
+                                    </Button>
                                 </Link>
                             </NavigationMenuItem>
                         )}
                         {user?.rol === Role.ALMACEN && (
                             <NavigationMenuItem className="ml-4">
                                 <Link href="/admin/productos">
-                                    <Button variant="ghost">Almacén</Button>
+                                    <Button variant="ghost" className="gap-2">
+                                        <Warehouse className="h-4 w-4" />
+                                        Almacén
+                                    </Button>
                                 </Link>
                             </NavigationMenuItem>
                         )}
@@ -154,7 +164,10 @@ export function NavBar() {
 
                     {isAuthenticated ? (
                         <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium hidden md:block">{user?.nombre}</span>
+                            <div className="hidden md:flex flex-col items-end gap-1">
+                                <span className="text-sm font-medium">{user?.nombre}</span>
+                                <Badge variant="secondary" className="text-xs">{user?.rol}</Badge>
+                            </div>
                             <Popover>
                                 <PopoverTrigger asChild>
                                     <Button variant="ghost" size="icon" title="Menú de usuario">
