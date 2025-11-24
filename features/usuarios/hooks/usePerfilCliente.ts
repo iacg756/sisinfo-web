@@ -62,7 +62,17 @@ export function usePerfilCliente() {
         setError(null);
         const updatedUser = await usuariosService.updateProfile(data);
         setUsuario(updatedUser);
-        auth.updateUser(updatedUser);
+        // Transform Usuario to AuthUser format
+        auth.updateUser({
+          id: updatedUser.id,
+          nombre: updatedUser.nombre,
+          rol_id: updatedUser.rol.id,
+          rol: updatedUser.rol.nombre,
+          email: updatedUser.email,
+          foto_url: updatedUser.foto_url,
+          telefono: updatedUser.telefono,
+          direccion: updatedUser.direccion,
+        });
         return updatedUser;
       } catch (err) {
         if (isAxiosError(err) && err.response) {

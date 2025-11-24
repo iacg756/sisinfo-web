@@ -16,6 +16,7 @@ import { CustomSidebarTrigger } from "@/components/layout/AdminSidebar/CustomSid
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useMemo } from "react";
+import { Role } from "@/types";
 
 export function AdminSidebar() {
     const pathname = usePathname();
@@ -23,7 +24,7 @@ export function AdminSidebar() {
 
     const filteredLinks = useMemo(() => {
         if (!user?.rol) return [];
-        return navLinks.filter(link => link.allowedRoles.includes(user.rol as any));
+        return navLinks.filter(link => link.allowedRoles.includes(user.rol as Role));
     }, [user?.rol]);
 
     const sidebarLabel = useMemo(() => {
