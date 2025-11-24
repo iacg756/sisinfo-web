@@ -1,10 +1,10 @@
 "use client";
 
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card';
-import {Button} from '@/components/ui/button';
-import {usePedidoFisico} from '@/features/recoger/hooks/usePedidoFisico';
-import PedidoInfoCard from '@/features/recoger/components/PedidoInfoCard';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { usePedidoFisico } from '@/features/recoger/hooks/usePedidoFisico';
+import { PedidoInfoCard } from '@/features/recoger/components/PedidoInfoCard';
 import { DatosClienteCard } from '@/features/recoger/components/cliente/DatosClienteCard';
 import { SelectorProgramacion } from '@/features/recoger/components/cliente/SelectorProgramacion';
 import { PedidoConfirmacionCard } from '@/features/recoger/components/cliente/PedidoConfirmacionCard';
@@ -14,21 +14,21 @@ import { AlertCircle } from 'lucide-react';
 
 export default function PedidoFisicoPage() {
   const {
-    total, 
-    loading, 
-    submitting, 
-    submitPedido, 
+    total,
+    loading,
+    submitting,
+    submitPedido,
     checkCupon,
     requiereProgramacion,
     userData,
     isAuthenticated
   } = usePedidoFisico();
-  
+
   const [metodoPago, setMetodoPago] = useState<'contra_entrega' | 'pago_local'>('pago_local');
   const [fechaEntrega, setFechaEntrega] = useState<string | undefined>();
   const [horaEntrega, setHoraEntrega] = useState<string | undefined>();
   const [cupon, setCupon] = useState<string>('');
-  const [cuponPreview, setCuponPreview] = useState<{discount:number; newTotal:number; cupon:any} | null>(null);
+  const [cuponPreview, setCuponPreview] = useState<{ discount: number; newTotal: number; cupon: any } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const totalNumber = useMemo(() => Number(total ?? 0), [total]);
@@ -56,12 +56,12 @@ export default function PedidoFisicoPage() {
         setError('Para pedidos mayores a 500 Bs, debe seleccionar fecha y hora de entrega');
         return;
       }
-      
+
       const fechaHoraCompleta = `${fechaEntrega}T${horaEntrega}`;
       const fechaSeleccionada = new Date(fechaHoraCompleta);
       const fechaMaxima = new Date();
       fechaMaxima.setDate(fechaMaxima.getDate() + 7);
-      
+
       if (fechaSeleccionada > fechaMaxima) {
         setError('La fecha de entrega no puede superar los 7 días desde hoy');
         return;
@@ -69,15 +69,15 @@ export default function PedidoFisicoPage() {
     }
 
     try {
-      const fechaHoraCompleta = fechaEntrega && horaEntrega 
+      const fechaHoraCompleta = fechaEntrega && horaEntrega
         ? `${fechaEntrega}T${horaEntrega}`
         : undefined;
 
       await submitPedido({
-        metodo_pago: metodoPago, 
-        total: totalConDescuento, 
-        fecha_entrega_programada: fechaHoraCompleta, 
-        tipo_entrega: 'retiro_tienda', 
+        metodo_pago: metodoPago,
+        total: totalConDescuento,
+        fecha_entrega_programada: fechaHoraCompleta,
+        tipo_entrega: 'retiro_tienda',
         cupon_codigo: cupon || undefined
       });
     } catch (err) {
@@ -106,14 +106,13 @@ export default function PedidoFisicoPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Columna izquierda: Información del cliente y resumen */}
           <div className="lg:col-span-1 space-y-4">
-            <DatosClienteCard 
-              userData={userData} 
-              isAuthenticated={isAuthenticated} 
+            <DatosClienteCard
+              userData={userData}
+              isAuthenticated={isAuthenticated}
             />
-            
+
             <PedidoInfoCard
               clienteId={userData?.id || 0}
-              estado="pendiente"
               subtotal={totalNumber}
               descuento={descuento}
               total={totalConDescuento}
@@ -144,7 +143,7 @@ export default function PedidoFisicoPage() {
               onValidateCupon={async (code) => {
                 if (!checkCupon) return;
                 const res = await checkCupon(code);
-                if (res) setCuponPreview({discount: res.discount, newTotal: res.newTotal, cupon: res.cupon});
+                if (res) setCuponPreview({ discount: res.discount, newTotal: res.newTotal, cupon: res.cupon });
                 else setCuponPreview(null);
               }}
               error={error}

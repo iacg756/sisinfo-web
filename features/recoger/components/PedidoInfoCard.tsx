@@ -1,12 +1,10 @@
 "use client";
 
 import React from 'react';
-import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card';
-import PedidoStatus from '@/features/recoger/components/PedidoStatus';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-interface Props {
+interface PedidoInfoCardProps {
   clienteId?: number;
-  estado?: string;
   subtotal: number;
   descuento?: number;
   total: number;
@@ -16,15 +14,14 @@ interface Props {
 }
 
 export function PedidoInfoCard({
-  clienteId = 1, 
-  estado, 
+  clienteId = 1,
   subtotal,
   descuento = 0,
-  total, 
+  total,
   showDescuento = false,
-  tipoEntrega = 'retiro_tienda', 
+  tipoEntrega = 'retiro_tienda',
   metodoPago
-}: Props) {
+}: PedidoInfoCardProps) {
   const displayTipoEntrega = tipoEntrega === 'retiro_tienda' ? 'Retiro en tienda' : tipoEntrega;
   const displayMetodoPago = metodoPago?.replace(/_/g, ' ').charAt(0).toUpperCase() + (metodoPago?.replace(/_/g, ' ').slice(1) || '');
   const safeDescuento = Math.max(0, Math.min(descuento, subtotal));
@@ -35,11 +32,6 @@ export function PedidoInfoCard({
         <CardTitle className="text-lg">Información del Pedido</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex justify-between items-center">
-          <label className="text-sm font-medium">Estado</label>
-          <PedidoStatus estado={estado} />
-        </div>
-
         <div className="flex justify-between items-center">
           <label className="text-sm font-medium">Cliente ID</label>
           <span className="text-sm">{clienteId}</span>
@@ -80,5 +72,3 @@ export function PedidoInfoCard({
     </Card>
   );
 }
-
-export default PedidoInfoCard;

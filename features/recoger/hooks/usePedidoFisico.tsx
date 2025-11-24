@@ -45,7 +45,7 @@ export function usePedidoFisico() {
 
   const loadCartTotal = useCallback(async () => {
     if (!isAuthenticated) return;
-    
+
     setLoading(true);
     try {
       const carrito = await carritoService.getCarrito();
@@ -87,7 +87,7 @@ export function usePedidoFisico() {
       }
 
       const body: CreatePedidoDto = {
-          cliente_id: userData?.id ?? user?.id ?? 0, // Usar el ID del usuario autenticado
+        cliente_id: userData?.id ?? user?.id ?? 0, // Usar el ID del usuario autenticado
         tipo_entrega: 'retiro_tienda',
         metodo_pago: payload.metodo_pago,
         total: payload.total,
@@ -98,10 +98,10 @@ export function usePedidoFisico() {
       };
 
       const created = await pedidoFisicoService.createPedido(body);
-      
+
       toast({
         title: 'Pedido creado',
-        description: payload.fecha_entrega_programada 
+        description: payload.fecha_entrega_programada
           ? `Tu pedido fue programado para el ${new Date(payload.fecha_entrega_programada).toLocaleDateString()}`
           : 'Tu pedido fue creado correctamente'
       });
@@ -118,27 +118,44 @@ export function usePedidoFisico() {
     } finally {
       setSubmitting(false);
     }
-  }, [requiereProgramacion, toast, isAuthenticated, userData, router]);
+  }, [requiereProgramacion, toast, isAuthenticated, userData, router, user]);
 
   const checkCupon = useCallback(async (codigo: string) => {
     if (!codigo || !isAuthenticated) return null;
     try {
-      const res = await cuponService.aplicarCupon(codigo, total);
-      if (!res) return null;
+      const cupon = await cuponService.getByCodigo(codigo);
+      if (!cupon) return null;
 
-      const descuento = res.descuento_aplicado ?? 0;
-      const totalConDescuento = res.total_con_descuento ?? (total - descuento);
+      let discount = 0;
+      if (cupon.es_porcentaje) {
+        discount = (total * cupon.valor) / 100;
+      } else {
+        discount = cupon.valor;
+      }
+
+      // Ensure discount doesn't exceed total
+      if (discount > total) {
+        discount = total;
+      }
+
+      const totalConDescuento = total - discount;
 
       return {
-        cupon: res.cupon,
-        discount: descuento,
+        cupon,
+        discount,
         newTotal: totalConDescuento,
       };
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error validando cupon', err);
+      const msg = err.response?.data?.message || 'Error al validar cupón';
+      toast({
+        title: 'Error',
+        description: msg,
+        variant: 'destructive'
+      });
       return null;
     }
-  }, [total, isAuthenticated]);
+  }, [total, isAuthenticated, toast]);
 
   return {
     loading,

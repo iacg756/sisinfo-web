@@ -2,16 +2,13 @@
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { User, Mail, Phone, MapPin, IdCard } from 'lucide-react';
 
 interface UserData {
-  id: number;
   nombre: string;
   email: string;
   ci?: string;
   telefono?: string;
-  direccion?: string;
 }
 
 interface DatosClienteCardProps {
@@ -24,7 +21,7 @@ export function DatosClienteCard({ userData, isAuthenticated }: DatosClienteCard
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
+          <CardTitle className="text-lg flex items-center">
             <User className="h-5 w-5" />
             Información del Cliente
           </CardTitle>
@@ -42,8 +39,7 @@ export function DatosClienteCard({ userData, isAuthenticated }: DatosClienteCard
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <User className="h-5 w-5" />
+          <CardTitle className="text-lg flex items-center">
             Información del Cliente
           </CardTitle>
         </CardHeader>
@@ -60,7 +56,6 @@ export function DatosClienteCard({ userData, isAuthenticated }: DatosClienteCard
     <Card>
       <CardHeader>
         <CardTitle className="text-lg flex items-center gap-2">
-          <User className="h-5 w-5" />
           Información del Cliente
         </CardTitle>
       </CardHeader>
@@ -78,7 +73,7 @@ export function DatosClienteCard({ userData, isAuthenticated }: DatosClienteCard
             <div className="flex items-start gap-3">
               <IdCard className="h-4 w-4 text-muted-foreground mt-0.5" />
               <div className="flex-1">
-                <p className="text-sm font-medium text-gray-900">Carnet de Identidad</p>
+                <p>Carnet de Identidad</p>
                 <p className="text-sm text-muted-foreground">{userData.ci}</p>
               </div>
             </div>
@@ -96,18 +91,8 @@ export function DatosClienteCard({ userData, isAuthenticated }: DatosClienteCard
             <div className="flex items-start gap-3">
               <Phone className="h-4 w-4 text-muted-foreground mt-0.5" />
               <div className="flex-1">
-                <p className="text-sm font-medium text-gray-900">Teléfono</p>
+                <p>Teléfono</p>
                 <p className="text-sm text-muted-foreground">{userData.telefono}</p>
-              </div>
-            </div>
-          )}
-
-          {userData.direccion && (
-            <div className="flex items-start gap-3">
-              <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
-              <div className="flex-1">
-                <p className="text-sm font-medium text-gray-900">Dirección</p>
-                <p className="text-sm text-muted-foreground">{userData.direccion}</p>
               </div>
             </div>
           )}

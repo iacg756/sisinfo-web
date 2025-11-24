@@ -36,7 +36,7 @@ export function SelectorProgramacion({
   };
 
   const today = new Date();
-  today.setHours(0, 0, 0, 0); 
+  today.setHours(0, 0, 0, 0);
   const next7days = new Date();
   next7days.setDate(today.getDate() + 7);
   next7days.setHours(23, 59, 59, 999);
@@ -73,7 +73,7 @@ export function SelectorProgramacion({
         {fechaEntrega && horaEntrega && (
           <div>
             <p className="text-sm font-medium">
-              Programado para: <strong>{format(new Date(fechaEntrega + "T00:00:00"), "PPP")}</strong> a las <strong>{horaEntrega}</strong>
+              Programado para: <strong>{fechaEntrega}</strong> a las <strong>{horaEntrega}</strong>
             </p>
           </div>
         )}

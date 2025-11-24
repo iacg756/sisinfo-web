@@ -17,7 +17,7 @@ class PedidoFisicoService extends BaseService {
       const fechaProgramada = new Date(data.fecha_entrega_programada);
       const fechaMaxima = new Date();
       fechaMaxima.setDate(fechaMaxima.getDate() + 7);
-      
+
       if (fechaProgramada > fechaMaxima) {
         throw new Error('La fecha de programación no puede superar los 7 días');
       }
@@ -27,18 +27,16 @@ class PedidoFisicoService extends BaseService {
       }
     }
 
-    // Llamada real al backend
+    // Llamada al backend
     try {
-      const created = await this.post<Pedido, CreatePedidoDto>(`/`, data);
+      const created = await this.post<Pedido, CreatePedidoDto>('', data);
       return created;
     } catch (err) {
-      // Re-lanzar para que el hook/llamador lo maneje y muestre toasts/errores
       throw err;
     }
   }
 
   async getPedidoByCliente(): Promise<Pedido | null> {
-    // No hay endpoint para obtener pedido actual
     return null;
   }
 }
