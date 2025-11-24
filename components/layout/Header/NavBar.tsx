@@ -67,6 +67,20 @@ export function NavBar() {
                                 </Link>
                             </NavigationMenuItem>
                         )}
+                        {user?.rol === Role.VENTAS && (
+                            <NavigationMenuItem className="ml-4">
+                                <Link href="/ventas/pos">
+                                    <Button variant="ghost">Ventas POS</Button>
+                                </Link>
+                            </NavigationMenuItem>
+                        )}
+                        {user?.rol === Role.ALMACEN && (
+                            <NavigationMenuItem className="ml-4">
+                                <Link href="/admin/productos">
+                                    <Button variant="ghost">Almacén</Button>
+                                </Link>
+                            </NavigationMenuItem>
+                        )}
                     </NavigationMenuList>
                 </NavigationMenu>
                 <div className="ml-auto flex items-center space-x-4">
