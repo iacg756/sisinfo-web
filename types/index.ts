@@ -46,3 +46,5 @@ export * from './usuario.type';
 export * from './venta_pos.type';
 export * from './cloudinary-response.type';
 export * from './zona_geografica.type';
+export * from './auth-user.type';
+export * from './role.enum';

@@ -18,6 +18,7 @@ import { useCarrito } from "@/features/carrito/hooks/useCarrito";
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { Role } from "@/types"
 
 export function NavBar() {
     const isMobile = useIsMobile()
@@ -59,6 +60,13 @@ export function NavBar() {
                         <NavigationMenuItem>
                             <Link href="/">Mercado Lite</Link>
                         </NavigationMenuItem>
+                        {user?.rol === Role.ADMIN && (
+                            <NavigationMenuItem className="ml-4">
+                                <Link href="/admin">
+                                    <Button variant="ghost">Admin</Button>
+                                </Link>
+                            </NavigationMenuItem>
+                        )}
                     </NavigationMenuList>
                 </NavigationMenu>
                 <div className="ml-auto flex items-center space-x-4">

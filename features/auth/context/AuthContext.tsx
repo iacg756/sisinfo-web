@@ -1,26 +1,26 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { Usuario, LoginDto, RegisterDto } from '@/types';
+import { Usuario, LoginDto, RegisterDto, AuthUser } from '@/types';
 import { authService } from '../services/auth.service';
 import { useRouter } from 'next/navigation';
 
 interface AuthContextType {
-    user: Usuario | null;
+    user: AuthUser | null;
     isAuthenticated: boolean;
     loading: boolean;
     error: string | null;
     login: (data: LoginDto) => Promise<void>;
     register: (data: RegisterDto) => Promise<void>;
     logout: () => Promise<void>;
-    updateUser: (user: Usuario) => void;
+    updateUser: (user: AuthUser) => void;
     clearError: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-    const [user, setUser] = useState<Usuario | null>(null);
+    const [user, setUser] = useState<AuthUser | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const router = useRouter();
@@ -96,7 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     };
 
-    const updateUser = (updatedUser: Usuario) => {
+    const updateUser = (updatedUser: AuthUser) => {
         setUser(updatedUser);
         localStorage.setItem('user', JSON.stringify(updatedUser));
     };
