@@ -25,7 +25,7 @@ export function usePerfilCliente() {
     try {
       setLoading(true);
       setError(null);
-      const data = await usuariosService.getUsuarioById(authUser.id);
+      const data = await usuariosService.getProfile();
       console.log(data);
       setUsuario(data);
     } catch (err) {
@@ -60,7 +60,7 @@ export function usePerfilCliente() {
       try {
         setUpdating(true);
         setError(null);
-        const updatedUser = await usuariosService.updateUsuario(usuario.id, data);
+        const updatedUser = await usuariosService.updateProfile(data);
         setUsuario(updatedUser);
         auth.updateUser(updatedUser);
         return updatedUser;

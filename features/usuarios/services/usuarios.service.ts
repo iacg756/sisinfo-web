@@ -1,5 +1,5 @@
-import {BaseService} from '@/services/api/base.service';
-import type {Usuario, UpdateUsuarioDto, CreateUsuarioDto, PaginatedResponse, PaginationQueryDto} from '@/types';
+import { BaseService } from '@/services/api/base.service';
+import type { Usuario, UpdateUsuarioDto, CreateUsuarioDto, PaginatedResponse, PaginationQueryDto, UpdatePerfilClienteDto } from '@/types';
 
 class UsuariosService extends BaseService {
     constructor() {
@@ -38,6 +38,14 @@ class UsuariosService extends BaseService {
 
     async getUsuarioById(id: number): Promise<Usuario> {
         return this.get<Usuario>(`/${id}`);
+    }
+
+    async getProfile(): Promise<Usuario> {
+        return this.get<Usuario>('/perfil');
+    }
+
+    async updateProfile(data: UpdatePerfilClienteDto): Promise<Usuario> {
+        return this.put<Usuario, UpdatePerfilClienteDto>('/perfil', data);
     }
 }
 
