@@ -96,71 +96,75 @@ export function NavBar() {
                 <div className="ml-auto flex items-center space-x-4">
                     <ModeToggle />
 
-                    <Link href="/cliente/carrito" passHref>
-                        <Button variant="ghost" size="icon" className="relative">
-                            <ShoppingCart className="h-5 w-5" />
-                            {totalItems > 0 && (
-                                <span
-                                    className="absolute top-0 right-0 h-5 w-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs">
-                                    {totalItems}
-                                </span>
-                            )}
-                        </Button>
-                    </Link>
-
-                    <Popover>
-                        <PopoverTrigger asChild>
+                    {isAuthenticated && (
+                        <Link href="/cliente/carrito" passHref>
                             <Button variant="ghost" size="icon" className="relative">
-                                <Bell className="h-5 w-5" />
-                                {hasPendingNotifications && (
-                                    <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500" />
-                                )}
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-80 p-0" align="end">
-                            <div className="flex items-center justify-between border-b px-4 py-3">
-                                <h4 className="font-semibold">Notificaciones</h4>
-                                {hasPendingNotifications && (
-                                    <span className="text-xs text-muted-foreground">
-                                        {alertas.length} nueva{alertas.length !== 1 ? 's' : ''}
+                                <ShoppingCart className="h-5 w-5" />
+                                {totalItems > 0 && (
+                                    <span
+                                        className="absolute top-0 right-0 h-5 w-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs">
+                                        {totalItems}
                                     </span>
                                 )}
-                            </div>
-                            <ScrollArea className="h-[300px]">
-                                {alertas.length === 0 ? (
-                                    <div
-                                        className="flex flex-col items-center justify-center py-8 text-center text-muted-foreground">
-                                        <Bell className="h-8 w-8 mb-2 opacity-50" />
-                                        <p className="text-sm">No hay notificaciones</p>
-                                    </div>
-                                ) : (
-                                    <div className="divide-y">
-                                        {alertas.map((alerta) => (
-                                            <div key={alerta.alerta_Id}
-                                                className="flex items-start gap-3 p-4 hover:bg-accent transition-colors">
-                                                <div className="flex-1 space-y-1">
-                                                    <p className="text-sm font-medium leading-none">
-                                                        {alerta.titulo}
-                                                    </p>
-                                                    <p className="text-sm text-muted-foreground">
-                                                        {alerta.descripcion}
-                                                    </p>
+                            </Button>
+                        </Link>
+                    )}
+
+                    {isAuthenticated && (
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button variant="ghost" size="icon" className="relative">
+                                    <Bell className="h-5 w-5" />
+                                    {hasPendingNotifications && (
+                                        <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500" />
+                                    )}
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-80 p-0" align="end">
+                                <div className="flex items-center justify-between border-b px-4 py-3">
+                                    <h4 className="font-semibold">Notificaciones</h4>
+                                    {hasPendingNotifications && (
+                                        <span className="text-xs text-muted-foreground">
+                                            {alertas.length} nueva{alertas.length !== 1 ? 's' : ''}
+                                        </span>
+                                    )}
+                                </div>
+                                <ScrollArea className="h-[300px]">
+                                    {alertas.length === 0 ? (
+                                        <div
+                                            className="flex flex-col items-center justify-center py-8 text-center text-muted-foreground">
+                                            <Bell className="h-8 w-8 mb-2 opacity-50" />
+                                            <p className="text-sm">No hay notificaciones</p>
+                                        </div>
+                                    ) : (
+                                        <div className="divide-y">
+                                            {alertas.map((alerta) => (
+                                                <div key={alerta.alerta_Id}
+                                                    className="flex items-start gap-3 p-4 hover:bg-accent transition-colors">
+                                                    <div className="flex-1 space-y-1">
+                                                        <p className="text-sm font-medium leading-none">
+                                                            {alerta.titulo}
+                                                        </p>
+                                                        <p className="text-sm text-muted-foreground">
+                                                            {alerta.descripcion}
+                                                        </p>
+                                                    </div>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="h-8 w-8 shrink-0"
+                                                        onClick={() => handleDeleteNotification(alerta.alerta_Id)}
+                                                    >
+                                                        <X className="h-4 w-4" />
+                                                    </Button>
                                                 </div>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="h-8 w-8 shrink-0"
-                                                    onClick={() => handleDeleteNotification(alerta.alerta_Id)}
-                                                >
-                                                    <X className="h-4 w-4" />
-                                                </Button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </ScrollArea>
-                        </PopoverContent>
-                    </Popover>
+                                            ))}
+                                        </div>
+                                    )}
+                                </ScrollArea>
+                            </PopoverContent>
+                        </Popover>
+                    )}
 
                     {isAuthenticated ? (
                         <div className="flex items-center gap-2">
