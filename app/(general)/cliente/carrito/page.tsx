@@ -120,7 +120,7 @@ export default function CarritoPage() {
                     <div className="flex flex-col gap-4 py-4">
                         <Button
                             className="w-full"
-                            disabled={!isDeliveryAvailable && false}
+                            disabled={!isDeliveryAvailable}
                             onClick={() => router.push('/cliente/delivery')}
                         >
                             Delivery a Domicilio

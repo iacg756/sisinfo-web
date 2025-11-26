@@ -93,7 +93,8 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ formData, onChange, 
                 </div>
             </div>
 
-            {/* Sección: Método de pago */}
+            {/* Sección: Método de pago - REMOVED as per request, defaults to Cash */}
+            {/* 
             <div className="space-y-4">
                 <h3 className="text-xl font-bold flex items-center gap-2">
                     <span className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center text-sm">2</span>
@@ -141,12 +142,13 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ formData, onChange, 
                         />
                     </div>
                 </div>
-            </div>
+            </div> 
+            */}
 
             {/* Sección: Recibir la orden */}
             <div className="space-y-4">
                 <h3 className="text-xl font-bold flex items-center gap-2">
-                    <span className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center text-sm">3</span>
+                    <span className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center text-sm">2</span>
                     Horario de Entrega
                 </h3>
 

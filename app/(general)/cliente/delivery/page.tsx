@@ -47,7 +47,7 @@ export default function CheckoutPage() {
                         <div className="bg-card rounded-xl border shadow-sm p-1 overflow-hidden">
                             <div className="p-4 pb-2">
                                 <h3 className="text-xl font-bold flex items-center gap-2">
-                                    <span className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center text-sm">4</span>
+                                    <span className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center text-sm">3</span>
                                     Ubicación Exacta
                                 </h3>
                                 <p className="text-sm text-muted-foreground mt-1">

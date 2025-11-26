@@ -22,9 +22,9 @@ export const useCheckout = () => {
         address: "",
         instructions: "",
         phone: "",
-        paymentMethod: "efectivo",
-        changeAmount: "",
-        invoiceNit: "",
+        // paymentMethod removed, defaults to cash
+        // changeAmount: "",
+        // invoiceNit: "",
         deliveryTime: "now",
         scheduleDate: "",
         scheduleTime: "",
@@ -123,7 +123,7 @@ export const useCheckout = () => {
         const pedidoData: CreatePedidoDto = {
             tipo_entrega: 'domicilio',
             direccion_envio: `${formData.address} (Ref: ${formData.instructions || 'Sin referencia'}) - Ubicación: ${location?.lat}, ${location?.lng}`,
-            metodo_pago: formData.paymentMethod === 'efectivo' ? 'contra_entrega' : 'pago_local',
+            metodo_pago: 'contra_entrega',
             zona_id: Number(formData.zona_id),
             fecha_entrega_programada: formData.deliveryTime === 'schedule' && formData.scheduleDate && formData.scheduleTime
                 ? new Date(`${formData.scheduleDate}T${formData.scheduleTime}`)
