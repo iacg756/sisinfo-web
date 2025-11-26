@@ -22,17 +22,18 @@ import {DataTableToolbar} from "@/components/shared/DataTable/DataTableToolbar";
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[]
-    handleCreate: () => void;
+    handleCreate?: () => void;
     paginationMeta?: PaginationMeta;
     onPageChange?: (page: number) => void;
     onPageSizeChange?: (pageSize: number) => void;
     onSearchChange?: (value: string) => void;
     searchTerm?: string;
-    createText: string;
+    createText?: string;
     searchPlaceholder?: string;
     toolbarContent?: React.ReactNode;
     isFiltered?: boolean;
     onClearFilters?: () => void;
+    hasCreateButton?: boolean;
 }
 
 export function DataTable<TData, TValue>({
@@ -49,6 +50,7 @@ export function DataTable<TData, TValue>({
                                              toolbarContent,
                                              isFiltered,
                                              onClearFilters,
+                                             hasCreateButton = true,
                                          }: DataTableProps<TData, TValue>) {
 
     const [rowSelection, setRowSelection] = React.useState({})
@@ -91,6 +93,7 @@ export function DataTable<TData, TValue>({
                 searchPlaceholder={searchPlaceholder}
                 isFiltered={isFiltered}
                 onClearFilters={onClearFilters}
+                hasCreateButton={hasCreateButton}
             >
                 {toolbarContent}
             </DataTableToolbar>

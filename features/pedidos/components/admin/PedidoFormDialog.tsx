@@ -1,0 +1,85 @@
+"use client"
+
+import { Pedido, UpdatePedidoDto, Usuario } from "@/types";
+import { useEffect, useMemo, useState } from "react";
+import { FormDialog } from "@/components/shared/Dialogs/FormDialog";
+import { FormSelect } from "@/components/shared/Form/FormSelect";
+
+interface PedidoFormDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    loading: boolean;
+    onSubmit: (data: UpdatePedidoDto) => void;
+    initialData: Pedido | null;
+    repartidores: Usuario[];
+}
+
+type PedidoFormData = {
+    repartidorId?: number;
+    estado?: 'pendiente' | 'en_camino' | 'entregado' | 'cancelado';
+}
+
+const initialState: PedidoFormData = {
+    repartidorId: undefined,
+    estado: 'pendiente',
+};
+
+export function PedidoFormDialog({ open, onOpenChange, loading, onSubmit, initialData, repartidores }: PedidoFormDialogProps) {
+    const [formData, setFormData] = useState<PedidoFormData>(initialState);
+
+    const isEditMode = !!initialData;
+
+    useEffect(() => {
+        if (open) {
+            if (isEditMode && initialData) {
+                setFormData({
+                    repartidorId: initialData.repartidor?.id,
+                    estado: initialData.estado,
+                });
+            } else {
+                setFormData(initialState);
+            }
+        }
+    }, [open, isEditMode, initialData]);
+
+    const handleSelectChange = (id: keyof PedidoFormData, value: string) => {
+        setFormData(prev => ({ ...prev, [id]: value }));
+    };
+    
+    const handleNumericSelectChange = (id: keyof PedidoFormData, value: string) => {
+        setFormData(prev => ({ ...prev, [id]: parseInt(value) }));
+    };
+
+    const handleSubmit = async () => {
+        onSubmit(formData);
+    };
+
+    const repartidorOptions = useMemo(() =>
+        repartidores.map(r => ({ value: r.id.toString(), label: r.nombre })),
+        [repartidores]
+    );
+
+    const estadoOptions = [
+        { value: "pendiente", label: "Pendiente" },
+        { value: "en_camino", label: "En Camino" },
+        { value: "entregado", label: "Entregado" },
+        { value: "cancelado", label: "Cancelado" },
+    ];
+    
+    return (
+        <FormDialog
+            open={open}
+            onOpenChange={onOpenChange}
+            title={isEditMode ? "Editar Pedido" : "Crear Pedido"}
+            onSubmit={handleSubmit}
+            loading={loading}
+            submitText={isEditMode ? "Actualizar" : "Crear"}
+            loadingText={isEditMode ? "Actualizando..." : "Creando..."}
+            onCancel={() => onOpenChange(false)}
+        >
+            <FormSelect id="estado" label="Estado" value={formData.estado} onValueChange={(value) => handleSelectChange("estado", value)} options={estadoOptions} placeholder="Selecciona un estado" disabled={loading} />
+            <FormSelect id="repartidorId" label="Repartidor" value={formData.repartidorId?.toString()} onValueChange={(value) => handleNumericSelectChange("repartidorId", value)} options={repartidorOptions} placeholder="Selecciona un repartidor" disabled={loading} />
+        </FormDialog>
+    );
+}
+

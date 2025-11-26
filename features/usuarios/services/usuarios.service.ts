@@ -47,6 +47,10 @@ class UsuariosService extends BaseService {
     async updateProfile(data: UpdatePerfilClienteDto): Promise<Usuario> {
         return this.put<Usuario, UpdatePerfilClienteDto>('/perfil', data);
     }
+
+    async getRepartidores(): Promise<PaginatedResponse<Usuario>> {
+        return this.getAllUsuarios({ page: 1, limit: 1000, filter: { rol: 'repartidor' } });
+    }
 }
 
 export const usuariosService = new UsuariosService();
