@@ -55,6 +55,9 @@ export const useCheckout = () => {
             );
             setCalculatedDistance(dist);
 
+            // Convert distance to meters for comparison with DB values
+            const distInMeters = dist * 1000;
+
             // Find matching zone
             // We assume zones are ordered or we pick the closest one that covers the distance
             // Logic: Find the zone with the smallest 'distancia' that is greater than or equal to the calculated distance
@@ -64,7 +67,7 @@ export const useCheckout = () => {
             // Sort zones by distance ascending
             const sortedZonas = [...zonas].sort((a, b) => Number(a.distancia) - Number(b.distancia));
 
-            const matchingZona = sortedZonas.find(z => Number(z.distancia) >= dist);
+            const matchingZona = sortedZonas.find(z => Number(z.distancia) >= distInMeters);
 
             if (matchingZona) {
                 setFormData(prev => ({ ...prev, zona_id: String(matchingZona.id) }));
