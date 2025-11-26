@@ -10,6 +10,7 @@ export * from './create-cupon_descuento.dto.type';
 export * from './create-detalle_orden_compra.dto.type';
 export * from './create-lote.dto.type';
 export * from './create-orden_compra.dto.type';
+export * from './create-pedido.dto.type';
 export * from './create-producto.dto.type';
 export * from './create-proveedor.dto.type';
 export * from './create-usuario.dto.type';

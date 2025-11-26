@@ -49,7 +49,7 @@ export const usePedido = () => {
                 description: "Tu pedido ha sido registrado exitosamente.",
             });
             clearCart();
-            router.push('/cliente/pedidos');
+            router.push('/cliente');//TODO Seccion pedidos
         } catch (err: any) {
             console.error("Error creating pedido:", err);
             const message = err.response?.data?.message || "Ocurrió un error al procesar tu pedido.";

@@ -7,4 +7,5 @@ export interface AuthUser {
     foto_url?: string;
     telefono?: string;
     direccion?: string;
+    ci?: string;
 }

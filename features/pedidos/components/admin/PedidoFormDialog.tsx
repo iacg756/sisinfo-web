@@ -45,7 +45,7 @@ export function PedidoFormDialog({ open, onOpenChange, loading, onSubmit, initia
     const handleSelectChange = (id: keyof PedidoFormData, value: string) => {
         setFormData(prev => ({ ...prev, [id]: value }));
     };
-    
+
     const handleNumericSelectChange = (id: keyof PedidoFormData, value: string) => {
         setFormData(prev => ({ ...prev, [id]: parseInt(value) }));
     };
@@ -65,7 +65,17 @@ export function PedidoFormDialog({ open, onOpenChange, loading, onSubmit, initia
         { value: "entregado", label: "Entregado" },
         { value: "cancelado", label: "Cancelado" },
     ];
-    
+
+    const isDirty = useMemo(() => {
+        if (!initialData) return true; // Always dirty if creating
+        return (
+            formData.estado !== initialData.estado ||
+            formData.repartidorId !== initialData.repartidor?.id
+        );
+    }, [formData, initialData]);
+
+    const isFinalized = initialData?.estado === 'cancelado' || initialData?.estado === 'entregado';
+
     return (
         <FormDialog
             open={open}
@@ -76,9 +86,26 @@ export function PedidoFormDialog({ open, onOpenChange, loading, onSubmit, initia
             submitText={isEditMode ? "Actualizar" : "Crear"}
             loadingText={isEditMode ? "Actualizando..." : "Creando..."}
             onCancel={() => onOpenChange(false)}
+            submitDisabled={!isDirty || isFinalized}
         >
-            <FormSelect id="estado" label="Estado" value={formData.estado} onValueChange={(value) => handleSelectChange("estado", value)} options={estadoOptions} placeholder="Selecciona un estado" disabled={loading} />
-            <FormSelect id="repartidorId" label="Repartidor" value={formData.repartidorId?.toString()} onValueChange={(value) => handleNumericSelectChange("repartidorId", value)} options={repartidorOptions} placeholder="Selecciona un repartidor" disabled={loading} />
+            <FormSelect
+                id="estado"
+                label="Estado"
+                value={formData.estado}
+                onValueChange={(value) => handleSelectChange("estado", value)}
+                options={estadoOptions}
+                placeholder="Selecciona un estado"
+                disabled={loading || isFinalized}
+            />
+            <FormSelect
+                id="repartidorId"
+                label="Repartidor"
+                value={formData.repartidorId?.toString()}
+                onValueChange={(value) => handleNumericSelectChange("repartidorId", value)}
+                options={repartidorOptions}
+                placeholder="Selecciona un repartidor"
+                disabled={loading || isFinalized}
+            />
         </FormDialog>
     );
 }

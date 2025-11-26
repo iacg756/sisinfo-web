@@ -1,12 +1,12 @@
 "use client";
 
-import React, {useCallback, useEffect, useMemo, useState} from "react";
-import {Pedido, SortOrder, UpdatePedidoDto} from "@/types";
-import {usePedidos} from "@/features/pedidos/hooks/usePedidos";
-import {useUsuarios} from "@/features/usuarios/hooks/useUsuarios";
-import {getColumns as getPedidoColumns} from "@/features/pedidos/components/admin/PedidosTable/PedidosTableColumns";
-import {DeletePedidoDialog} from "@/features/pedidos/components/admin/DeletePedidoDialog";
-import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Pedido, SortOrder, UpdatePedidoDto } from "@/types";
+import { usePedidos } from "@/features/pedidos/hooks/usePedidos";
+import { useUsuarios } from "@/features/usuarios/hooks/useUsuarios";
+import { getColumns as getPedidoColumns } from "@/features/pedidos/components/admin/PedidosTable/PedidosTableColumns";
+import { DeletePedidoDialog } from "@/features/pedidos/components/admin/DeletePedidoDialog";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
     AlertCircle,
     CheckCircle,
@@ -16,11 +16,11 @@ import {
     Truck,
     XCircle
 } from "lucide-react";
-import {DataTable} from "@/components/shared/DataTable/DataTable";
-import {useDebounce} from "@/hooks/use-debounce";
-import {PedidoFormDialog} from "@/features/pedidos/components/admin/PedidoFormDialog";
-import {PedidoDetallesDialog} from "@/features/pedidos/components/admin/PedidoDetallesDialog";
-import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
+import { DataTable } from "@/components/shared/DataTable/DataTable";
+import { useDebounce } from "@/hooks/use-debounce";
+import { PedidoFormDialog } from "@/features/pedidos/components/admin/PedidoFormDialog";
+import { PedidoDetallesDialog } from "@/features/pedidos/components/admin/PedidoDetallesDialog";
+import { DataTableServerFacetedFilter } from "@/components/shared/DataTable/DataTableServerFacetedFilter";
 
 export default function PedidosManagementPage() {
     const {
@@ -35,7 +35,7 @@ export default function PedidosManagementPage() {
         getPedido,
     } = usePedidos();
 
-    const {repartidores, fetchRepartidores} = useUsuarios();
+    const { repartidores, fetchRepartidores } = useUsuarios();
 
     const [pedidosSearchTerm, setPedidosSearchTerm] = useState("");
     const debouncedPedidosSearchTerm = useDebounce(pedidosSearchTerm, 500);
@@ -139,7 +139,7 @@ export default function PedidosManagementPage() {
 
             {pedidosError && (
                 <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4"/>
+                    <AlertCircle className="h-4 w-4" />
                     <AlertTitle>Error</AlertTitle>
                     <AlertDescription>{pedidosError}</AlertDescription>
                 </Alert>
@@ -165,10 +165,10 @@ export default function PedidosManagementPage() {
                         <DataTableServerFacetedFilter
                             title="Estado"
                             options={[
-                                {label: "Pendiente", value: "pendiente", icon: Clock},
-                                {label: "En Camino", value: "en_camino", icon: Truck},
-                                {label: "Entregado", value: "entregado", icon: CheckCircle},
-                                {label: "Cancelado", value: "cancelado", icon: XCircle},
+                                { label: "Pendiente", value: "pendiente", icon: Clock },
+                                { label: "En Camino", value: "en_camino", icon: Truck },
+                                { label: "Entregado", value: "entregado", icon: CheckCircle },
+                                { label: "Cancelado", value: "cancelado", icon: XCircle },
                             ]}
                             selectedValues={pedidosEstadoFilter}
                             onValueChange={setPedidosEstadoFilter}
@@ -176,8 +176,8 @@ export default function PedidosManagementPage() {
                         <DataTableServerFacetedFilter
                             title="Tipo de Entrega"
                             options={[
-                                {label: "Domicilio", value: "domicilio", icon: Home},
-                                {label: "Retiro en Tienda", value: "retiro_tienda", icon: ShoppingBasket},
+                                { label: "Domicilio", value: "domicilio", icon: Home },
+                                { label: "Retiro en Tienda", value: "retiro_tienda", icon: ShoppingBasket },
                             ]}
                             selectedValues={pedidosTipoEntregaFilter}
                             onValueChange={setPedidosTipoEntregaFilter}
