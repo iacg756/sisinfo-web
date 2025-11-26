@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
-import { useCarrito } from "@/features/carrito/hooks/useCarrito";
-import { usePedido } from "@/hooks/usePedido";
-import { CreatePedidoDto } from "@/types";
-import { STORE_LOCATION } from "@/constants/location";
-import { calculateDistance } from "@/lib/utils/distance";
+import {useEffect, useMemo, useState} from "react";
+import {useCarrito} from "@/features/carrito/hooks/useCarrito";
+import {usePedido} from "@/hooks/usePedido";
+import {CreatePedidoDto} from "@/types";
+import {STORE_LOCATION} from "@/constants/location";
+import {calculateDistance} from "@/lib/utils/distance";
 
 export interface CartItem {
     id: string;
@@ -15,16 +15,13 @@ export interface CartItem {
 }
 
 export const useCheckout = () => {
-    const { detallesCarrito, subtotal: cartSubtotal } = useCarrito();
-    const { createPedido, loading: submitting, error: submitError, zonas } = usePedido();
+    const {detallesCarrito, subtotal: cartSubtotal} = useCarrito();
+    const {createPedido, loading: submitting, error: submitError, zonas} = usePedido();
 
     const [formData, setFormData] = useState({
         address: "",
         instructions: "",
         phone: "",
-        // paymentMethod removed, defaults to cash
-        // changeAmount: "",
-        // invoiceNit: "",
         deliveryTime: "now",
         scheduleDate: "",
         scheduleTime: "",
@@ -70,19 +67,19 @@ export const useCheckout = () => {
             const matchingZona = sortedZonas.find(z => Number(z.distancia) >= distInMeters);
 
             if (matchingZona) {
-                setFormData(prev => ({ ...prev, zona_id: String(matchingZona.id) }));
+                setFormData(prev => ({...prev, zona_id: String(matchingZona.id)}));
             } else {
                 // If no zone covers the distance, maybe it's too far?
                 // For now, we can leave it empty or handle error
-                setFormData(prev => ({ ...prev, zona_id: "" }));
+                setFormData(prev => ({...prev, zona_id: ""}));
             }
         } else {
             setCalculatedDistance(null);
-            setFormData(prev => ({ ...prev, zona_id: "" }));
+            setFormData(prev => ({...prev, zona_id: ""}));
         }
     }, [location, zonas]);
 
-    // Calculate delivery fee based on selected zone
+    // Calculate pedido fee based on selected zone
     const deliveryFee = useMemo(() => {
         if (!formData.zona_id) return 0;
         const zona = zonas.find(z => String(z.id) === formData.zona_id);
@@ -91,13 +88,15 @@ export const useCheckout = () => {
 
     const total = cartSubtotal + deliveryFee;
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement> | { target: { name: string; value: any } }) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement> | {
+        target: { name: string; value: any }
+    }) => {
+        const {name, value} = e.target;
+        setFormData(prev => ({...prev, [name]: value}));
         // Clear error when user types
         if (errors[name]) {
             setErrors(prev => {
-                const newErrors = { ...prev };
+                const newErrors = {...prev};
                 delete newErrors[name];
                 return newErrors;
             });

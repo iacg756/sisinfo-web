@@ -3,6 +3,7 @@
 import {useCrud} from "@/hooks/use-crud";
 import {Usuario, CreateUsuarioDto, UpdateUsuarioDto} from "@/types";
 import {usuariosService} from "@/features/usuarios/services/usuarios.service";
+import {useState} from "react";
 
 export function useUsuarios() {
     const {
@@ -22,6 +23,17 @@ export function useUsuarios() {
         delete: usuariosService.deleteUsuario.bind(usuariosService),
     }, "usuarios");
 
+    const [repartidores, setRepartidores] = useState<Usuario[]>([]);
+
+    const fetchRepartidores = async () => {
+        try {
+            const response = await usuariosService.getRepartidores();
+            setRepartidores(response.data);
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
     return {
         usuarios,
         paginationMeta,
@@ -32,5 +44,7 @@ export function useUsuarios() {
         updateUsuario,
         deleteUsuario,
         clearError,
+        repartidores,
+        fetchRepartidores,
     };
 }

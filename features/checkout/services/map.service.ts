@@ -1,10 +1,12 @@
+import { StyleSpecification } from 'maplibre-gl';
+
 class MapService {
-    getLightStyle() {
+    getLightStyle(): StyleSpecification {
         return {
             version: 8,
             sources: {
                 'carto-light': {
-                    type: 'raster' as const,
+                    type: 'raster',
                     tiles: ['https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'],
                     tileSize: 256,
                     attribution: '&copy; OpenStreetMap, &copy; CARTO',
@@ -13,19 +15,19 @@ class MapService {
             layers: [
                 {
                     id: 'carto-light-layer',
-                    type: 'raster' as const,
+                    type: 'raster',
                     source: 'carto-light',
                 },
             ],
         };
     }
 
-    getDarkStyle() {
+    getDarkStyle(): StyleSpecification {
         return {
             version: 8,
             sources: {
                 'carto-dark': {
-                    type: 'raster' as const,
+                    type: 'raster',
                     tiles: ['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'],
                     tileSize: 256,
                     attribution: '&copy; OpenStreetMap, &copy; CARTO',
@@ -34,7 +36,7 @@ class MapService {
             layers: [
                 {
                     id: 'carto-dark-layer',
-                    type: 'raster' as const,
+                    type: 'raster',
                     source: 'carto-dark',
                 },
             ],

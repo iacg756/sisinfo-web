@@ -10,14 +10,15 @@ import {DataTableViewOptions} from "@/components/shared/DataTable/DataTableViewO
 
 export interface DataTableToolbarProps<TData> {
     table: Table<TData>;
-    handleCreate: () => void;
+    handleCreate?: () => void;
     onSearchChange?: (value: string) => void;
     searchTerm?: string;
     searchPlaceholder?: string;
-    createText: string;
+    createText?: string;
     children?: React.ReactNode;
     isFiltered?: boolean;
     onClearFilters?: () => void;
+    hasCreateButton?: boolean;
 }
 
 export function DataTableToolbar<TData>({
@@ -30,6 +31,7 @@ export function DataTableToolbar<TData>({
                                             children,
                                             isFiltered,
                                             onClearFilters,
+                                            hasCreateButton,
                                         }: DataTableToolbarProps<TData>) {
     const internalIsFiltered = table.getState().columnFilters.length > 0;
     const showClearButton = isFiltered ?? internalIsFiltered;
@@ -63,14 +65,16 @@ export function DataTableToolbar<TData>({
                 )}
             </div>
             <div className="flex items-center space-x-2">
-                <Button
-                    size="sm"
-                    className="ml-auto h-8 flex"
-                    onClick={handleCreate}
-                >
-                    <PlusIcon className="mr-2 h-4 w-4"/>
-                    {createText}
-                </Button>
+                {hasCreateButton && handleCreate && createText && (
+                    <Button
+                        size="sm"
+                        className="ml-auto h-8 flex"
+                        onClick={handleCreate}
+                    >
+                        <PlusIcon className="mr-2 h-4 w-4"/>
+                        {createText}
+                    </Button>
+                )}
                 <DataTableViewOptions table={table}/>
             </div>
         </div>
