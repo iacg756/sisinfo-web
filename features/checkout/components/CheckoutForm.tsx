@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ZonaGeografica } from "@/types";
-import { format } from "date-fns";
+import { format, addDays } from "date-fns";
 import { es } from "date-fns/locale";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -158,6 +158,10 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ formData, onChange, 
                                                 onChange({ target: { name: 'scheduleDate', value: dateString } } as any);
                                             }
                                         }}
+                                        disabled={(date) =>
+                                            date < new Date(new Date().setHours(0, 0, 0, 0)) ||
+                                            date > addDays(new Date(), 7)
+                                        }
                                         initialFocus
                                         locale={es}
                                     />
