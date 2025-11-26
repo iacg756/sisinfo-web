@@ -6,6 +6,8 @@ import { OrderSummary } from "@/features/pedidos/components/OrderSummary";
 import { LocationMap } from "@/features/checkout/components/LocationMap";
 import { useCheckout } from "@/features/checkout/hooks/useCheckout";
 import { Loader2 } from "lucide-react";
+import { CuponInput } from "@/features/recoger/components/CuponInput";
+import { CuponPreview } from "@/features/recoger/components/CuponPreview";
 
 export default function CheckoutPage() {
     const {
@@ -21,7 +23,11 @@ export default function CheckoutPage() {
         zonas,
         errors,
         submitting,
-        calculatedDistance
+        calculatedDistance,
+        cupon,
+        setCupon,
+        checkCupon,
+        cuponPreview
     } = useCheckout();
 
     return (
@@ -88,7 +94,22 @@ export default function CheckoutPage() {
                                 deliveryFee={deliveryFee}
                                 total={total}
                                 onPlaceOrder={handleSubmitOrder}
+                                discount={cuponPreview?.discount}
+                                couponCode={cuponPreview?.cupon?.codigo}
                             />
+
+                            <div className="mt-4 space-y-4">
+                                <CuponInput
+                                    value={cupon}
+                                    onChange={setCupon}
+                                    onValidate={async (code) => {
+                                        if (!checkCupon) return;
+                                        await checkCupon(code);
+                                    }}
+                                />
+                                <CuponPreview preview={cuponPreview} />
+                            </div>
+
                             {submitting && (
                                 <div className="absolute inset-0 bg-background/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10">
                                     <div className="bg-background shadow-lg rounded-full p-4 flex items-center gap-3 border">

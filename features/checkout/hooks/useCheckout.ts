@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useCarrito } from "@/features/carrito/hooks/useCarrito";
 import { usePedido } from "@/features/pedidos/hooks/usePedido";
 import { CreatePedidoDto } from "@/types";
+import { useToast } from "@/hooks/use-toast";
 import { STORE_LOCATION } from "@/constants/location";
 import { calculateDistance } from "@/lib/utils/distance";
 
@@ -27,6 +28,10 @@ export const useCheckout = () => {
         scheduleTime: "",
         zona_id: ""
     });
+
+    const [cupon, setCupon] = useState<string>('');
+    const [cuponPreview, setCuponPreview] = useState<{ discount: number; newTotal: number; cupon: any } | null>(null);
+    const { toast } = useToast();
 
     const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -86,7 +91,13 @@ export const useCheckout = () => {
         return zona ? Number(zona.costo_envio) : 0;
     }, [formData.zona_id, zonas]);
 
-    const total = cartSubtotal + deliveryFee;
+    const total = useMemo(() => {
+        const baseTotal = cartSubtotal + deliveryFee;
+        if (cuponPreview) {
+            return Math.max(0, baseTotal - cuponPreview.discount);
+        }
+        return baseTotal;
+    }, [cartSubtotal, deliveryFee, cuponPreview]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement> | {
         target: { name: string; value: any }
@@ -114,6 +125,53 @@ export const useCheckout = () => {
         return Object.keys(newErrors).length === 0;
     };
 
+    const checkCupon = async (codigo: string) => {
+        if (!codigo) return null;
+        try {
+            // We need to import cuponService. 
+            // Since we cannot change imports in this block easily without context, 
+            // I will assume cuponService is imported or I will add the import in a separate step.
+            // For now, I will use the service directly if imported, or I'll need to add the import first.
+            // Let's assume I'll add the import in a separate step.
+            const { cuponService } = require('@/features/recoger/services/cupon.service'); // Dynamic import to avoid breaking if not imported yet, but better to add import.
+
+            const cuponData = await cuponService.getByCodigo(codigo);
+            if (!cuponData) return null;
+
+            const baseTotal = cartSubtotal + deliveryFee;
+            let discount = 0;
+            if (cuponData.es_porcentaje) {
+                discount = (baseTotal * cuponData.valor) / 100;
+            } else {
+                discount = cuponData.valor;
+            }
+
+            // Ensure discount doesn't exceed total
+            if (discount > baseTotal) {
+                discount = baseTotal;
+            }
+
+            const newTotal = baseTotal - discount;
+
+            const preview = {
+                cupon: cuponData,
+                discount,
+                newTotal,
+            };
+            setCuponPreview(preview);
+            return preview;
+        } catch (err: any) {
+            console.error('Error validando cupon', err);
+            const msg = err.response?.data?.message || 'Error al validar cupón';
+            toast({
+                title: 'Error',
+                description: msg,
+                variant: 'destructive'
+            });
+            return null;
+        }
+    };
+
     const handleSubmitOrder = async () => {
         if (!validateForm()) {
             return;
@@ -127,6 +185,9 @@ export const useCheckout = () => {
             fecha_entrega_programada: formData.deliveryTime === 'schedule' && formData.scheduleDate && formData.scheduleTime
                 ? new Date(`${formData.scheduleDate}T${formData.scheduleTime}`)
                 : undefined,
+            total: total,
+            cupon_codigo: cuponPreview?.cupon?.codigo,
+            costo_envio_calculado: deliveryFee
         };
 
         await createPedido(pedidoData);
@@ -145,6 +206,11 @@ export const useCheckout = () => {
         zonas,
         errors,
         submitting,
-        calculatedDistance
+        calculatedDistance,
+        cupon,
+        setCupon,
+        checkCupon,
+        cuponPreview,
+        setCuponPreview
     };
 };

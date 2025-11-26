@@ -15,6 +15,8 @@ interface OrderSummaryProps {
     deliveryFee: number;
     total: number;
     onPlaceOrder: () => void;
+    discount?: number;
+    couponCode?: string;
 }
 
 export const OrderSummary: React.FC<OrderSummaryProps> = ({
@@ -22,7 +24,9 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
     subtotal,
     deliveryFee,
     total,
-    onPlaceOrder
+    onPlaceOrder,
+    discount,
+    couponCode
 }) => {
     return (
         <div className="bg-card text-card-foreground rounded-xl border shadow-sm p-6 sticky top-4">
@@ -52,6 +56,12 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
                     <span className="text-muted-foreground">Envío</span>
                     <span>{deliveryFee > 0 ? `${deliveryFee.toFixed(2)} Bs.` : '-'}</span>
                 </div>
+                {discount !== undefined && discount > 0 && (
+                    <div className="flex justify-between text-green-600 font-medium">
+                        <span>Descuento {couponCode ? `(${couponCode})` : ''}</span>
+                        <span>- {discount.toFixed(2)} Bs.</span>
+                    </div>
+                )}
             </div>
 
             <div className="flex justify-between items-center mb-6">
@@ -65,6 +75,6 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
             >
                 Realizar pedido
             </Button>
-        </div>
+        </div >
     );
 };

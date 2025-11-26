@@ -154,6 +154,8 @@ export default function PedidoFisicoPage() {
               deliveryFee={0} // Retiro en tienda no tiene costo de envío
               total={totalConDescuento}
               onPlaceOrder={handleSubmit}
+              discount={cuponPreview?.discount}
+              couponCode={cuponPreview?.cupon?.codigo}
             />
 
             <div className="mt-4 space-y-4">
