@@ -3,6 +3,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ZonaGeografica } from "@/types";
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
+import { Calendar as CalendarIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
 
 interface CheckoutFormProps {
     formData: any;
@@ -93,58 +104,6 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ formData, onChange, 
                 </div>
             </div>
 
-            {/* Sección: Método de pago - REMOVED as per request, defaults to Cash */}
-            {/* 
-            <div className="space-y-4">
-                <h3 className="text-xl font-bold flex items-center gap-2">
-                    <span className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center text-sm">2</span>
-                    Método de Pago
-                </h3>
-                <div className="space-y-4">
-                    <RadioGroup
-                        defaultValue="efectivo"
-                        value={formData.paymentMethod}
-                        onValueChange={(value) => handleSelectChange("paymentMethod", value)}
-                    >
-                        <div className="flex items-center space-x-2 border p-3 rounded-lg hover:bg-accent cursor-pointer">
-                            <RadioGroupItem value="efectivo" id="efectivo" />
-                            <Label htmlFor="efectivo" className="cursor-pointer flex-1">Efectivo contra entrega</Label>
-                        </div>
-                        <div className="flex items-center space-x-2 border p-3 rounded-lg hover:bg-accent cursor-pointer">
-                            <RadioGroupItem value="qr" id="qr" />
-                            <Label htmlFor="qr" className="cursor-pointer flex-1">QR contra entrega</Label>
-                        </div>
-                    </RadioGroup>
-
-                    {formData.paymentMethod === 'efectivo' && (
-                        <div className="pl-6 border-l-2 border-primary/20 ml-2">
-                            <Label htmlFor="changeAmount">¿Necesitas cambio?</Label>
-                            <Input
-                                id="changeAmount"
-                                name="changeAmount"
-                                placeholder="Ej: Pagaré con 100 Bs"
-                                value={formData.changeAmount}
-                                onChange={onChange}
-                                className="mt-1.5"
-                            />
-                        </div>
-                    )}
-
-                    <div>
-                        <Label htmlFor="invoiceNit">Datos para factura (Opcional)</Label>
-                        <Input
-                            id="invoiceNit"
-                            name="invoiceNit"
-                            placeholder="NIT / Razón Social"
-                            value={formData.invoiceNit}
-                            onChange={onChange}
-                            className="mt-1.5"
-                        />
-                    </div>
-                </div>
-            </div> 
-            */}
-
             {/* Sección: Recibir la orden */}
             <div className="space-y-4">
                 <h3 className="text-xl font-bold flex items-center gap-2">
@@ -169,10 +128,41 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ formData, onChange, 
                 </RadioGroup>
 
                 {formData.deliveryTime === 'schedule' && (
-                    <div className="grid grid-cols-2 gap-4 mt-2 p-4 bg-accent/20 rounded-lg border border-dashed">
-                        <div>
+                    <div className="grid grid-cols-3 gap-4 mt-2 p-4 bg-accent/20 rounded-lg border border-dashed">
+                        <div className="col-span-2">
                             <Label htmlFor="scheduleDate">Fecha</Label>
-                            <Input type="date" id="scheduleDate" name="scheduleDate" onChange={onChange} className="bg-white mt-1.5" />
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        variant={"outline"}
+                                        className={cn(
+                                            "w-full justify-start text-left font-normal mt-1.5",
+                                            !formData.scheduleDate && "text-muted-foreground"
+                                        )}
+                                    >
+                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                        {formData.scheduleDate ? (
+                                            format(new Date(formData.scheduleDate + 'T00:00:00'), "PPP", { locale: es })
+                                        ) : (
+                                            <span>Seleccionar fecha</span>
+                                        )}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0">
+                                    <Calendar
+                                        mode="single"
+                                        selected={formData.scheduleDate ? new Date(formData.scheduleDate + 'T00:00:00') : undefined}
+                                        onSelect={(date) => {
+                                            if (date) {
+                                                const dateString = format(date, "yyyy-MM-dd");
+                                                onChange({ target: { name: 'scheduleDate', value: dateString } } as any);
+                                            }
+                                        }}
+                                        initialFocus
+                                        locale={es}
+                                    />
+                                </PopoverContent>
+                            </Popover>
                         </div>
                         <div>
                             <Label htmlFor="scheduleTime">Hora</Label>
