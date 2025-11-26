@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { carritoService } from '@/features/carrito/services/carrito.service';
+import { useCarrito } from '@/features/carrito/hooks/useCarrito';
 import { pedidoFisicoService } from '@/features/recoger/services/pedido-fisico.service';
 import { cuponService } from '@/features/recoger/services/cupon.service';
 import { useAuth } from '@/features/auth/context/AuthContext';
@@ -43,24 +43,21 @@ export function usePedidoFisico() {
     }
   }, [user, isAuthenticated]);
 
-  const loadCartTotal = useCallback(async () => {
-    if (!isAuthenticated) return;
+  const { detallesCarrito, subtotal: cartSubtotal, loading: cartLoading } = useCarrito();
 
-    setLoading(true);
-    try {
-      const carrito = await carritoService.getCarrito();
-      const cartTotal = carrito.detalles?.reduce((sum, item) => {
-        const itemPrice = item.producto?.precio ?? 0;
-        const itemQuantity = item.cantidad ?? 0;
-        return sum + (itemPrice * itemQuantity);
-      }, 0) ?? 0;
-      setTotal(cartTotal);
-    } catch (err) {
-      console.error('Error cargando carrito', err);
-    } finally {
-      setLoading(false);
-    }
-  }, [isAuthenticated]);
+  // Use cartSubtotal directly
+  useEffect(() => {
+    setTotal(cartSubtotal);
+  }, [cartSubtotal]);
+
+  const cartItems = useMemo(() => {
+    return detallesCarrito.map(detalle => ({
+      id: String(detalle.producto.id),
+      name: detalle.producto.nombre,
+      qty: detalle.cantidad,
+      price: detalle.producto.precio,
+    }));
+  }, [detallesCarrito]);
 
   const loadExistingPedido = useCallback(async () => {
     // COMENTADO TEMPORALMENTE - No hay endpoint para esto
@@ -69,10 +66,9 @@ export function usePedidoFisico() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      loadCartTotal();
       loadExistingPedido();
     }
-  }, [loadCartTotal, loadExistingPedido, isAuthenticated]);
+  }, [loadExistingPedido, isAuthenticated]);
 
   const submitPedido = useCallback(async (payload: Omit<CreatePedidoDto, 'cliente_id'>) => {
     if (!isAuthenticated) {
@@ -166,9 +162,10 @@ export function usePedidoFisico() {
     isAuthenticated,
     submitPedido,
     reload: () => {
-      loadCartTotal();
       loadExistingPedido();
     },
     checkCupon,
+    cartItems,
+    cartLoading
   };
 }

@@ -1,16 +1,17 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import React, { useState, useMemo, useEffect } from 'react';
 import { usePedidoFisico } from '@/features/recoger/hooks/usePedidoFisico';
-import { PedidoInfoCard } from '@/features/recoger/components/PedidoInfoCard';
 import { DatosClienteCard } from '@/features/recoger/components/cliente/DatosClienteCard';
 import { SelectorProgramacion } from '@/features/recoger/components/cliente/SelectorProgramacion';
-import { PedidoConfirmacionCard } from '@/features/recoger/components/cliente/PedidoConfirmacionCard';
-import { useAuth } from '@/features/auth/context/AuthContext';
+import { OrderSummary } from '@/features/pedidos/components/OrderSummary';
+import { CuponInput } from '@/features/recoger/components/CuponInput';
+import { CuponPreview } from '@/features/recoger/components/CuponPreview';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+import { Cupon_Descuento } from '@/types/cupon_descuento.type';
 
 export default function PedidoFisicoPage() {
   const {
@@ -21,19 +22,20 @@ export default function PedidoFisicoPage() {
     checkCupon,
     requiereProgramacion,
     userData,
-    isAuthenticated
+    isAuthenticated,
+    cartItems,
+    cartLoading
   } = usePedidoFisico();
 
-  const [metodoPago, setMetodoPago] = useState<'contra_entrega' | 'pago_local'>('pago_local');
   const [fechaEntrega, setFechaEntrega] = useState<string | undefined>();
   const [horaEntrega, setHoraEntrega] = useState<string | undefined>();
   const [cupon, setCupon] = useState<string>('');
-  const [cuponPreview, setCuponPreview] = useState<{ discount: number; newTotal: number; cupon: any } | null>(null);
+  const [cuponPreview, setCuponPreview] = useState<{ discount: number; newTotal: number; cupon: Cupon_Descuento } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const totalNumber = useMemo(() => Number(total ?? 0), [total]);
   const totalConDescuento = useMemo(() => cuponPreview?.newTotal ?? totalNumber, [cuponPreview, totalNumber]);
-  const descuento = useMemo(() => cuponPreview?.discount ?? 0, [cuponPreview]);
 
   useEffect(() => {
     if (fechaEntrega) {
@@ -41,8 +43,7 @@ export default function PedidoFisicoPage() {
     }
   }, [fechaEntrega]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     setError(null);
 
     if (!isAuthenticated) {
@@ -54,6 +55,11 @@ export default function PedidoFisicoPage() {
     if (requiereProgramacion) {
       if (!fechaEntrega || !horaEntrega) {
         setError('Para pedidos mayores a 500 Bs, debe seleccionar fecha y hora de entrega');
+        toast({
+          title: "Error de validación",
+          description: "Para pedidos mayores a 500 Bs, debe seleccionar fecha y hora de entrega",
+          variant: "destructive"
+        });
         return;
       }
 
@@ -74,7 +80,7 @@ export default function PedidoFisicoPage() {
         : undefined;
 
       await submitPedido({
-        metodo_pago: metodoPago,
+        metodo_pago: 'pago_local', // Default hardcoded
         total: totalConDescuento,
         fecha_entrega_programada: fechaHoraCompleta,
         tipo_entrega: 'retiro_tienda',
@@ -88,72 +94,91 @@ export default function PedidoFisicoPage() {
 
   if (!isAuthenticated) {
     return (
-      <Alert variant="destructive">
-        <AlertCircle className="h-4 w-4" />
-        <AlertDescription>
-          Debe iniciar sesión para acceder a esta funcionalidad.
-        </AlertDescription>
-      </Alert>
+      <div className="container mx-auto p-4">
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            Debe iniciar sesión para acceder a esta funcionalidad.
+          </AlertDescription>
+        </Alert>
+      </div>
     );
   }
 
-  if (loading) return <p>Cargando datos...</p>;
+  if (loading || cartLoading) return (
+    <div className="flex items-center justify-center min-h-[50vh]">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+    </div>
+  );
 
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-2xl font-semibold mb-4">Pedido para retiro en tienda</h1>
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* Columna izquierda: Información del cliente y resumen */}
-          <div className="lg:col-span-1 space-y-4">
-            <DatosClienteCard
-              userData={userData}
-              isAuthenticated={isAuthenticated}
-            />
+    <div className="container mx-auto p-4 md:p-8">
+      <h1 className="text-2xl font-semibold mb-6">Pedido para retiro en tienda</h1>
 
-            <PedidoInfoCard
-              clienteId={userData?.id || 0}
-              subtotal={totalNumber}
-              descuento={descuento}
-              total={totalConDescuento}
-              showDescuento={!!cuponPreview}
-              tipoEntrega="retiro_tienda"
-              metodoPago={metodoPago}
-            />
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Columna Izquierda: Datos y Programación (8 columnas) */}
+        <div className="lg:col-span-8 space-y-6">
+          <DatosClienteCard
+            userData={userData}
+            isAuthenticated={isAuthenticated}
+          />
 
-          {/* Columna derecha: Formulario */}
-          <form onSubmit={handleSubmit} className="lg:col-span-2 space-y-4">
-            {/* Selector de Programación */}
-            {requiereProgramacion && (
+          {requiereProgramacion && (
+            <div className="bg-card rounded-xl border shadow-sm p-6">
+              <h3 className="font-semibold text-lg mb-4">Programación de Entrega</h3>
+              <Alert className="mb-4">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  Debido a que su pedido supera los 500 Bs, es necesario programar la fecha y hora de retiro.
+                </AlertDescription>
+              </Alert>
               <SelectorProgramacion
                 fechaEntrega={fechaEntrega}
                 horaEntrega={horaEntrega}
                 onFechaChange={setFechaEntrega}
                 onHoraChange={setHoraEntrega}
               />
-            )}
+              {error && (
+                <p className="text-sm text-red-500 mt-2">{error}</p>
+              )}
+            </div>
+          )}
+        </div>
 
-            <PedidoConfirmacionCard
-              metodoPago={metodoPago}
-              onMetodoPagoChange={setMetodoPago}
-              cupon={cupon}
-              onCuponChange={setCupon}
-              cuponPreview={cuponPreview}
-              onValidateCupon={async (code) => {
-                if (!checkCupon) return;
-                const res = await checkCupon(code);
-                if (res) setCuponPreview({ discount: res.discount, newTotal: res.newTotal, cupon: res.cupon });
-                else setCuponPreview(null);
-              }}
-              error={error}
-              submitting={submitting}
-              requiereProgramacion={requiereProgramacion}
-              fechaEntrega={fechaEntrega}
-              horaEntrega={horaEntrega}
-              onSubmit={handleSubmit}
+        {/* Columna Derecha: Resumen (4 columnas) */}
+        <div className="lg:col-span-4">
+          <div className="sticky top-8">
+            <OrderSummary
+              items={cartItems}
+              subtotal={totalNumber}
+              deliveryFee={0} // Retiro en tienda no tiene costo de envío
+              total={totalConDescuento}
+              onPlaceOrder={handleSubmit}
             />
-          </form>
+
+            <div className="mt-4 space-y-4">
+              <CuponInput
+                value={cupon}
+                onChange={setCupon}
+                onValidate={async (code) => {
+                  if (!checkCupon) return;
+                  const res = await checkCupon(code);
+                  if (res) setCuponPreview({ discount: res.discount, newTotal: res.newTotal, cupon: res.cupon });
+                  else setCuponPreview(null);
+                }}
+              />
+              <CuponPreview preview={cuponPreview} />
+            </div>
+
+            {submitting && (
+              <div className="absolute inset-0 bg-background/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10">
+                <div className="bg-background shadow-lg rounded-full p-4 flex items-center gap-3 border">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                  <span className="font-medium">Procesando...</span>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

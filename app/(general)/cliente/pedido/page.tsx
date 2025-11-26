@@ -2,7 +2,7 @@
 
 import React from "react";
 import { CheckoutForm } from "@/features/checkout/components/CheckoutForm";
-import { OrderSummary } from "@/features/checkout/components/OrderSummary";
+import { OrderSummary } from "@/features/pedidos/components/OrderSummary";
 import { LocationMap } from "@/features/checkout/components/LocationMap";
 import { useCheckout } from "@/features/checkout/hooks/useCheckout";
 import { Loader2 } from "lucide-react";

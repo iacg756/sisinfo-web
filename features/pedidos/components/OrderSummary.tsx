@@ -1,10 +1,16 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { CartItem } from "../hooks/useCheckout";
+
+export interface OrderSummaryItem {
+    id: string;
+    name: string;
+    qty: number;
+    price: number;
+}
 
 interface OrderSummaryProps {
-    items: CartItem[];
+    items: OrderSummaryItem[];
     subtotal: number;
     deliveryFee: number;
     total: number;
@@ -37,19 +43,13 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
 
             <Separator className="my-4" />
 
-            <div className="text-sm text-primary hover:underline cursor-pointer mb-4 flex items-center gap-1">
-                🏷️ Agregar cupón de descuento
-            </div>
-
-            <Separator className="my-4" />
-
             <div className="space-y-2 text-sm mb-6">
                 <div className="flex justify-between">
                     <span className="text-muted-foreground">Subtotal</span>
                     <span>{subtotal.toFixed(2)} Bs.</span>
                 </div>
                 <div className="flex justify-between">
-                    <span className="text-muted-foreground">Delivery</span>
+                    <span className="text-muted-foreground">Envío</span>
                     <span>{deliveryFee > 0 ? `${deliveryFee.toFixed(2)} Bs.` : '-'}</span>
                 </div>
             </div>
