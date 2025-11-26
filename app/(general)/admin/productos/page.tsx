@@ -1,24 +1,27 @@
 "use client";
 
-import React, {useCallback, useEffect, useMemo, useState} from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
     CreateProductoDto,
     Producto, SortOrder,
     UpdateProductoDto
 } from "@/types";
-import {useProductos} from "@/features/productos/hooks/useProductos";
-import {useCategorias} from "@/features/categorias/hooks/useCategorias";
-import {useProveedores} from "@/features/proveedores/hooks/useProveedores";
+import { useProductos } from "@/features/productos/hooks/useProductos";
+import { useCategorias } from "@/features/categorias/hooks/useCategorias";
+import { useProveedores } from "@/features/proveedores/hooks/useProveedores";
 import {
     getColumns as getProductoColumns
 } from "@/features/productos/components/admin/ProductosTable/ProductosTableColumns";
-import {DeleteProductoDialog} from "@/features/productos/components/admin/DeleteProductoDialog";
-import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
-import {AlertCircle, PackageCheckIcon, PackageIcon} from "lucide-react";
-import {DataTable} from "@/components/shared/DataTable/DataTable";
-import {useDebounce} from "@/hooks/use-debounce";
-import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
-import {ProductoFormDialog} from "@/features/productos/components/admin/ProductoFormDialog";
+import { DeleteProductoDialog } from "@/features/productos/components/admin/DeleteProductoDialog";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertCircle, PackageCheckIcon, PackageIcon } from "lucide-react";
+import { DataTable } from "@/components/shared/DataTable/DataTable";
+import { useDebounce } from "@/hooks/use-debounce";
+import { DataTableServerFacetedFilter } from "@/components/shared/DataTable/DataTableServerFacetedFilter";
+import { ProductoFormDialog } from "@/features/productos/components/admin/ProductoFormDialog";
+import apiClient from "@/lib/axios/client";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ProductosManagementPage() {
     // Productos state
@@ -40,10 +43,10 @@ export default function ProductosManagementPage() {
     const [productosEstadoFilter, setProductosEstadoFilter] = useState<string[]>([]);
 
     // Categorias state (for dropdowns)
-    const {categorias, fetchCategorias} = useCategorias();
+    const { categorias, fetchCategorias } = useCategorias();
 
     // Proveedores state (for dropdowns)
-    const {proveedores, fetchProveedores} = useProveedores();
+    const { proveedores, fetchProveedores } = useProveedores();
 
 
     // Dialogs state
@@ -52,10 +55,14 @@ export default function ProductosManagementPage() {
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingProducto, setDeletingProducto] = useState<Producto | null>(null);
 
+    // Manual triggers state
+    const [verifyingStock, setVerifyingStock] = useState(false);
+    const { toast } = useToast();
+
     // Data fetching effects
     useEffect(() => {
-        fetchCategorias({page: 1, limit: 100}); //TODO Infinite limit option
-        fetchProveedores({page: 1, limit: 100}); //TODO Infinite limit option
+        fetchCategorias({ page: 1, limit: 100 }); //TODO Infinite limit option
+        fetchProveedores({ page: 1, limit: 100 }); //TODO Infinite limit option
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -129,6 +136,26 @@ export default function ProductosManagementPage() {
         productosClearError();
     }, [productosClearError]);
 
+    // Manual triggers handlers
+    const handleVerificarStock = async () => {
+        try {
+            setVerifyingStock(true);
+            await apiClient.put('/producto/verificar-stock');
+            toast({
+                title: "Stock verificado",
+                description: "El proceso de verificación de stock se ha iniciado correctamente.",
+            });
+        } catch (error) {
+            toast({
+                title: "Error",
+                description: "No se pudo verificar el stock.",
+                variant: "destructive",
+            });
+        } finally {
+            setVerifyingStock(false);
+        }
+    };
+
 
     // Columns memoization
     const productoColumns = useMemo(() => getProductoColumns(handleEditProductoClick, handleOpenDeleteProductoDialog), [handleEditProductoClick, handleOpenDeleteProductoDialog]);
@@ -144,11 +171,16 @@ export default function ProductosManagementPage() {
                         Administra los productos de la aplicación desde este panel.
                     </p>
                 </div>
+                <div className="flex items-center space-x-2">
+                    <Button onClick={handleVerificarStock} disabled={verifyingStock} variant="outline">
+                        {verifyingStock ? "Verificando..." : "Verificar Stock"}
+                    </Button>
+                </div>
             </div>
 
             {productosError && (
                 <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4"/>
+                    <AlertCircle className="h-4 w-4" />
                     <AlertTitle>Error</AlertTitle>
                     <AlertDescription>{productosError}</AlertDescription>
                 </Alert>
@@ -171,8 +203,8 @@ export default function ProductosManagementPage() {
                     <DataTableServerFacetedFilter
                         title="Estado"
                         options={[
-                            {label: "Disponible", value: "disponible", icon: PackageCheckIcon},
-                            {label: "Agotado", value: "agotado", icon: PackageIcon},
+                            { label: "Disponible", value: "disponible", icon: PackageCheckIcon },
+                            { label: "Agotado", value: "agotado", icon: PackageIcon },
                         ]}
                         selectedValues={productosEstadoFilter}
                         onValueChange={setProductosEstadoFilter}

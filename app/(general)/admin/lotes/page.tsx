@@ -1,25 +1,28 @@
 "use client";
 
-import React, {useCallback, useEffect, useMemo, useState} from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
     CreateLoteDto,
     Lote,
     SortOrder,
     UpdateLoteDto
 } from "@/types";
-import {useProductos} from "@/features/productos/hooks/useProductos";
-import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
-import {AlertCircle} from "lucide-react";
-import {useLotes} from "@/features/lotes/hooks/useLotes";
-import {getColumns as getLoteColumns} from "@/features/lotes/components/admin/LotesTable/LotesTableColumns";
-import {DeleteLoteDialog} from "@/features/lotes/components/admin/DeleteLoteDialog";
-import {DataTable} from "@/components/shared/DataTable/DataTable";
-import {useDebounce} from "@/hooks/use-debounce";
-import {LoteFormDialog} from "@/features/lotes/components/admin/LoteFormDialog";
+import { useProductos } from "@/features/productos/hooks/useProductos";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertCircle } from "lucide-react";
+import { useLotes } from "@/features/lotes/hooks/useLotes";
+import { getColumns as getLoteColumns } from "@/features/lotes/components/admin/LotesTable/LotesTableColumns";
+import { DeleteLoteDialog } from "@/features/lotes/components/admin/DeleteLoteDialog";
+import { DataTable } from "@/components/shared/DataTable/DataTable";
+import { useDebounce } from "@/hooks/use-debounce";
+import { LoteFormDialog } from "@/features/lotes/components/admin/LoteFormDialog";
+import apiClient from "@/lib/axios/client";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 
 export default function LotesManagementPage() {
     // Productos state (for dropdowns)
-    const {productos, fetchProductos} = useProductos();
+    const { productos, fetchProductos } = useProductos();
 
     // Lotes state
     const {
@@ -43,9 +46,13 @@ export default function LotesManagementPage() {
     const [isDeleteLoteDialogOpen, setIsDeleteLoteDialogOpen] = useState(false);
     const [deletingLote, setDeletingLote] = useState<Lote | null>(null);
 
+    // Manual triggers state
+    const [verifyingVencidos, setVerifyingVencidos] = useState(false);
+    const { toast } = useToast();
+
     // Data fetching effects
     useEffect(() => {
-        fetchProductos({page: 1, limit: 100}); //TODO Infinite limit option
+        fetchProductos({ page: 1, limit: 100 }); //TODO Infinite limit option
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -121,6 +128,26 @@ export default function LotesManagementPage() {
         [deleteLote]
     );
 
+    // Manual triggers handlers
+    const handleVerificarVencidos = async () => {
+        try {
+            setVerifyingVencidos(true);
+            await apiClient.put('/lote/verificar-vencidos');
+            toast({
+                title: "Vencimientos verificados",
+                description: "El proceso de verificación de vencimientos se ha iniciado correctamente.",
+            });
+        } catch (error) {
+            toast({
+                title: "Error",
+                description: "No se pudo verificar los vencimientos.",
+                variant: "destructive",
+            });
+        } finally {
+            setVerifyingVencidos(false);
+        }
+    };
+
     const loteColumns = useMemo(
         () => getLoteColumns(handleEditLote, handleDeleteLote),
         [handleEditLote, handleDeleteLote]
@@ -135,11 +162,16 @@ export default function LotesManagementPage() {
                         Administra los lotes de productos desde este panel.
                     </p>
                 </div>
+                <div className="flex items-center space-x-2">
+                    <Button onClick={handleVerificarVencidos} disabled={verifyingVencidos} variant="outline">
+                        {verifyingVencidos ? "Verificando..." : "Verificar Vencidos"}
+                    </Button>
+                </div>
             </div>
 
             {lotesError && (
                 <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4"/>
+                    <AlertCircle className="h-4 w-4" />
                     <AlertTitle>Error</AlertTitle>
                     <AlertDescription>{lotesError}</AlertDescription>
                 </Alert>
