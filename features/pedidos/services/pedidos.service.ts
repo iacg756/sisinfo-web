@@ -19,7 +19,6 @@ class PedidosService extends BaseService {
                 queryParams.append(`filter[${key}]`, String(value));
             });
         }
-        console.log(queryParams);
 
         const queryString = queryParams.toString();
         return this.get<PaginatedResponse<Pedido>>(queryString ? `?${queryString}` : '');

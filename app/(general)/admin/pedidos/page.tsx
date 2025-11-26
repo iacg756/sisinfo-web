@@ -56,7 +56,7 @@ export default function PedidosManagementPage() {
             page: pedidosCurrentPage,
             limit: pedidosPageSize,
             search: debouncedPedidosSearchTerm,
-            searchFields: ["id", "cliente.nombres", "cliente.apellidos"],
+            searchFields: ["id", "cliente.nombre"],
             sortField: "creado_en",
             sortOrder: SortOrder.DESC,
             filter: Object.keys(filters).length > 0 ? filters : undefined,
