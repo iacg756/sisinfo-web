@@ -16,12 +16,12 @@ export const useLocationMap = ({ onLocationSelect }: UseLocationMapProps) => {
     const mapContainer = useRef<HTMLDivElement>(null);
     const map = useRef<maplibregl.Map | null>(null);
     const marker = useRef<maplibregl.Marker | null>(null);
-    
+
     // Coordenadas iniciales (Cochabamba)
     const [initialLng] = useState(-66.1568);
     const [initialLat] = useState(-17.3895);
     const [initialZoom] = useState(14);
-    
+
     const [hasMarker, setHasMarker] = useState(false);
 
     // 1. Lógica para crear el PIN HTML (SVG)
@@ -47,12 +47,12 @@ export const useLocationMap = ({ onLocationSelect }: UseLocationMapProps) => {
         if (marker.current) {
             marker.current.setLngLat([lng, lat]);
         } else {
-            marker.current = new maplibregl.Marker({ 
+            marker.current = new maplibregl.Marker({
                 element: createPinElement(),
-                draggable: true   
+                draggable: true
             })
-            .setLngLat([lng, lat])
-            .addTo(map.current);
+                .setLngLat([lng, lat])
+                .addTo(map.current);
 
             // Escuchar cuando terminan de arrastrar el marcador
             marker.current.on('dragend', () => {
@@ -69,7 +69,7 @@ export const useLocationMap = ({ onLocationSelect }: UseLocationMapProps) => {
 
     // 3. Inicialización del mapa
     useEffect(() => {
-        if (map.current) return; 
+        if (map.current) return;
         if (!mapContainer.current) return;
 
         map.current = new maplibregl.Map({
@@ -90,7 +90,7 @@ export const useLocationMap = ({ onLocationSelect }: UseLocationMapProps) => {
     // 4. Función para eliminar el marcador
     const removeMarker = (e?: React.MouseEvent) => {
         if (e) e.stopPropagation();
-        
+
         if (marker.current) {
             marker.current.remove();
             marker.current = null;
@@ -100,8 +100,8 @@ export const useLocationMap = ({ onLocationSelect }: UseLocationMapProps) => {
     };
 
     return {
-        mapContainer, 
-        hasMarker,   
-        removeMarker 
+        mapContainer,
+        hasMarker,
+        removeMarker
     };
 };
