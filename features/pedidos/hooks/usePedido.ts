@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { pedidoService } from '@/services/pedido.service';
+import { pedidosService } from '@/features/pedidos/services/pedidos.service';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { CreatePedidoDto, ZonaGeografica } from '@/types';
@@ -22,11 +22,10 @@ export const usePedido = () => {
 
     const fetchZonas = async () => {
         try {
-            const data = await pedidoService.getZonas();
+            const data = await pedidosService.getZonas();
             setZonas(data);
         } catch (err) {
             console.error("Error fetching zonas:", err);
-            // Don't block UI if zones fail, just log it
         }
     };
 
@@ -44,13 +43,13 @@ export const usePedido = () => {
         setError(null);
 
         try {
-            await pedidoService.createPedido(user.id, data);
+            await pedidosService.createPedidoUsuario(user.id, data);
             toast({
                 title: "¡Pedido realizado!",
                 description: "Tu pedido ha sido registrado exitosamente.",
             });
             clearCart();
-            router.push('/cliente/pedidos'); // Redirect to orders page
+            router.push('/cliente/pedidos');
         } catch (err: any) {
             console.error("Error creating pedido:", err);
             const message = err.response?.data?.message || "Ocurrió un error al procesar tu pedido.";

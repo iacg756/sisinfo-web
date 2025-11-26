@@ -1,9 +1,9 @@
-import {BaseService} from '@/services/api/base.service';
-import type {CreatePedidoDto, PaginatedResponse, PaginationQueryDto, Pedido, UpdatePedidoDto} from '@/types';
+import { BaseService } from '@/services/api/base.service';
+import type { CreatePedidoDto, PaginatedResponse, PaginationQueryDto, Pedido, UpdatePedidoDto } from '@/types';
 
 class PedidosService extends BaseService {
     constructor() {
-        super('/pedido');
+        super('/');
     }
 
     async getAllPedidos(params?: PaginationQueryDto): Promise<PaginatedResponse<Pedido>> {
@@ -21,23 +21,36 @@ class PedidosService extends BaseService {
         }
 
         const queryString = queryParams.toString();
-        return this.get<PaginatedResponse<Pedido>>(queryString ? `?${queryString}` : '');
+        return this.get<PaginatedResponse<Pedido>>('pedido' + (queryString ? `?${queryString}` : ''));
     }
 
     async createPedido(data: CreatePedidoDto): Promise<Pedido> {
-        return this.post<Pedido, CreatePedidoDto>('', data);
+        return this.post<Pedido, CreatePedidoDto>('pedido', data);
     }
 
     async updatePedido(id: number, data: UpdatePedidoDto): Promise<Pedido> {
-        return this.put<Pedido, UpdatePedidoDto>(`/${id}`, data);
+        return this.put<Pedido, UpdatePedidoDto>(`pedido/${id}`, data);
     }
 
     async deletePedido(id: number): Promise<void> {
-        return this.delete<void>(`/${id}`);
+        return this.delete<void>(`pedido/${id}`);
     }
 
     async getPedidoById(id: number): Promise<Pedido> {
-        return this.get<Pedido>(`/${id}`);
+        return this.get<Pedido>(`pedido/${id}`);
+    }
+
+
+    async getZonas(): Promise<any[]> {
+        return this.get<any[]>('zona-geografica');
+    }
+
+    async getPedidosUsuario(usuarioId: number): Promise<Pedido[]> {
+        return this.get<Pedido[]>(`pedido/usuario/${usuarioId}`);
+    }
+
+    async createPedidoUsuario(usuarioId: number, data: CreatePedidoDto): Promise<any> {
+        return this.post<any, CreatePedidoDto>(`pedido/usuario/${usuarioId}`, data);
     }
 }
 

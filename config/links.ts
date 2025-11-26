@@ -1,4 +1,4 @@
-import { Boxes, LayoutDashboard, Users, Warehouse, Truck, Package, Logs, HandCoins,Motorbike } from "lucide-react";
+import { Boxes, LayoutDashboard, Users, Warehouse, Truck, Package, Logs, HandCoins, Motorbike } from "lucide-react";
 import { Role } from "@/types";
 
 export const navLinks = [

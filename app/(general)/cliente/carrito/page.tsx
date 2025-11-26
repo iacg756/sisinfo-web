@@ -121,7 +121,7 @@ export default function CarritoPage() {
                         <Button
                             className="w-full"
                             disabled={!isDeliveryAvailable}
-                            onClick={() => router.push('/cliente/delivery')}
+                            onClick={() => router.push('/cliente/pedido')}
                         >
                             Delivery a Domicilio
                             {!isDeliveryAvailable && " (Fuera de horario 07:00 - 21:00)"}
