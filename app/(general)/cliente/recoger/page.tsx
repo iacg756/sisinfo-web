@@ -113,7 +113,7 @@ export default function PedidoFisicoPage() {
 
   return (
     <div className="container mx-auto p-4 md:p-8">
-      <h1 className="text-2xl font-semibold mb-6">Pedido para retiro en tienda</h1>
+      <h1 className="text-2xl font-semibold mb-6">Pedido para Retiro en Tienda</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Columna Izquierda: Datos y Programación (8 columnas) */}

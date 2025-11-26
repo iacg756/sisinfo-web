@@ -32,6 +32,8 @@ export default function CheckoutPage() {
 
     return (
         <div className="min-h-screen w-full p-4 md:p-8">
+            <h1 className="text-2xl font-semibold mb-6">Pedido a Domicilio</h1>
+
             <div className="mx-auto">
                 {/* LAYOUT DE 3 COLUMNAS */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
