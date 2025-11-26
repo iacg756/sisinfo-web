@@ -49,7 +49,7 @@ class UsuariosService extends BaseService {
     }
 
     async getRepartidores(): Promise<PaginatedResponse<Usuario>> {
-        return this.getAllUsuarios({ page: 1, limit: 1000, filter: { rol: 'repartidor' } });
+        return this.getAllUsuarios({ page: 1, limit: 1000, filter: { 'rol.nombre': 'repartidor' } });
     }
 }
 
