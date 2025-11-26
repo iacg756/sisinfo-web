@@ -1,7 +1,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { Cupon_Descuento } from "@/types";
 import { Button } from "@/components/ui/button";
-import { ArrowUpDown, MoreHorizontal, Pencil, Trash } from "lucide-react";
+import { MoreHorizontal, Pencil, Trash } from "lucide-react";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -29,7 +29,7 @@ export const getColumns = (
             header: "Valor",
             cell: ({ row }) => {
                 const cupon = row.original;
-                return cupon.es_porcentaje ? `${cupon.valor}%` : `$${cupon.valor}`;
+                return cupon.es_porcentaje ? `${cupon.valor}%` : `Bs. ${cupon.valor}`;
             },
         },
         {
@@ -59,7 +59,7 @@ export const getColumns = (
                 return (
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
+                            <Button variant="outline" className="h-8 w-8 p-0">
                                 <span className="sr-only">Abrir menú</span>
                                 <MoreHorizontal className="h-4 w-4" />
                             </Button>
@@ -70,7 +70,7 @@ export const getColumns = (
                                 <Pencil className="mr-2 h-4 w-4" />
                                 Editar
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => onDelete(cupon)} className="text-red-600">
+                            <DropdownMenuItem onClick={() => onDelete(cupon)}>
                                 <Trash className="mr-2 h-4 w-4" />
                                 Eliminar
                             </DropdownMenuItem>

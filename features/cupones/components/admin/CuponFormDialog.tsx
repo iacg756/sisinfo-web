@@ -121,7 +121,7 @@ export function CuponFormDialog({
                         htmlFor="es_porcentaje"
                         className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                     >
-                        {esPorcentaje ? "El valor es un porcentaje (%)" : "El valor es un monto fijo ($)"}
+                        {esPorcentaje ? "El valor es un porcentaje (%)" : "El valor es un monto fijo (Bs.)"}
                     </label>
                 </div>
             </div>
