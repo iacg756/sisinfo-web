@@ -4,9 +4,7 @@ export interface CreatePedidoDto {
   metodo_pago: 'contra_entrega' | 'pago_local';
   zona_id?: number;
   direccion_envio?: string;
+  costo_envio_calculado?: number;
   codigo_cupon?: string;
   fecha_entrega_programada?: Date | string;
-  total: number;
-  costo_envio_calculado?: number;
-  cupon_codigo?: string; // Keeping both for compatibility if needed, or better to unify.
 }

@@ -90,11 +90,10 @@ export function usePedidoFisico() {
         // cliente_id is handled by usePedido -> createPedidoUsuario
         tipo_entrega: 'retiro_tienda',
         metodo_pago: payload.metodo_pago,
-        total: payload.total,
         fecha_entrega_programada: payload.fecha_entrega_programada,
         direccion_envio: 'Retiro en tienda', // Default for pickup
         costo_envio_calculado: 0,
-        cupon_codigo: payload.cupon_codigo,
+        codigo_cupon: payload.codigo_cupon,
         zona_id: 1 // Default zone for pickup, or maybe undefined? Let's use 1 for now as it might be required.
       };
 

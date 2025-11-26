@@ -185,8 +185,7 @@ export const useCheckout = () => {
             fecha_entrega_programada: formData.deliveryTime === 'schedule' && formData.scheduleDate && formData.scheduleTime
                 ? new Date(`${formData.scheduleDate}T${formData.scheduleTime}`)
                 : undefined,
-            total: total,
-            cupon_codigo: cuponPreview?.cupon?.codigo,
+            codigo_cupon: cuponPreview?.cupon?.codigo,
             costo_envio_calculado: deliveryFee
         };
 

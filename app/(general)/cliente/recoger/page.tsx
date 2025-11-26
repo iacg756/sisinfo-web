@@ -12,6 +12,7 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 import { Cupon_Descuento } from '@/types/cupon_descuento.type';
+import { CreatePedidoDto } from '@/types';
 
 export default function PedidoFisicoPage() {
   const {
@@ -43,7 +44,7 @@ export default function PedidoFisicoPage() {
     }
   }, [fechaEntrega]);
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (payload?: Partial<CreatePedidoDto>) => {
     setError(null);
 
     if (!isAuthenticated) {
@@ -79,13 +80,23 @@ export default function PedidoFisicoPage() {
         ? `${fechaEntrega}T${horaEntrega}`
         : undefined;
 
-      await submitPedido({
-        metodo_pago: 'pago_local', // Default hardcoded
-        total: totalConDescuento,
-        fecha_entrega_programada: fechaHoraCompleta,
-        tipo_entrega: 'retiro_tienda',
-        cupon_codigo: cupon || undefined
-      });
+      // If payload is provided (from OrderSummary button), use it.
+      // Otherwise construct it (though OrderSummary is the main trigger now).
+      // Actually, OrderSummary calls onPlaceOrder which calls handleSubmit.
+      // We should update handleSubmit to accept the payload.
+
+      const finalPayload = payload || {
+        metodo_pago: 'pago_local',
+        codigo_cupon: cuponPreview?.cupon?.codigo
+      };
+
+      // Add programmed delivery date if required and available
+      if (fechaHoraCompleta) {
+        finalPayload.fecha_entrega_programada = fechaHoraCompleta;
+      }
+      finalPayload.tipo_entrega = 'retiro_tienda'; // Ensure this is always set for this page
+
+      await submitPedido(finalPayload as Omit<CreatePedidoDto, 'cliente_id'>);
     } catch (err) {
       // El error ya se maneja en el hook
       console.error(err);
@@ -153,9 +164,13 @@ export default function PedidoFisicoPage() {
               subtotal={totalNumber}
               deliveryFee={0} // Retiro en tienda no tiene costo de envío
               total={totalConDescuento}
-              onPlaceOrder={handleSubmit}
-              discount={cuponPreview?.discount}
-              couponCode={cuponPreview?.cupon?.codigo}
+              onPlaceOrder={() => {
+                handleSubmit({
+                  metodo_pago: 'pago_local',
+                  fecha_entrega_programada: undefined, // Se maneja en el hook si es necesario
+                  codigo_cupon: cuponPreview?.cupon?.codigo
+                });
+              }}
             />
 
             <div className="mt-4 space-y-4">
