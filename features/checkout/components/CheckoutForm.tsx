@@ -2,7 +2,6 @@ import React from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ZonaGeografica } from "@/types";
 
 interface CheckoutFormProps {
@@ -10,9 +9,11 @@ interface CheckoutFormProps {
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement> | { target: { name: string; value: any } }) => void;
     zonas: ZonaGeografica[];
     errors: Record<string, string>;
+    calculatedDistance?: number | null;
+    deliveryFee?: number;
 }
 
-export const CheckoutForm: React.FC<CheckoutFormProps> = ({ formData, onChange, zonas, errors }) => {
+export const CheckoutForm: React.FC<CheckoutFormProps> = ({ formData, onChange, zonas, errors, calculatedDistance, deliveryFee }) => {
 
     const handleSelectChange = (name: string, value: string) => {
         onChange({ target: { name, value } });
@@ -28,23 +29,30 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ formData, onChange, 
                     Detalles de Entrega
                 </h3>
                 <div className="space-y-4">
-                    <div>
-                        <Label htmlFor="zona_id">Zona de Entrega</Label>
-                        <Select
-                            onValueChange={(value) => handleSelectChange("zona_id", value)}
-                            value={formData.zona_id ? String(formData.zona_id) : ""}
-                        >
-                            <SelectTrigger className={errors.zona_id ? "border-red-500" : ""}>
-                                <SelectValue placeholder="Selecciona tu zona" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {zonas.map((zona) => (
-                                    <SelectItem key={zona.id} value={String(zona.id)}>
-                                        {zona.nombre} - {Number(zona.costo_envio).toFixed(2)} Bs.
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+
+                    {/* Display calculated distance info instead of dropdown */}
+                    <div className="p-4 bg-accent/20 rounded-lg border border-dashed">
+                        <Label className="mb-2 block">Costo de Envío</Label>
+                        {calculatedDistance !== undefined && calculatedDistance !== null ? (
+                            <div>
+                                <p className="text-sm text-muted-foreground mb-1">
+                                    Distancia a la tienda: <span className="font-medium text-foreground">{calculatedDistance.toFixed(2)} km</span>
+                                </p>
+                                {deliveryFee !== undefined && deliveryFee > 0 ? (
+                                    <p className="text-lg font-bold text-primary">
+                                        {deliveryFee.toFixed(2)} Bs.
+                                    </p>
+                                ) : (
+                                    <p className="text-sm text-red-500 font-medium">
+                                        Fuera del área de cobertura o calculando...
+                                    </p>
+                                )}
+                            </div>
+                        ) : (
+                            <p className="text-sm text-muted-foreground">
+                                Selecciona tu ubicación en el mapa para calcular el costo de envío.
+                            </p>
+                        )}
                         {errors.zona_id && <p className="text-red-500 text-xs mt-1">{errors.zona_id}</p>}
                     </div>
 

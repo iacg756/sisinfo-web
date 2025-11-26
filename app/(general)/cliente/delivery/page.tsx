@@ -20,7 +20,8 @@ export default function CheckoutPage() {
         handleSubmitOrder,
         zonas,
         errors,
-        submitting
+        submitting,
+        calculatedDistance
     } = useCheckout();
 
     return (
@@ -36,6 +37,8 @@ export default function CheckoutPage() {
                             onChange={handleInputChange}
                             zonas={zonas}
                             errors={errors}
+                            calculatedDistance={calculatedDistance}
+                            deliveryFee={deliveryFee}
                         />
                     </div>
 

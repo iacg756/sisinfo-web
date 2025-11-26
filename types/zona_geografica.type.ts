@@ -1,6 +1,6 @@
 export interface Zona_Geografica {
   id: number;
-  nombre: string;
+  distancia: number;
   costo_envio: number;
 }
 
