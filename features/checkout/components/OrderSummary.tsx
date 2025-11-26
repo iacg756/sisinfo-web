@@ -11,12 +11,12 @@ interface OrderSummaryProps {
     onPlaceOrder: () => void;
 }
 
-export const OrderSummary: React.FC<OrderSummaryProps> = ({ 
-    items, 
-    subtotal, 
-    deliveryFee, 
-    total, 
-    onPlaceOrder 
+export const OrderSummary: React.FC<OrderSummaryProps> = ({
+    items,
+    subtotal,
+    deliveryFee,
+    total,
+    onPlaceOrder
 }) => {
     return (
         <div className="bg-card text-card-foreground rounded-xl border shadow-sm p-6 sticky top-4">
@@ -59,8 +59,8 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
                 <span className="text-xl font-bold">{total.toFixed(2)} Bs.</span>
             </div>
 
-            <Button 
-                className="w-full bg-red-600 hover:bg-red-700 text-white text-lg py-6"
+            <Button
+                className="w-full text-white text-lg py-6"
                 onClick={onPlaceOrder}
             >
                 Realizar pedido

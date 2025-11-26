@@ -2,108 +2,172 @@ import React from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ZonaGeografica } from "@/types";
 
 interface CheckoutFormProps {
     formData: any;
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement> | { target: { name: string; value: any } }) => void;
+    zonas: ZonaGeografica[];
+    errors: Record<string, string>;
 }
 
-export const CheckoutForm: React.FC<CheckoutFormProps> = ({ formData, onChange }) => {
+export const CheckoutForm: React.FC<CheckoutFormProps> = ({ formData, onChange, zonas, errors }) => {
+
+    const handleSelectChange = (name: string, value: string) => {
+        onChange({ target: { name, value } });
+    };
+
     return (
-        <div className="space-y-8">
-            
+        <div className="space-y-8 bg-card p-6 rounded-xl shadow-sm border">
+
             {/* Sección: A donde */}
             <div className="space-y-4">
-                <h3 className="text-xl font-bold">A donde:</h3>
-                <div className="space-y-3">
+                <h3 className="text-xl font-bold flex items-center gap-2">
+                    <span className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center text-sm">1</span>
+                    Detalles de Entrega
+                </h3>
+                <div className="space-y-4">
                     <div>
-                        <Input 
-                            name="address" 
-                            placeholder="Dirección escrita (Calle, número)" 
-                            value={formData.address} 
+                        <Label htmlFor="zona_id">Zona de Entrega</Label>
+                        <Select
+                            onValueChange={(value) => handleSelectChange("zona_id", value)}
+                            value={formData.zona_id ? String(formData.zona_id) : ""}
+                        >
+                            <SelectTrigger className={errors.zona_id ? "border-red-500" : ""}>
+                                <SelectValue placeholder="Selecciona tu zona" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {zonas.map((zona) => (
+                                    <SelectItem key={zona.id} value={String(zona.id)}>
+                                        {zona.nombre} - {Number(zona.costo_envio).toFixed(2)} Bs.
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {errors.zona_id && <p className="text-red-500 text-xs mt-1">{errors.zona_id}</p>}
+                    </div>
+
+                    <div>
+                        <Label htmlFor="address">Dirección exacta</Label>
+                        <Input
+                            id="address"
+                            name="address"
+                            placeholder="Calle, número de casa"
+                            value={formData.address}
                             onChange={onChange}
-                            className="bg-white"
+                            className={errors.address ? "border-red-500" : ""}
+                        />
+                        {errors.address && <p className="text-red-500 text-xs mt-1">{errors.address}</p>}
+                    </div>
+                    <div>
+                        <Label htmlFor="instructions">Instrucciones de referencia</Label>
+                        <Input
+                            id="instructions"
+                            name="instructions"
+                            placeholder="Ej: Portón negro, al lado de la tienda..."
+                            value={formData.instructions}
+                            onChange={onChange}
                         />
                     </div>
                     <div>
-                        <Input 
-                            name="instructions" 
-                            placeholder="Instrucciones para el repartidor (Ej: Portón negro)" 
-                            value={formData.instructions} 
+                        <Label htmlFor="phone">Teléfono de contacto</Label>
+                        <Input
+                            id="phone"
+                            name="phone"
+                            placeholder="Celular para coordinar la entrega"
+                            value={formData.phone}
                             onChange={onChange}
-                            className="bg-white"
+                            className={errors.phone ? "border-red-500" : ""}
                         />
-                    </div>
-                    <div>
-                        <Input 
-                            name="phone" 
-                            placeholder="Número de teléfono del cliente" 
-                            value={formData.phone} 
-                            onChange={onChange}
-                            className="bg-white"
-                        />
+                        {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
                     </div>
                 </div>
             </div>
 
             {/* Sección: Método de pago */}
             <div className="space-y-4">
-                <h3 className="text-xl font-bold">Método de pago:</h3>
-                <div className="space-y-3">
-                    <p className="text-sm font-medium">Efectivo</p>
-                    <Input 
-                        name="changeAmount" 
-                        placeholder="¿Necesitas cambio? (Ej: De 100 Bs)" 
-                        value={formData.changeAmount} 
-                        onChange={onChange}
-                        className="bg-white"
-                    />
-                    <Input 
-                        name="invoiceNit" 
-                        placeholder="Número de NIT / Razón Social (Opcional)" 
-                        value={formData.invoiceNit} 
-                        onChange={onChange}
-                        className="bg-white"
-                    />
+                <h3 className="text-xl font-bold flex items-center gap-2">
+                    <span className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center text-sm">2</span>
+                    Método de Pago
+                </h3>
+                <div className="space-y-4">
+                    <RadioGroup
+                        defaultValue="efectivo"
+                        value={formData.paymentMethod}
+                        onValueChange={(value) => handleSelectChange("paymentMethod", value)}
+                    >
+                        <div className="flex items-center space-x-2 border p-3 rounded-lg hover:bg-accent cursor-pointer">
+                            <RadioGroupItem value="efectivo" id="efectivo" />
+                            <Label htmlFor="efectivo" className="cursor-pointer flex-1">Efectivo contra entrega</Label>
+                        </div>
+                        <div className="flex items-center space-x-2 border p-3 rounded-lg hover:bg-accent cursor-pointer">
+                            <RadioGroupItem value="qr" id="qr" />
+                            <Label htmlFor="qr" className="cursor-pointer flex-1">QR contra entrega</Label>
+                        </div>
+                    </RadioGroup>
+
+                    {formData.paymentMethod === 'efectivo' && (
+                        <div className="pl-6 border-l-2 border-primary/20 ml-2">
+                            <Label htmlFor="changeAmount">¿Necesitas cambio?</Label>
+                            <Input
+                                id="changeAmount"
+                                name="changeAmount"
+                                placeholder="Ej: Pagaré con 100 Bs"
+                                value={formData.changeAmount}
+                                onChange={onChange}
+                                className="mt-1.5"
+                            />
+                        </div>
+                    )}
+
+                    <div>
+                        <Label htmlFor="invoiceNit">Datos para factura (Opcional)</Label>
+                        <Input
+                            id="invoiceNit"
+                            name="invoiceNit"
+                            placeholder="NIT / Razón Social"
+                            value={formData.invoiceNit}
+                            onChange={onChange}
+                            className="mt-1.5"
+                        />
+                    </div>
                 </div>
             </div>
 
             {/* Sección: Recibir la orden */}
             <div className="space-y-4">
-                <h3 className="text-xl font-bold">Recibir la orden</h3>
-                
-                <div className="flex gap-6">
-                    <div className="flex items-center space-x-2">
-                        <input 
-                            type="radio" 
-                            id="now" 
-                            name="deliveryTime" 
-                            value="now"
-                            checked={formData.deliveryTime === 'now'}
-                            onChange={onChange}
-                            className="h-4 w-4"
-                        />
-                        <Label htmlFor="now">Ahora mismo</Label>
+                <h3 className="text-xl font-bold flex items-center gap-2">
+                    <span className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center text-sm">3</span>
+                    Horario de Entrega
+                </h3>
+
+                <RadioGroup
+                    defaultValue="now"
+                    value={formData.deliveryTime}
+                    onValueChange={(value) => handleSelectChange("deliveryTime", value)}
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+                >
+                    <div className={`flex items-center space-x-2 border p-4 rounded-lg cursor-pointer transition-all ${formData.deliveryTime === 'now' ? 'border-primary bg-primary/5' : 'hover:bg-accent'}`}>
+                        <RadioGroupItem value="now" id="now" />
+                        <Label htmlFor="now" className="cursor-pointer font-medium">Lo antes posible</Label>
                     </div>
-                    <div className="flex items-center space-x-2">
-                        <input 
-                            type="radio" 
-                            id="schedule" 
-                            name="deliveryTime" 
-                            value="schedule"
-                            checked={formData.deliveryTime === 'schedule'}
-                            onChange={onChange}
-                            className="h-4 w-4"
-                        />
-                        <Label htmlFor="schedule">Programar entrega</Label>
+                    <div className={`flex items-center space-x-2 border p-4 rounded-lg cursor-pointer transition-all ${formData.deliveryTime === 'schedule' ? 'border-primary bg-primary/5' : 'hover:bg-accent'}`}>
+                        <RadioGroupItem value="schedule" id="schedule" />
+                        <Label htmlFor="schedule" className="cursor-pointer font-medium">Programar entrega</Label>
                     </div>
-                </div>
+                </RadioGroup>
 
                 {formData.deliveryTime === 'schedule' && (
-                    <div className="flex gap-2 mt-2">
-                        <Input type="date" name="scheduleDate" onChange={onChange} className="bg-white" />
-                        <Input type="time" name="scheduleTime" onChange={onChange} className="bg-white" />
+                    <div className="grid grid-cols-2 gap-4 mt-2 p-4 bg-accent/20 rounded-lg border border-dashed">
+                        <div>
+                            <Label htmlFor="scheduleDate">Fecha</Label>
+                            <Input type="date" id="scheduleDate" name="scheduleDate" onChange={onChange} className="bg-white mt-1.5" />
+                        </div>
+                        <div>
+                            <Label htmlFor="scheduleTime">Hora</Label>
+                            <Input type="time" id="scheduleTime" name="scheduleTime" onChange={onChange} className="bg-white mt-1.5" />
+                        </div>
                     </div>
                 )}
             </div>

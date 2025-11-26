@@ -3,3 +3,5 @@ export interface Zona_Geografica {
   nombre: string;
   costo_envio: number;
 }
+
+export type ZonaGeografica = Zona_Geografica;

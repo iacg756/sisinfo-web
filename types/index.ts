@@ -48,3 +48,4 @@ export * from './cloudinary-response.type';
 export * from './zona_geografica.type';
 export * from './auth-user.type';
 export * from './role.enum';
+export * from './create-pedido.dto.type';
