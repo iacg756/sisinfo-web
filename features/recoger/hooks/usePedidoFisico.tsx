@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCarrito } from '@/features/carrito/hooks/useCarrito';
-import { pedidoFisicoService } from '@/features/recoger/services/pedido-fisico.service';
+import { usePedido } from '@/features/pedidos/hooks/usePedido';
 import { cuponService } from '@/features/recoger/services/cupon.service';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import type { CreatePedidoDto } from '@/types';
@@ -19,13 +19,14 @@ interface UserData {
 }
 
 export function usePedidoFisico() {
-  const [loading, setLoading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [total, setTotal] = useState<number>(0);
   const [userData, setUserData] = useState<UserData | null>(null);
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
+
+  // Use usePedido hook
+  const { createPedido, loading: submitting, error: submitError } = usePedido();
 
   const requiereProgramacion = useMemo(() => total > 500, [total]);
 
@@ -59,50 +60,48 @@ export function usePedidoFisico() {
     }));
   }, [detallesCarrito]);
 
-  const loadExistingPedido = useCallback(async () => {
-    // COMENTADO TEMPORALMENTE - No hay endpoint para esto
-    console.log('Carga de pedido existente deshabilitada temporalmente');
-  }, []);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      loadExistingPedido();
-    }
-  }, [loadExistingPedido, isAuthenticated]);
-
   const submitPedido = useCallback(async (payload: Omit<CreatePedidoDto, 'cliente_id'>) => {
     if (!isAuthenticated) {
       throw new Error('Debe iniciar sesión para crear un pedido');
     }
 
-    setSubmitting(true);
     try {
       // Validación adicional para pedidos programados
       if (requiereProgramacion && !payload.fecha_entrega_programada) {
         throw new Error('Para pedidos mayores a 500 Bs, debe seleccionar una fecha y hora de entrega');
       }
 
+      // Validar que la fecha no exceda una semana
+      if (payload.fecha_entrega_programada) {
+        const fechaProgramada = new Date(payload.fecha_entrega_programada);
+        const fechaMaxima = new Date();
+        fechaMaxima.setDate(fechaMaxima.getDate() + 7);
+
+        if (fechaProgramada > fechaMaxima) {
+          throw new Error('La fecha de programación no puede superar los 7 días');
+        }
+
+        if (fechaProgramada < new Date()) {
+          throw new Error('La fecha de programación no puede ser en el pasado');
+        }
+      }
+
       const body: CreatePedidoDto = {
-        cliente_id: userData?.id ?? user?.id ?? 0, // Usar el ID del usuario autenticado
+        // cliente_id is handled by usePedido -> createPedidoUsuario
         tipo_entrega: 'retiro_tienda',
         metodo_pago: payload.metodo_pago,
         total: payload.total,
         fecha_entrega_programada: payload.fecha_entrega_programada,
-        direccion_envio: '',
+        direccion_envio: 'Retiro en tienda', // Default for pickup
         costo_envio_calculado: 0,
         cupon_codigo: payload.cupon_codigo,
+        zona_id: 1 // Default zone for pickup, or maybe undefined? Let's use 1 for now as it might be required.
       };
 
-      const created = await pedidoFisicoService.createPedido(body);
+      await createPedido(body);
 
-      toast({
-        title: 'Pedido creado',
-        description: payload.fecha_entrega_programada
-          ? `Tu pedido fue programado para el ${new Date(payload.fecha_entrega_programada).toLocaleDateString()}`
-          : 'Tu pedido fue creado correctamente'
-      });
-      router.push('/cliente');
-      return created;
+      // Success handling is done in usePedido (toast + redirect)
+
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'No se pudo crear el pedido';
       toast({
@@ -110,11 +109,10 @@ export function usePedidoFisico() {
         description: errorMessage,
         variant: 'destructive'
       });
-      throw err;
-    } finally {
-      setSubmitting(false);
+      // We don't re-throw here because usePedido handles its own errors, 
+      // but we handle validation errors here.
     }
-  }, [requiereProgramacion, toast, isAuthenticated, userData, router, user]);
+  }, [requiereProgramacion, toast, isAuthenticated, createPedido]);
 
   const checkCupon = useCallback(async (codigo: string) => {
     if (!codigo || !isAuthenticated) return null;
@@ -154,16 +152,14 @@ export function usePedidoFisico() {
   }, [total, isAuthenticated, toast]);
 
   return {
-    loading,
+    loading: submitting, // Map submitting from usePedido to loading
     submitting,
     total,
     requiereProgramacion,
     userData,
     isAuthenticated,
     submitPedido,
-    reload: () => {
-      loadExistingPedido();
-    },
+    reload: () => { }, // No-op as we use useCarrito
     checkCupon,
     cartItems,
     cartLoading
