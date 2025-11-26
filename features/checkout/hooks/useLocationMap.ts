@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { mapService } from '@/features/checkout/services/map.service';
+import { useTheme } from 'next-themes';
+import { STORE_LOCATION } from '@/constants/location';
 
 export interface Location {
     lat: number;
@@ -16,11 +18,13 @@ export const useLocationMap = ({ onLocationSelect }: UseLocationMapProps) => {
     const mapContainer = useRef<HTMLDivElement>(null);
     const map = useRef<maplibregl.Map | null>(null);
     const marker = useRef<maplibregl.Marker | null>(null);
+    const storeMarker = useRef<maplibregl.Marker | null>(null);
+    const { theme, resolvedTheme } = useTheme();
 
     // Coordenadas iniciales (Cochabamba)
-    const [initialLng] = useState(-66.1568);
-    const [initialLat] = useState(-17.3895);
-    const [initialZoom] = useState(14);
+    const [initialLng] = useState(-66.14662023519244);
+    const [initialLat] = useState(-17.37158102429531);
+    const [initialZoom] = useState(13);
 
     const [hasMarker, setHasMarker] = useState(false);
 
@@ -37,6 +41,23 @@ export const useLocationMap = ({ onLocationSelect }: UseLocationMapProps) => {
         el.style.height = '30px';
         el.style.position = 'absolute';
         el.style.transform = 'translate(-50%, -100%)';
+        return el;
+    }, []);
+
+    // Create Store Pin Element
+    const createStorePinElement = useCallback(() => {
+        const el = document.createElement('div');
+        el.className = 'store-map-marker';
+        el.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="#4285F4">
+             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+        `;
+        el.style.width = '30px';
+        el.style.height = '30px';
+        el.style.position = 'absolute';
+        el.style.transform = 'translate(-50%, -100%)';
+        // Add tooltip or label if needed
         return el;
     }, []);
 
@@ -72,20 +93,43 @@ export const useLocationMap = ({ onLocationSelect }: UseLocationMapProps) => {
         if (map.current) return;
         if (!mapContainer.current) return;
 
+        const currentStyle = (resolvedTheme === 'dark')
+            ? mapService.getDarkStyle()
+            : mapService.getLightStyle();
+
         map.current = new maplibregl.Map({
             container: mapContainer.current,
-            style: mapService.getOpenStreetMapStyle(), // Usamos el servicio
+            style: currentStyle,
             center: [initialLng, initialLat],
             zoom: initialZoom
         });
 
         map.current.addControl(new maplibregl.NavigationControl(), 'top-right');
 
+        // Add Store Marker
+        storeMarker.current = new maplibregl.Marker({
+            element: createStorePinElement(),
+        })
+            .setLngLat([STORE_LOCATION.lng, STORE_LOCATION.lat])
+            .addTo(map.current);
+
         map.current.on('click', (e) => {
             addOrUpdateMarker(e.lngLat.lng, e.lngLat.lat);
         });
 
-    }, [initialLng, initialLat, initialZoom, addOrUpdateMarker]);
+    }, [initialLng, initialLat, initialZoom, addOrUpdateMarker, createStorePinElement, resolvedTheme]);
+
+    // Update map style when theme changes
+    useEffect(() => {
+        if (!map.current) return;
+
+        const newStyle = (resolvedTheme === 'dark')
+            ? mapService.getDarkStyle()
+            : mapService.getLightStyle();
+
+        map.current.setStyle(newStyle);
+
+    }, [resolvedTheme]);
 
     // 4. Función para eliminar el marcador
     const removeMarker = (e?: React.MouseEvent) => {
