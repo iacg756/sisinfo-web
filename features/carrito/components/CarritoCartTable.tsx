@@ -1,11 +1,11 @@
 "use client";
 
 import React from 'react';
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/table';
-import {Detalle_Carrito} from '@/types';
-import {Button} from '@/components/ui/button';
-import {Input} from '@/components/ui/input';
-import {Trash2} from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Detalle_Carrito } from '@/types';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ImageIcon, Trash2 } from 'lucide-react';
 import Image from "next/image";
 
 interface CarritoCartTableProps {
@@ -14,7 +14,7 @@ interface CarritoCartTableProps {
     removeFromCart: (detalleId: number) => void;
 }
 
-export function CarritoCartTable({cart, updateQuantity, removeFromCart}: CarritoCartTableProps) {
+export function CarritoCartTable({ cart, updateQuantity, removeFromCart }: CarritoCartTableProps) {
     return (
         <Table>
             <TableHeader>
@@ -38,13 +38,19 @@ export function CarritoCartTable({cart, updateQuantity, removeFromCart}: Carrito
                     cart.map((item) => (
                         <TableRow key={item.id}>
                             <TableCell>
-                                <Image
-                                    src={'/placeholder.png'}
-                                    alt={item.producto.nombre}
-                                    width={60}
-                                    height={60}
-                                    className="rounded-md object-cover"
-                                />
+                                {item.producto.foto_url ? (
+                                    <Image
+                                        src={item.producto.foto_url}
+                                        alt={item.producto.nombre}
+                                        width={80}
+                                        height={80}
+                                        className="rounded-md object-cover border"
+                                    />
+                                ) : (
+                                    <div className="w-20 h-20 rounded-md border bg-muted flex items-center justify-center">
+                                        <ImageIcon className="h-1/3 w-1/3 text-muted-foreground" />
+                                    </div>
+                                )}
                             </TableCell>
                             <TableCell className="font-medium">{item.producto.nombre}</TableCell>
                             <TableCell>
@@ -65,7 +71,7 @@ export function CarritoCartTable({cart, updateQuantity, removeFromCart}: Carrito
                             </TableCell>
                             <TableCell className="text-right">
                                 <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.id)}>
-                                    <Trash2 className="h-4 w-4 "/>
+                                    <Trash2 className="h-4 w-4 " />
                                 </Button>
                             </TableCell>
                         </TableRow>

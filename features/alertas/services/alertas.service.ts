@@ -1,5 +1,5 @@
-import {BaseService} from '@/services/api/base.service';
-import type {Alerta, CreateAlertaDto} from '@/types';
+import { BaseService } from '@/services/api/base.service';
+import type { Alerta, CreateAlertaDto } from '@/types';
 
 class AlertasService extends BaseService {
     constructor() {
@@ -8,6 +8,10 @@ class AlertasService extends BaseService {
 
     async getAllAlertas(): Promise<Alerta[]> {
         return this.get<Alerta[]>('');
+    }
+
+    async getAlertasByUsuario(userId: number): Promise<Alerta[]> {
+        return this.get<Alerta[]>(`/usuario/${userId}`);
     }
 
     async getOneAlerta(id: number): Promise<Alerta> {

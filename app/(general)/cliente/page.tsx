@@ -1,19 +1,20 @@
 "use client"
 
-import {useCarrito} from "@/features/carrito/hooks/useCarrito";
-import {useToast} from "@/hooks/use-toast";
-import {useEffect, useState} from "react";
-import {useDebounce} from "@/hooks/use-debounce";
-import {Producto, SortOrder} from "@/types";
-import {useProductos} from "@/features/productos/hooks/useProductos";
-import {useCategorias} from "@/features/categorias/hooks/useCategorias";
-import {AlertCircle, Search, ShoppingBag} from "lucide-react";
-import {Input} from "@/components/ui/input";
-import {Button} from "@/components/ui/button";
-import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
-import {Skeleton} from "@/components/ui/skeleton";
-import {ProductoList} from "@/features/productos/components/cliente/ProductoList";
-import {ProductoDetailDialog} from "@/features/productos/components/cliente/ProductoDetailDialog";
+import { useCarrito } from "@/features/carrito/hooks/useCarrito";
+import { useToast } from "@/hooks/use-toast";
+import { useEffect, useState } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
+import { Producto, SortOrder } from "@/types";
+import { useProductos } from "@/features/productos/hooks/useProductos";
+import { useCategorias } from "@/features/categorias/hooks/useCategorias";
+import { AlertCircle, Search, ShoppingBag } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ProductoList } from "@/features/productos/components/cliente/ProductoList";
+import { ProductoDetailDialog } from "@/features/productos/components/cliente/ProductoDetailDialog";
+import { useAuth } from "@/features/auth/context/AuthContext";
 
 export default function InicioPage() {
     // State for filters and pagination
@@ -37,13 +38,14 @@ export default function InicioPage() {
         error,
         fetchProductos,
     } = useProductos();
-    const {categorias, fetchCategorias} = useCategorias();
-    const {addProductToCart} = useCarrito();
-    const {toast} = useToast();
+    const { categorias, fetchCategorias } = useCategorias();
+    const { addProductToCart } = useCarrito();
+    const { toast } = useToast();
+    const { isAuthenticated } = useAuth();
 
     // Initial data fetch for categories
     useEffect(() => {
-        fetchCategorias({page: 1, limit: 50});
+        fetchCategorias({ page: 1, limit: 50 });
     }, []);
 
     // Main data fetching effect for products
@@ -55,7 +57,7 @@ export default function InicioPage() {
             searchFields: ["nombre", "descripcion"],
             sortField: "nombre",
             sortOrder: SortOrder.ASC,
-            filter: selectedCategoryId ? {"categoria.id": selectedCategoryId} : undefined,
+            filter: selectedCategoryId ? { "categoria.id": selectedCategoryId } : undefined,
         });
     }, [debouncedSearchTerm, selectedCategoryId, page]);
 
@@ -131,7 +133,7 @@ export default function InicioPage() {
                             </p>
                             <div className="relative max-w-xl mx-auto">
                                 <Search
-                                    className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground"/>
+                                    className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                                 <Input
                                     type="text"
                                     placeholder="Buscar productos..."
@@ -172,7 +174,7 @@ export default function InicioPage() {
                         <div className="space-y-8">
                             {error && (
                                 <Alert variant="destructive">
-                                    <AlertCircle className="h-4 w-4"/>
+                                    <AlertCircle className="h-4 w-4" />
                                     <AlertTitle>Error</AlertTitle>
                                     <AlertDescription>{error}</AlertDescription>
                                 </Alert>
@@ -180,11 +182,11 @@ export default function InicioPage() {
 
                             {loading && page === 1 && (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                                    {Array.from({length: 8}).map((_, index) => (
+                                    {Array.from({ length: 8 }).map((_, index) => (
                                         <div key={index} className="flex flex-col space-y-3">
-                                            <Skeleton className="h-64 w-full rounded-lg"/>
-                                            <Skeleton className="h-6 w-3/4"/>
-                                            <Skeleton className="h-8 w-1/2"/>
+                                            <Skeleton className="h-64 w-full rounded-lg" />
+                                            <Skeleton className="h-6 w-3/4" />
+                                            <Skeleton className="h-8 w-1/2" />
                                         </div>
                                     ))}
                                 </div>
@@ -192,7 +194,7 @@ export default function InicioPage() {
 
                             {!loading && displayedProductos.length === 0 && (
                                 <div className="text-center py-16">
-                                    <ShoppingBag className="mx-auto h-12 w-12 text-gray-400"/>
+                                    <ShoppingBag className="mx-auto h-12 w-12 text-gray-400" />
                                     <h3 className="mt-4 text-lg font-semibold">No se encontraron productos</h3>
                                     <p className="mt-2 text-sm text-muted-foreground">
                                         Intenta ajustar tu búsqueda o filtros de categoría.
@@ -205,6 +207,7 @@ export default function InicioPage() {
                                     productos={displayedProductos}
                                     onViewDetails={handleViewDetails}
                                     onAddToCart={handleAddToCart}
+                                    isAuthenticated={isAuthenticated}
                                 />}
 
                             <div className="flex justify-center mt-8">
@@ -224,6 +227,7 @@ export default function InicioPage() {
                 open={isDetailDialogOpen}
                 onOpenChange={setIsDetailDialogOpen}
                 onAddToCart={handleAddToCartFromDialog}
+                isAuthenticated={isAuthenticated}
             />
         </div>
     );

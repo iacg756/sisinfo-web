@@ -1,10 +1,11 @@
 "use client";
 
-import {useState, useMemo, useCallback, useEffect} from "react";
-import {Producto, SortOrder, Venta_POS} from "@/types";
-import {useProductos} from "@/features/productos/hooks/useProductos";
-import {useVentaPos} from "@/features/ventas-pos/hooks/useVentaPos";
-import {CreateVentaPosDto} from "@/types/create-venta-pos.dto.type";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { Producto, SortOrder, Venta_POS } from "@/types";
+import { useProductos } from "@/features/productos/hooks/useProductos";
+import { useVentaPos } from "@/features/ventas-pos/hooks/useVentaPos";
+import { CreateVentaPosDto } from "@/types/create-venta-pos.dto.type";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
 export interface CartItem {
     producto: Producto;
@@ -16,6 +17,7 @@ export function usePos() {
     const [cart, setCart] = useState<CartItem[]>([]);
     const [receivedAmount, setReceivedAmount] = useState<number | string>('');
     const [lastSale, setLastSale] = useState<Venta_POS | null>(null);
+    const { user } = useAuth();
 
     const {
         createVentaPos,
@@ -47,10 +49,10 @@ export function usePos() {
             searchFields: ["nombre", "codigo", "descripcion"],
             sortField: "nombre",
             sortOrder: SortOrder.ASC,
-            filter: {estado_disponibilidad: 'disponible'},
+            filter: { estado_disponibilidad: 'disponible' },
             append,
         });
-    }, [fetchProductos]);
+    }, []);
 
     const subtotal = useMemo(() => {
         return cart.reduce(
@@ -108,7 +110,7 @@ export function usePos() {
             setError(`La cantidad solicitada para "${item.producto.nombre}" supera el stock disponible (${item.producto.stock}).`);
             setCart(cart.map(cartItem =>
                 cartItem.producto.id === productId
-                    ? {...cartItem, cantidad: item.producto.stock}
+                    ? { ...cartItem, cantidad: item.producto.stock }
                     : cartItem
             ));
             return;
@@ -116,7 +118,7 @@ export function usePos() {
 
         setCart(cart.map(cartItem =>
             cartItem.producto.id === productId
-                ? {...cartItem, cantidad: newQuantity}
+                ? { ...cartItem, cantidad: newQuantity }
                 : cartItem
         ));
     };
@@ -147,9 +149,14 @@ export function usePos() {
         }
 
         setError(null);
+
+        if (!user) {
+            setError("No hay usuario autenticado.");
+            return;
+        }
+
         const ventaDto: CreateVentaPosDto = {
-            // TODO: Replace with actual authenticated user ID
-            vendedor_id: 1,
+            vendedor_id: user.id,
             detalles: cart.map(item => ({
                 producto_id: item.producto.id,
                 cantidad: item.cantidad,

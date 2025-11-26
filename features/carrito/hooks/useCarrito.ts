@@ -1,12 +1,15 @@
 "use client";
 
-import {useState, useMemo, useCallback, useEffect} from "react";
-import {Detalle_Carrito, ErrorResponse, Producto, SortOrder} from "@/types";
-import {carritoService} from "@/features/carrito/services/carrito.service";
-import {useProductos} from "@/features/productos/hooks/useProductos";
-import {isAxiosError} from "axios";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { Detalle_Carrito, ErrorResponse, Producto, SortOrder } from "@/types";
+import { carritoService } from "@/features/carrito/services/carrito.service";
+import { useProductos } from "@/features/productos/hooks/useProductos";
+import { isAxiosError } from "axios";
+
+import { useAuth } from "@/features/auth/context/AuthContext";
 
 export function useCarrito() {
+    const { isAuthenticated } = useAuth();
     const [detallesCarrito, setDetallesCarrito] = useState<Detalle_Carrito[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -19,6 +22,10 @@ export function useCarrito() {
     } = useProductos();
 
     const loadCarrito = useCallback(async () => {
+        if (!isAuthenticated) {
+            setLoading(false);
+            return;
+        }
         try {
             setLoading(true);
             setError(null);
@@ -38,7 +45,7 @@ export function useCarrito() {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [isAuthenticated]);
 
     useEffect(() => {
         loadCarrito();
@@ -52,7 +59,7 @@ export function useCarrito() {
             searchFields: ["nombre", "codigo", "descripcion"],
             sortField: "nombre",
             sortOrder: SortOrder.ASC,
-            filter: {estado_disponibilidad: 'disponible'},
+            filter: { estado_disponibilidad: 'disponible' },
             append,
         });
     }, []);
@@ -118,7 +125,7 @@ export function useCarrito() {
         try {
             setError(null);
             // Optimistic UI update
-            setDetallesCarrito(prev => prev.map(d => d.id === detalleId ? {...d, cantidad: newQuantity} : d));
+            setDetallesCarrito(prev => prev.map(d => d.id === detalleId ? { ...d, cantidad: newQuantity } : d));
             await carritoService.actualizarCantidad(detalleId, newQuantity);
             // Optional: reload from server to ensure consistency, but optimistic is faster
             // await loadCarrito(); 

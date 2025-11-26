@@ -1,20 +1,21 @@
 "use client";
 
-import React, {useEffect, useMemo, useState, useCallback} from "react";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
 import {
     CreateVentaPosDto,
     Venta_POS,
     SortOrder
 } from "@/types";
-import {FormDialog} from "@/components/shared/Dialogs/FormDialog";
-import {Button} from "@/components/ui/button";
-import {Plus, Trash2} from "lucide-react";
-import {Input} from "@/components/ui/input";
-import {ScrollArea} from "@/components/ui/scroll-area";
-import {Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
-import {formatBoliviaDate} from "@/lib/utils/date";
-import {useProductos} from "@/features/productos/hooks/useProductos";
-import {ServerPaginatedCombobox} from "@/components/shared/Form/ServerPaginatedCombobox";
+import { FormDialog } from "@/components/shared/Dialogs/FormDialog";
+import { Button } from "@/components/ui/button";
+import { Plus, Trash2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { formatBoliviaDate } from "@/lib/utils/date";
+import { useProductos } from "@/features/productos/hooks/useProductos";
+import { ServerPaginatedCombobox } from "@/components/shared/Form/ServerPaginatedCombobox";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
 interface VentaPosFormDialogProps {
     open: boolean;
@@ -33,19 +34,21 @@ interface DetalleItem {
 }
 
 export function VentaPosFormDialog({
-                                       open,
-                                       onOpenChange,
-                                       loading: formLoading,
-                                       onSubmit,
-                                       viewData,
-                                       mode = 'create',
-                                   }: VentaPosFormDialogProps) {
+    open,
+    onOpenChange,
+    loading: formLoading,
+    onSubmit,
+    viewData,
+    mode = 'create',
+}: VentaPosFormDialogProps) {
     const [detalles, setDetalles] = useState<DetalleItem[]>([{
         productoId: null,
         cantidad: 1,
         precio: 0,
         productoNombre: ''
     }]);
+
+    const { user } = useAuth();
 
     const {
         productos,
@@ -61,7 +64,7 @@ export function VentaPosFormDialog({
     const isViewMode = mode === 'view';
 
     const resetForm = useCallback(() => {
-        setDetalles([{productoId: null, cantidad: 1, precio: 0, productoNombre: ''}]);
+        setDetalles([{ productoId: null, cantidad: 1, precio: 0, productoNombre: '' }]);
         setProductos([]);
         setProductSearch("");
         setProductPage(1);
@@ -113,13 +116,13 @@ export function VentaPosFormDialog({
     }, [paginationMeta, productos.length, productPage, fetchProductos, productSearch]);
 
     const productoOptions = useMemo(() =>
-            productos.map(p => ({value: p.id.toString(), label: `${p.nombre} (Stock: ${p.stock})`})),
+        productos.map(p => ({ value: p.id.toString(), label: `${p.nombre} (Stock: ${p.stock})` })),
         [productos]
     );
 
     const handleSubmit = async () => {
-        // TODO: Get user from auth context
-        const vendedor_id = 12;
+        if (!user) return;
+        const vendedor_id = user.id;
         if (onSubmit && detalles.every(d => d.productoId && d.cantidad > 0)) {
             const dataToSubmit: CreateVentaPosDto = {
                 vendedor_id,
@@ -133,7 +136,7 @@ export function VentaPosFormDialog({
     };
 
     const addDetalle = () => {
-        setDetalles([...detalles, {productoId: null, cantidad: 1, precio: 0, productoNombre: ''}]);
+        setDetalles([...detalles, { productoId: null, cantidad: 1, precio: 0, productoNombre: '' }]);
     };
 
     const removeDetalle = (index: number) => {
@@ -250,7 +253,7 @@ export function VentaPosFormDialog({
                             onClick={addDetalle}
                             disabled={formLoading}
                         >
-                            <Plus className="h-4 w-4 mr-1"/>
+                            <Plus className="h-4 w-4 mr-1" />
                             Agregar Producto
                         </Button>
                     </div>
@@ -294,7 +297,7 @@ export function VentaPosFormDialog({
                                             onClick={() => removeDetalle(index)}
                                             disabled={formLoading || detalles.length === 1}
                                         >
-                                            <Trash2 className="h-4 w-4 text-destructive"/>
+                                            <Trash2 className="h-4 w-4 text-destructive" />
                                         </Button>
                                     </div>
                                 ))}
