@@ -1,16 +1,9 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { Cupon_Descuento } from "@/types";
-import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Pencil, Trash } from "lucide-react";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import { DataTableRowActions } from "@/components/shared/DataTable/DataTableRowActions";
+import { Ticket } from "lucide-react";
 
 export const getColumns = (
     onEdit: (cupon: Cupon_Descuento) => void,
@@ -53,30 +46,12 @@ export const getColumns = (
         },
         {
             id: "actions",
-            cell: ({ row }) => {
-                const cupon = row.original;
-
-                return (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" className="h-8 w-8 p-0">
-                                <span className="sr-only">Abrir menú</span>
-                                <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                            <DropdownMenuItem onClick={() => onEdit(cupon)}>
-                                <Pencil className="mr-2 h-4 w-4" />
-                                Editar
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => onDelete(cupon)}>
-                                <Trash className="mr-2 h-4 w-4" />
-                                Eliminar
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                );
-            },
+            cell: ({ row }) => <DataTableRowActions
+                row={row.original}
+                onEdit={onEdit}
+                onDelete={onDelete}
+                copyIdText="Copiar ID de Cupón"
+                CopyIdIcon={Ticket}
+            />,
         },
     ];
