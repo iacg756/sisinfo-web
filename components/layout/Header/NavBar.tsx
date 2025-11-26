@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { Bell, X } from "lucide-react"
+import { Bell, X, User, LogOut, Shield, ShoppingBag, Warehouse } from "lucide-react"
 
 import { NavigationMenu, NavigationMenuItem, NavigationMenuList, } from "@/components/ui/navigation-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { ModeToggle } from "@/components/layout/Header/ModeToggle"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
@@ -17,19 +18,22 @@ import { useAuth } from "@/features/auth/hooks/useAuth"
 import { useCarrito } from "@/features/carrito/hooks/useCarrito";
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Role } from "@/types"
 
 export function NavBar() {
     const isMobile = useIsMobile()
+    const router = useRouter()
     const { alertas, fetchAlertas, deleteAlerta } = useAlertas()
     const { totalItems } = useCarrito();
     const { user, logout, isAuthenticated } = useAuth();
     const hasPendingNotifications = alertas.length > 0
 
     React.useEffect(() => {
-        if (isAuthenticated) {
-            fetchAlertas()
+        if (isAuthenticated && user?.id) {
+            fetchAlertas(user.id)
         }
-    }, [fetchAlertas, isAuthenticated])
+    }, [fetchAlertas, isAuthenticated, user?.id])
 
     const handleDeleteNotification = async (id: number) => {
         try {
@@ -39,6 +43,16 @@ export function NavBar() {
         }
     }
 
+    const handleLogout = async () => {
+        await logout()
+    }
+
+    const handleProfileClick = () => {
+        router.push('/cliente/perfil')
+    }
+
+    const avatarSrc = user?.foto_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.nombre || "")}&background=random`;
+
     return (
         <div className="bg-background sticky top-0 z-50 flex w-full items-center border-b">
             <div className="flex h-16 items-center px-4 container mx-auto">
@@ -47,6 +61,36 @@ export function NavBar() {
                         <NavigationMenuItem>
                             <Link href="/">Mercado Lite</Link>
                         </NavigationMenuItem>
+                        {user?.rol === Role.ADMIN && (
+                            <NavigationMenuItem className="ml-4">
+                                <Link href="/admin">
+                                    <Button variant="ghost" className="gap-2">
+                                        <Shield className="h-4 w-4" />
+                                        Admin
+                                    </Button>
+                                </Link>
+                            </NavigationMenuItem>
+                        )}
+                        {user?.rol === Role.VENTAS && (
+                            <NavigationMenuItem className="ml-4">
+                                <Link href="/ventas/pos">
+                                    <Button variant="ghost" className="gap-2">
+                                        <ShoppingBag className="h-4 w-4" />
+                                        Ventas POS
+                                    </Button>
+                                </Link>
+                            </NavigationMenuItem>
+                        )}
+                        {user?.rol === Role.ALMACEN && (
+                            <NavigationMenuItem className="ml-4">
+                                <Link href="/admin/productos">
+                                    <Button variant="ghost" className="gap-2">
+                                        <Warehouse className="h-4 w-4" />
+                                        Almacén
+                                    </Button>
+                                </Link>
+                            </NavigationMenuItem>
+                        )}
                     </NavigationMenuList>
                 </NavigationMenu>
                 <div className="ml-auto flex items-center space-x-4">
@@ -120,13 +164,38 @@ export function NavBar() {
 
                     {isAuthenticated ? (
                         <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium hidden md:block">{user?.nombre}</span>
-                            <Button variant="ghost" size="icon" onClick={() => logout()} title="Cerrar Sesión">
-                                <Avatar>
-                                    <AvatarImage src={`https://ui-avatars.com/api/?name=${user?.nombre}&background=random`} />
-                                    <AvatarFallback>{user?.nombre?.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                            </Button>
+                            <div className="hidden md:flex flex-col items-end gap-1">
+                                <span className="text-sm font-medium">{user?.nombre}</span>
+                                <Badge variant="secondary" className="text-xs">{user?.rol}</Badge>
+                            </div>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button variant="ghost" size="icon" title="Menú de usuario">
+                                        <Avatar>
+                                            <AvatarImage src={avatarSrc} className="object-cover" />
+                                            <AvatarFallback>{user?.nombre?.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-48 p-0" align="end">
+                                    <div className="flex flex-col">
+                                        <button
+                                            onClick={handleProfileClick}
+                                            className="flex items-center gap-2 px-4 py-3 hover:bg-accent text-sm font-medium transition-colors border-b"
+                                        >
+                                            <User className="h-4 w-4" />
+                                            Mi Perfil
+                                        </button>
+                                        <button
+                                            onClick={handleLogout}
+                                            className="flex items-center gap-2 px-4 py-3 hover:bg-accent text-sm font-medium transition-colors text-red-600 hover:text-red-700"
+                                        >
+                                            <LogOut className="h-4 w-4" />
+                                            Cerrar Sesión
+                                        </button>
+                                    </div>
+                                </PopoverContent>
+                            </Popover>
                         </div>
                     ) : (
                         <Link href="/login">

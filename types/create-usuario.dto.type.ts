@@ -6,5 +6,6 @@ export interface CreateUsuarioDto {
   telefono: string;
   direccion: string;
   rolId: number;
+  foto_url?: string;
 }
 

@@ -1,0 +1,180 @@
+import React from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { ZonaGeografica } from "@/types";
+import { format, addDays } from "date-fns";
+import { es } from "date-fns/locale";
+import { Calendar as CalendarIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
+
+interface CheckoutFormProps {
+    formData: any;
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement> | { target: { name: string; value: any } }) => void;
+    zonas: ZonaGeografica[];
+    errors: Record<string, string>;
+    calculatedDistance?: number | null;
+    deliveryFee?: number;
+}
+
+export const CheckoutForm: React.FC<CheckoutFormProps> = ({ formData, onChange, zonas, errors, calculatedDistance, deliveryFee }) => {
+
+    const handleSelectChange = (name: string, value: string) => {
+        onChange({ target: { name, value } });
+    };
+
+    return (
+        <div className="space-y-8 bg-card p-6 rounded-xl shadow-sm border">
+
+            {/* Sección: A donde */}
+            <div className="space-y-4">
+                <h3 className="text-xl font-bold flex items-center gap-2">
+                    <span className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center text-sm">1</span>
+                    Detalles de Entrega
+                </h3>
+                <div className="space-y-4">
+
+                    {/* Display calculated distance info instead of dropdown */}
+                    <div className="p-4 bg-accent/20 rounded-lg border border-dashed">
+                        <Label className="mb-2 block">Costo de Envío</Label>
+                        {calculatedDistance !== undefined && calculatedDistance !== null ? (
+                            <div>
+                                <p className="text-sm text-muted-foreground mb-1">
+                                    Distancia a la tienda: <span className="font-medium text-foreground">{calculatedDistance.toFixed(2)} km</span>
+                                </p>
+                                {deliveryFee !== undefined && deliveryFee > 0 ? (
+                                    <p className="text-lg font-bold text-primary">
+                                        {deliveryFee.toFixed(2)} Bs.
+                                    </p>
+                                ) : (
+                                    <p className="text-sm text-red-500 font-medium">
+                                        Fuera del área de cobertura o calculando...
+                                    </p>
+                                )}
+                            </div>
+                        ) : (
+                            <p className="text-sm text-muted-foreground">
+                                Selecciona tu ubicación en el mapa para calcular el costo de envío.
+                            </p>
+                        )}
+                        {errors.zona_id && <p className="text-red-500 text-xs mt-1">{errors.zona_id}</p>}
+                    </div>
+
+                    <div>
+                        <Label htmlFor="address">Dirección exacta</Label>
+                        <Input
+                            id="address"
+                            name="address"
+                            placeholder="Calle, número de casa"
+                            value={formData.address}
+                            onChange={onChange}
+                            className={errors.address ? "border-red-500" : ""}
+                        />
+                        {errors.address && <p className="text-red-500 text-xs mt-1">{errors.address}</p>}
+                    </div>
+                    <div>
+                        <Label htmlFor="instructions">Instrucciones de referencia</Label>
+                        <Input
+                            id="instructions"
+                            name="instructions"
+                            placeholder="Ej: Portón negro, al lado de la tienda..."
+                            value={formData.instructions}
+                            onChange={onChange}
+                        />
+                    </div>
+                    <div>
+                        <Label htmlFor="phone">Teléfono de contacto</Label>
+                        <Input
+                            id="phone"
+                            name="phone"
+                            placeholder="Celular para coordinar la entrega"
+                            value={formData.phone}
+                            onChange={onChange}
+                            className={errors.phone ? "border-red-500" : ""}
+                        />
+                        {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
+                    </div>
+                </div>
+            </div>
+
+            {/* Sección: Recibir la orden */}
+            <div className="space-y-4">
+                <h3 className="text-xl font-bold flex items-center gap-2">
+                    <span className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center text-sm">2</span>
+                    Horario de Entrega
+                </h3>
+
+                <RadioGroup
+                    defaultValue="now"
+                    value={formData.deliveryTime}
+                    onValueChange={(value) => handleSelectChange("deliveryTime", value)}
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+                >
+                    <div className={`flex items-center space-x-2 border p-4 rounded-lg cursor-pointer transition-all ${formData.deliveryTime === 'now' ? 'border-primary bg-primary/5' : 'hover:bg-accent'}`}>
+                        <RadioGroupItem value="now" id="now" />
+                        <Label htmlFor="now" className="cursor-pointer font-medium">Lo antes posible</Label>
+                    </div>
+                    <div className={`flex items-center space-x-2 border p-4 rounded-lg cursor-pointer transition-all ${formData.deliveryTime === 'schedule' ? 'border-primary bg-primary/5' : 'hover:bg-accent'}`}>
+                        <RadioGroupItem value="schedule" id="schedule" />
+                        <Label htmlFor="schedule" className="cursor-pointer font-medium">Programar entrega</Label>
+                    </div>
+                </RadioGroup>
+
+                {formData.deliveryTime === 'schedule' && (
+                    <div className="grid grid-cols-3 gap-4 mt-2 p-4 bg-accent/20 rounded-lg border border-dashed">
+                        <div className="col-span-2">
+                            <Label htmlFor="scheduleDate">Fecha</Label>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        variant={"outline"}
+                                        className={cn(
+                                            "w-full justify-start text-left font-normal mt-1.5",
+                                            !formData.scheduleDate && "text-muted-foreground"
+                                        )}
+                                    >
+                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                        {formData.scheduleDate ? (
+                                            format(new Date(formData.scheduleDate + 'T00:00:00'), "PPP", { locale: es })
+                                        ) : (
+                                            <span>Seleccionar fecha</span>
+                                        )}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0">
+                                    <Calendar
+                                        mode="single"
+                                        selected={formData.scheduleDate ? new Date(formData.scheduleDate + 'T00:00:00') : undefined}
+                                        onSelect={(date) => {
+                                            if (date) {
+                                                const dateString = format(date, "yyyy-MM-dd");
+                                                onChange({ target: { name: 'scheduleDate', value: dateString } } as any);
+                                            }
+                                        }}
+                                        disabled={(date) =>
+                                            date < new Date(new Date().setHours(0, 0, 0, 0)) ||
+                                            date > addDays(new Date(), 7)
+                                        }
+                                        initialFocus
+                                        locale={es}
+                                    />
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+                        <div>
+                            <Label htmlFor="scheduleTime">Hora</Label>
+                            <Input type="time" id="scheduleTime" name="scheduleTime" onChange={onChange} className="bg-white mt-1.5" />
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};

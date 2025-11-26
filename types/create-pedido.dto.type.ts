@@ -1,10 +1,8 @@
 export interface CreatePedidoDto {
-  cliente_id: number;
-  tipo_entrega: 'retiro_tienda' | 'domicilio';
+  tipo_entrega: 'domicilio' | 'retiro_tienda';
   metodo_pago: 'contra_entrega' | 'pago_local';
-  total: number;
-  fecha_entrega_programada?: string;
+  zona_id?: number;
   direccion_envio?: string;
-  costo_envio_calculado?: number;
-  cupon_codigo?: string;
+  codigo_cupon?: string;
+  fecha_entrega_programada?: Date;
 }
