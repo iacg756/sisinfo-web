@@ -10,10 +10,10 @@ export interface Pedido {
   cupon?: Cupon_Descuento;
   direccionEnvio: string;
   costoEnvioCalculado: number;
-  total: number;
+  total_final: number;
   estado: 'pendiente' | 'en_camino' | 'entregado' | 'cancelado';
-  tipoEntrega: 'domicilio' | 'retiro_tienda';
+  tipo_entrega: 'domicilio' | 'retiro_tienda';
   metodoPago: 'contra_entrega' | 'pago_local';
-  fechaEntregaProgramada?: Date;
+  fecha_entrega_programada?: Date;
   creadoEn: Date;
 }
