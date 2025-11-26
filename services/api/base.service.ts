@@ -1,5 +1,5 @@
 import apiClient from '@/lib/axios/client';
-import type {AxiosResponse} from 'axios';
+import type { AxiosResponse } from 'axios';
 
 export abstract class BaseService {
     protected baseUrl: string;
@@ -25,6 +25,14 @@ export abstract class BaseService {
 
     protected async put<T, D>(endpoint: string, data: D): Promise<T> {
         const response: AxiosResponse<T> = await apiClient.put(
+            `${this.baseUrl}${endpoint}`,
+            data
+        );
+        return response.data;
+    }
+
+    protected async patch<T, D>(endpoint: string, data: D): Promise<T> {
+        const response: AxiosResponse<T> = await apiClient.patch(
             `${this.baseUrl}${endpoint}`,
             data
         );

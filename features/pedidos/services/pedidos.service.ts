@@ -29,11 +29,16 @@ class PedidosService extends BaseService {
     }
 
     async updatePedido(id: number, data: UpdatePedidoDto): Promise<Pedido> {
-        return this.put<Pedido, UpdatePedidoDto>(`pedido/${id}`, data);
+        const payload = {
+            ...data,
+            repartidor_id: data.repartidorId,
+        };
+        delete (payload as any).repartidorId;
+        return this.patch<Pedido, any>(`pedido/${id}/editardetalles`, payload);
     }
 
     async deletePedido(id: number): Promise<void> {
-        return this.delete<void>(`pedido/${id}`);
+        return this.put<void, {}>((`pedido/cancelar/${id}`), {});
     }
 
     async getPedidoById(id: number): Promise<Pedido> {
