@@ -23,6 +23,15 @@ export function usePedidos() {
         delete: pedidosService.deletePedido.bind(pedidosService),
     }, "pedidos");
 
+    const getPedido = async (id: number) => {
+        try {
+            return await pedidosService.getPedidoById(id);
+        } catch (e) {
+            console.error(e);
+            return null;
+        }
+    }
+
     return {
         pedidos,
         setPedidos,
@@ -34,5 +43,6 @@ export function usePedidos() {
         updatePedido,
         deletePedido,
         clearError,
+        getPedido,
     };
 }

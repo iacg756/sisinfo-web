@@ -36,6 +36,10 @@ class PedidosService extends BaseService {
     async deletePedido(id: number): Promise<void> {
         return this.delete<void>(`/${id}`);
     }
+
+    async getPedidoById(id: number): Promise<Pedido> {
+        return this.get<Pedido>(`/${id}`);
+    }
 }
 
 export const pedidosService = new PedidosService();

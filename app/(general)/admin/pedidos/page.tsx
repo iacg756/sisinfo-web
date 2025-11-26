@@ -11,6 +11,7 @@ import {AlertCircle} from "lucide-react";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
 import {useDebounce} from "@/hooks/use-debounce";
 import {PedidoFormDialog} from "@/features/pedidos/components/admin/PedidoFormDialog";
+import {PedidoDetallesDialog} from "@/features/pedidos/components/admin/PedidoDetallesDialog";
 
 export default function PedidosManagementPage() {
     const {
@@ -22,6 +23,7 @@ export default function PedidosManagementPage() {
         updatePedido,
         deletePedido,
         clearError: pedidosClearError,
+        getPedido,
     } = usePedidos();
 
     const {repartidores, fetchRepartidores} = useUsuarios();
@@ -36,6 +38,8 @@ export default function PedidosManagementPage() {
     const [editingPedido, setEditingPedido] = useState<Pedido | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingPedido, setDeletingPedido] = useState<Pedido | null>(null);
+    const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
+    const [viewingPedido, setViewingPedido] = useState<Pedido | null>(null);
 
     useEffect(() => {
         fetchRepartidores();
@@ -92,13 +96,21 @@ export default function PedidosManagementPage() {
         pedidosClearError();
     }, [pedidosClearError]);
 
+    const handleViewClick = useCallback(async (pedido: Pedido) => {
+        const fullPedido = await getPedido(pedido.id);
+        if (fullPedido) {
+            setViewingPedido(fullPedido);
+            setIsViewDialogOpen(true);
+        }
+    }, [getPedido]);
+
     const handleOpenDeletePedidoDialog = useCallback((pedido: Pedido) => {
         setDeletingPedido(pedido);
         setIsDeleteDialogOpen(true);
         pedidosClearError();
     }, [pedidosClearError]);
 
-    const pedidoColumns = useMemo(() => getPedidoColumns(handleEditPedidoClick, handleOpenDeletePedidoDialog), [handleEditPedidoClick, handleOpenDeletePedidoDialog]);
+    const pedidoColumns = useMemo(() => getPedidoColumns(handleEditPedidoClick, handleOpenDeletePedidoDialog, handleViewClick), [handleEditPedidoClick, handleOpenDeletePedidoDialog, handleViewClick]);
 
 
     return (
@@ -141,6 +153,12 @@ export default function PedidosManagementPage() {
                 onSubmit={handleFormSubmit}
                 initialData={editingPedido}
                 repartidores={repartidores}
+            />
+
+            <PedidoDetallesDialog
+                open={isViewDialogOpen}
+                onOpenChange={setIsViewDialogOpen}
+                pedido={viewingPedido}
             />
 
             <DeletePedidoDialog

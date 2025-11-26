@@ -9,7 +9,8 @@ import {Truck} from "lucide-react";
 
 export const getColumns = (
     onEdit: (pedido: Pedido) => void,
-    onDelete: (pedido: Pedido) => void
+    onDelete: (pedido: Pedido) => void,
+    onView: (pedido: Pedido) => void
 ): ColumnDef<Pedido>[] => [
     {
         id: "select",
@@ -78,6 +79,7 @@ export const getColumns = (
             row={row.original}
             onEdit={onEdit}
             onDelete={onDelete}
+            onView={onView}
             copyIdText="Copiar ID del Pedido"
             CopyIdIcon={Truck}
         />,
