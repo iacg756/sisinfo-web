@@ -7,11 +7,20 @@ import {useUsuarios} from "@/features/usuarios/hooks/useUsuarios";
 import {getColumns as getPedidoColumns} from "@/features/pedidos/components/admin/PedidosTable/PedidosTableColumns";
 import {DeletePedidoDialog} from "@/features/pedidos/components/admin/DeletePedidoDialog";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
-import {AlertCircle} from "lucide-react";
+import {
+    AlertCircle,
+    CheckCircle,
+    Clock,
+    Home,
+    ShoppingBasket,
+    Truck,
+    XCircle
+} from "lucide-react";
 import {DataTable} from "@/components/shared/DataTable/DataTable";
 import {useDebounce} from "@/hooks/use-debounce";
 import {PedidoFormDialog} from "@/features/pedidos/components/admin/PedidoFormDialog";
 import {PedidoDetallesDialog} from "@/features/pedidos/components/admin/PedidoDetallesDialog";
+import {DataTableServerFacetedFilter} from "@/components/shared/DataTable/DataTableServerFacetedFilter";
 
 export default function PedidosManagementPage() {
     const {
@@ -33,6 +42,7 @@ export default function PedidosManagementPage() {
     const [pedidosCurrentPage, setPedidosCurrentPage] = useState(1);
     const [pedidosPageSize, setPedidosPageSize] = useState(10);
     const [pedidosEstadoFilter, setPedidosEstadoFilter] = useState<string[]>([]);
+    const [pedidosTipoEntregaFilter, setPedidosTipoEntregaFilter] = useState<string[]>([]);
 
     const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
     const [editingPedido, setEditingPedido] = useState<Pedido | null>(null);
@@ -47,9 +57,12 @@ export default function PedidosManagementPage() {
     }, []);
 
     useEffect(() => {
-        const filters: Record<string, string> = {};
+        const filters: Record<string, string[]> = {};
         if (pedidosEstadoFilter.length > 0) {
-            filters.estado = pedidosEstadoFilter.join(',');
+            filters.estado = pedidosEstadoFilter;
+        }
+        if (pedidosTipoEntregaFilter.length > 0) {
+            filters.tipo_entrega = pedidosTipoEntregaFilter;
         }
 
         fetchPedidos({
@@ -62,7 +75,7 @@ export default function PedidosManagementPage() {
             filter: Object.keys(filters).length > 0 ? filters : undefined,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [debouncedPedidosSearchTerm, pedidosCurrentPage, pedidosPageSize, pedidosEstadoFilter]);
+    }, [debouncedPedidosSearchTerm, pedidosCurrentPage, pedidosPageSize, pedidosEstadoFilter, pedidosTipoEntregaFilter]);
 
     const handleFormSubmit = async (data: UpdatePedidoDto) => {
         if (editingPedido) {
@@ -140,10 +153,37 @@ export default function PedidosManagementPage() {
                 onPageSizeChange={handlePedidosPageSizeChange}
                 onSearchChange={handlePedidosSearchChange}
                 searchTerm={pedidosSearchTerm}
-                searchPlaceholder="Buscar por ID, nombre o apellido del cliente..."
-                isFiltered={pedidosEstadoFilter.length > 0}
-                onClearFilters={() => setPedidosEstadoFilter([])}
+                searchPlaceholder="Buscar por ID o nombre del cliente..."
+                isFiltered={pedidosEstadoFilter.length > 0 || pedidosTipoEntregaFilter.length > 0}
+                onClearFilters={() => {
+                    setPedidosEstadoFilter([])
+                    setPedidosTipoEntregaFilter([])
+                }}
                 hasCreateButton={false}
+                toolbarContent={
+                    <div className={"flex gap-2"}>
+                        <DataTableServerFacetedFilter
+                            title="Estado"
+                            options={[
+                                {label: "Pendiente", value: "pendiente", icon: Clock},
+                                {label: "En Camino", value: "en_camino", icon: Truck},
+                                {label: "Entregado", value: "entregado", icon: CheckCircle},
+                                {label: "Cancelado", value: "cancelado", icon: XCircle},
+                            ]}
+                            selectedValues={pedidosEstadoFilter}
+                            onValueChange={setPedidosEstadoFilter}
+                        />
+                        <DataTableServerFacetedFilter
+                            title="Tipo de Entrega"
+                            options={[
+                                {label: "Domicilio", value: "domicilio", icon: Home},
+                                {label: "Retiro en Tienda", value: "retiro_tienda", icon: ShoppingBasket},
+                            ]}
+                            selectedValues={pedidosTipoEntregaFilter}
+                            onValueChange={setPedidosTipoEntregaFilter}
+                        />
+                    </div>
+                }
             />
 
             <PedidoFormDialog
