@@ -68,7 +68,7 @@ export default function MisPedidosPage() {
     }
 
     return (
-        <div className="container max-w-5xl py-8 px-4 md:px-6">
+        <div className="w-full py-8 px-6 md:px-20">
             <div className="flex items-center justify-between mb-8">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight">Mis Pedidos</h1>
@@ -100,7 +100,7 @@ export default function MisPedidosPage() {
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {pedidos.map((pedido) => (
+                    {pedidos.length > 0 && pedidos.map((pedido) => (
                         <PedidoCard
                             key={pedido.id}
                             pedido={pedido}
