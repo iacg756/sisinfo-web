@@ -19,6 +19,8 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { DevolucionFormDialog } from "@/features/devoluciones/components/admin/DevolucionFormDialog";
+import { DevolucionDetallesDialog } from "@/features/devoluciones/components/admin/DevolucionDetallesDialog";
 
 export default function DevolucionesManagementPage() {
     const {
@@ -27,6 +29,7 @@ export default function DevolucionesManagementPage() {
         loading,
         error,
         fetchDevoluciones,
+        updateDevolucion,
         deleteDevolucion,
         clearError,
     } = useDevoluciones();
@@ -40,8 +43,10 @@ export default function DevolucionesManagementPage() {
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [deletingDevolucion, setDeletingDevolucion] = useState<Devolucion | null>(null);
 
-    // TODO: Implement View/Edit dialogs if needed. For now just list and delete.
-    // const [viewingDevolucion, setViewingDevolucion] = useState<Devolucion | null>(null);
+    const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
+    const [editingDevolucion, setEditingDevolucion] = useState<Devolucion | null>(null);
+    const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
+    const [viewingDevolucion, setViewingDevolucion] = useState<Devolucion | null>(null);
 
     useEffect(() => {
         const filters: Record<string, string[]> = {};
@@ -67,11 +72,24 @@ export default function DevolucionesManagementPage() {
         clearError();
     }, [clearError]);
 
+    const handleEditClick = useCallback((devolucion: Devolucion) => {
+        setEditingDevolucion(devolucion);
+        setIsFormDialogOpen(true);
+        clearError();
+    }, [clearError]);
+
     const handleViewClick = useCallback((devolucion: Devolucion) => {
-        // setViewingDevolucion(devolucion);
-        // setIsViewDialogOpen(true);
-        console.log("View details for", devolucion);
+        setViewingDevolucion(devolucion);
+        setIsViewDialogOpen(true);
     }, []);
+
+    const handleFormSubmit = async (data: Partial<Devolucion>) => {
+        if (editingDevolucion) {
+            await updateDevolucion(editingDevolucion.id, data);
+        }
+        setIsFormDialogOpen(false);
+        setEditingDevolucion(null);
+    };
 
     const confirmDelete = async () => {
         if (deletingDevolucion) {
@@ -81,7 +99,7 @@ export default function DevolucionesManagementPage() {
         }
     };
 
-    const columns = useMemo(() => getColumns(handleViewClick, handleDeleteClick), [handleViewClick, handleDeleteClick]);
+    const columns = useMemo(() => getColumns(handleViewClick, handleEditClick, handleDeleteClick), [handleViewClick, handleEditClick, handleDeleteClick]);
 
     const handlePageChange = (page: number) => setCurrentPage(page);
 
@@ -158,6 +176,20 @@ export default function DevolucionesManagementPage() {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
+
+            <DevolucionFormDialog
+                open={isFormDialogOpen}
+                onOpenChange={setIsFormDialogOpen}
+                loading={loading}
+                onSubmit={handleFormSubmit}
+                initialData={editingDevolucion}
+            />
+
+            <DevolucionDetallesDialog
+                open={isViewDialogOpen}
+                onOpenChange={setIsViewDialogOpen}
+                devolucion={viewingDevolucion}
+            />
         </div>
     );
 }

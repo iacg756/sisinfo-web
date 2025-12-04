@@ -3,7 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { Devolucion } from "@/types";
 import { Button } from "@/components/ui/button";
-import { ArrowUpDown, Eye, MoreHorizontal, Trash } from "lucide-react";
+import { ArrowUpDown, Eye, MoreHorizontal, Trash, Pencil } from "lucide-react";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -17,6 +17,7 @@ import { formatBoliviaDate } from "@/lib/utils/date";
 
 export const getColumns = (
     onView: (devolucion: Devolucion) => void,
+    onEdit: (devolucion: Devolucion) => void,
     onDelete: (devolucion: Devolucion) => void
 ): ColumnDef<Devolucion>[] => [
         {
@@ -91,12 +92,16 @@ export const getColumns = (
                             <DropdownMenuLabel>Acciones</DropdownMenuLabel>
                             <DropdownMenuItem onClick={() => onView(devolucion)}>
                                 <Eye className="mr-2 h-4 w-4" />
-                                Ver detalles
+                                <span className="ml-2">Ver detalles</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onEdit(devolucion)}>
+                                <Pencil className="mr-2 h-4 w-4" />
+                                <span className="ml-2">Editar</span>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem onClick={() => onDelete(devolucion)}>
                                 <Trash className="mr-2 h-4 w-4" />
-                                Eliminar
+                                <span className="ml-2">Eliminar</span>
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
