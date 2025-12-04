@@ -8,19 +8,40 @@ import { Pedido } from "@/types";
 import { Loader2, ShoppingBag, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function MisPedidosPage() {
     const { pedidos, loading, error, cancelarPedido } = useMisPedidos();
     const [selectedPedido, setSelectedPedido] = useState<Pedido | null>(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+    const [pedidoToCancel, setPedidoToCancel] = useState<number | null>(null);
+    const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
 
     const handleViewDetails = (pedido: Pedido) => {
         setSelectedPedido(pedido);
         setIsDetailsOpen(true);
     };
 
-    const handleCancelPedido = async (id: number) => {
-        await cancelarPedido(id);
+    const handleCancelClick = (id: number) => {
+        setPedidoToCancel(id);
+        setIsCancelDialogOpen(true);
+    };
+
+    const confirmCancel = async () => {
+        if (pedidoToCancel) {
+            await cancelarPedido(pedidoToCancel);
+            setIsCancelDialogOpen(false);
+            setPedidoToCancel(null);
+        }
     };
 
     if (loading) {
@@ -84,7 +105,7 @@ export default function MisPedidosPage() {
                             key={pedido.id}
                             pedido={pedido}
                             onViewDetails={handleViewDetails}
-                            onCancel={handleCancelPedido}
+                            onCancel={handleCancelClick}
                         />
                     ))}
                 </div>
@@ -95,6 +116,23 @@ export default function MisPedidosPage() {
                 onOpenChange={setIsDetailsOpen}
                 pedido={selectedPedido}
             />
+
+            <AlertDialog open={isCancelDialogOpen} onOpenChange={setIsCancelDialogOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Esta acción cancelará tu pedido. Esta acción no se puede deshacer.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Volver</AlertDialogCancel>
+                        <AlertDialogAction onClick={confirmCancel} >
+                            Sí, cancelar pedido
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }

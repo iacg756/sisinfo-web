@@ -78,11 +78,7 @@ export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps)
                     <Button
                         variant="destructive"
                         className="flex-1"
-                        onClick={() => {
-                            if (confirm('¿Estás seguro de que deseas cancelar este pedido?')) {
-                                onCancel(pedido.id);
-                            }
-                        }}
+                        onClick={() => onCancel(pedido.id)}
                     >
                         <XCircle className="w-4 h-4 mr-2" />
                         Cancelar
