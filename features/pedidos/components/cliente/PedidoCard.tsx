@@ -1,0 +1,79 @@
+import React from "react";
+import { Pedido } from "@/types";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { formatBoliviaDate } from "@/lib/utils/date";
+import { Eye, Package, Clock, Truck, CheckCircle, XCircle } from "lucide-react";
+
+interface PedidoCardProps {
+    pedido: Pedido;
+    onViewDetails: (pedido: Pedido) => void;
+}
+
+export function PedidoCard({ pedido, onViewDetails }: PedidoCardProps) {
+    const p = pedido as any;
+
+    const getStatusColor = (status: string) => {
+        switch (status) {
+            case 'pendiente': return 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100';
+            case 'en_camino': return 'bg-blue-100 text-blue-800 hover:bg-blue-100';
+            case 'entregado': return 'bg-green-100 text-green-800 hover:bg-green-100';
+            case 'cancelado': return 'bg-red-100 text-red-800 hover:bg-red-100';
+            default: return 'bg-gray-100 text-gray-800 hover:bg-gray-100';
+        }
+    };
+
+    const getStatusIcon = (status: string) => {
+        switch (status) {
+            case 'pendiente': return <Clock className="w-4 h-4 mr-1" />;
+            case 'en_camino': return <Truck className="w-4 h-4 mr-1" />;
+            case 'entregado': return <CheckCircle className="w-4 h-4 mr-1" />;
+            case 'cancelado': return <XCircle className="w-4 h-4 mr-1" />;
+            default: return <Package className="w-4 h-4 mr-1" />;
+        }
+    };
+
+    return (
+        <Card className="overflow-hidden transition-all hover:shadow-md">
+            <CardHeader className="pb-2 bg-muted/20">
+                <div className="flex justify-between items-center">
+                    <CardTitle className="text-lg">Pedido #{pedido.id}</CardTitle>
+                    <Badge className={getStatusColor(pedido.estado)} variant="secondary">
+                        {getStatusIcon(pedido.estado)}
+                        <span className="capitalize">{pedido.estado.replace('_', ' ')}</span>
+                    </Badge>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                    {formatBoliviaDate(p.creado_en || p.creadoEn, "dd/MM/yyyy HH:mm")}
+                </p>
+            </CardHeader>
+            <CardContent className="pt-4">
+                <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Total:</span>
+                        <span className="font-semibold">Bs. {Number(pedido.total_final).toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Items:</span>
+                        <span>{pedido.detalles?.length || 0} productos</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Entrega:</span>
+                        <span className="capitalize">{pedido.tipo_entrega.replace('_', ' ')}</span>
+                    </div>
+                </div>
+            </CardContent>
+            <CardFooter className="bg-muted/10 pt-4">
+                <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => onViewDetails(pedido)}
+                >
+                    <Eye className="w-4 h-4 mr-2" />
+                    Ver Detalles
+                </Button>
+            </CardFooter>
+        </Card>
+    );
+}
