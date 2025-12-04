@@ -1,5 +1,5 @@
-import {format as dateFnsFormat} from "date-fns";
-import {toZonedTime} from "date-fns-tz";
+import { format as dateFnsFormat } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
 
 const BOLIVIA_TIMEZONE = "America/La_Paz"; // UTC-4
 
@@ -9,10 +9,20 @@ const BOLIVIA_TIMEZONE = "America/La_Paz"; // UTC-4
  * @param formatStr - Format string for date-fns
  * @returns Formatted date string in Bolivia timezone
  */
-export function formatBoliviaDate(date: string | Date, formatStr: string): string {
-    const dateObj = typeof date === "string" ? new Date(date) : date
+export function formatBoliviaDate(date: string | Date | null | undefined, formatStr: string): string {
+    if (!date) return "N/A";
 
-    const zonedDate = toZonedTime(dateObj, BOLIVIA_TIMEZONE);
+    const dateObj = typeof date === "string" ? new Date(date) : date;
 
-    return dateFnsFormat(zonedDate, formatStr);
+    if (isNaN(dateObj.getTime())) {
+        return "Fecha inválida";
+    }
+
+    try {
+        const zonedDate = toZonedTime(dateObj, BOLIVIA_TIMEZONE);
+        return dateFnsFormat(zonedDate, formatStr);
+    } catch (error) {
+        console.error("Error formatting date:", error);
+        return "Error fecha";
+    }
 }

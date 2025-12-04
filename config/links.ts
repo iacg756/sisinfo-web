@@ -1,4 +1,4 @@
-import { Boxes, LayoutDashboard, Users, Warehouse, Truck, Package, Logs, HandCoins, Motorbike, Ticket } from "lucide-react";
+import { Boxes, LayoutDashboard, Users, Warehouse, Truck, Package, Logs, HandCoins, Motorbike, Ticket, RotateCcw } from "lucide-react";
 import { Role } from "@/types";
 
 export const navLinks = [
@@ -60,6 +60,12 @@ export const navLinks = [
         href: "/admin/pedidos",
         label: "Pedidos",
         icon: Motorbike,
+        allowedRoles: [Role.ADMIN, Role.VENTAS],
+    },
+    {
+        href: "/admin/devoluciones",
+        label: "Devoluciones",
+        icon: RotateCcw,
         allowedRoles: [Role.ADMIN, Role.VENTAS],
     },
 ];
