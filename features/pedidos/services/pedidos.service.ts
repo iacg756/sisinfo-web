@@ -37,8 +37,8 @@ class PedidosService extends BaseService {
         return this.patch<Pedido, any>(`pedido/${id}/editardetalles`, payload);
     }
 
-    async cancelarPedido(id: number): Promise<void> {
-        return this.put<void, {}>((`pedido/cancelar/${id}`), {});
+    async cancelarPedido(id: number, motivo: string = 'Cancelación por usuario'): Promise<void> {
+        return this.put<void, { motivo: string }>((`pedido/cancelar/${id}`), { motivo });
     }
 
     async deletePedido(id: number): Promise<void> {

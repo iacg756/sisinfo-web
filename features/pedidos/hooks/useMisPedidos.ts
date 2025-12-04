@@ -31,9 +31,9 @@ export function useMisPedidos() {
         }
     }, [user, fetchPedidos]);
 
-    const cancelarPedido = async (id: number) => {
+    const cancelarPedido = async (id: number, motivo?: string) => {
         try {
-            await pedidosService.cancelarPedido(id);
+            await pedidosService.cancelarPedido(id, motivo);
             await fetchPedidos();
             return true;
         } catch (err: any) {

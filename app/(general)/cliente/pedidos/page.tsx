@@ -7,6 +7,7 @@ import { ClientePedidoDetallesDialog } from "@/features/pedidos/components/clien
 import { Pedido } from "@/types";
 import { Loader2, ShoppingBag, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import Link from "next/link";
 import {
     AlertDialog,
@@ -25,6 +26,7 @@ export default function MisPedidosPage() {
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
     const [pedidoToCancel, setPedidoToCancel] = useState<number | null>(null);
     const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
+    const [motivoCancelacion, setMotivoCancelacion] = useState("");
 
     const handleViewDetails = (pedido: Pedido) => {
         setSelectedPedido(pedido);
@@ -33,14 +35,16 @@ export default function MisPedidosPage() {
 
     const handleCancelClick = (id: number) => {
         setPedidoToCancel(id);
+        setMotivoCancelacion("");
         setIsCancelDialogOpen(true);
     };
 
     const confirmCancel = async () => {
         if (pedidoToCancel) {
-            await cancelarPedido(pedidoToCancel);
+            await cancelarPedido(pedidoToCancel, motivoCancelacion);
             setIsCancelDialogOpen(false);
             setPedidoToCancel(null);
+            setMotivoCancelacion("");
         }
     };
 
@@ -124,6 +128,17 @@ export default function MisPedidosPage() {
                         <AlertDialogDescription>
                             Esta acción cancelará tu pedido. Esta acción no se puede deshacer.
                         </AlertDialogDescription>
+                        <div className="py-4">
+                            <label htmlFor="motivo" className="text-sm font-medium mb-2 block">
+                                Motivo de cancelación (opcional)
+                            </label>
+                            <Textarea
+                                id="motivo"
+                                placeholder="Cuéntanos por qué cancelas el pedido..."
+                                value={motivoCancelacion}
+                                onChange={(e) => setMotivoCancelacion(e.target.value)}
+                            />
+                        </div>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>Volver</AlertDialogCancel>
