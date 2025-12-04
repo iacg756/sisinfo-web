@@ -9,9 +9,10 @@ import { Eye, Package, Clock, Truck, CheckCircle, XCircle } from "lucide-react";
 interface PedidoCardProps {
     pedido: Pedido;
     onViewDetails: (pedido: Pedido) => void;
+    onCancel: (id: number) => void;
 }
 
-export function PedidoCard({ pedido, onViewDetails }: PedidoCardProps) {
+export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps) {
     const p = pedido as any;
 
     const getStatusColor = (status: string) => {
@@ -64,15 +65,29 @@ export function PedidoCard({ pedido, onViewDetails }: PedidoCardProps) {
                     </div>
                 </div>
             </CardContent>
-            <CardFooter className="bg-muted/10 pt-4">
+            <CardFooter className="bg-muted/10 pt-4 gap-2">
                 <Button
                     variant="outline"
-                    className="w-full"
+                    className="flex-1"
                     onClick={() => onViewDetails(pedido)}
                 >
                     <Eye className="w-4 h-4 mr-2" />
                     Ver Detalles
                 </Button>
+                {pedido.estado === 'pendiente' && (
+                    <Button
+                        variant="destructive"
+                        className="flex-1"
+                        onClick={() => {
+                            if (confirm('¿Estás seguro de que deseas cancelar este pedido?')) {
+                                onCancel(pedido.id);
+                            }
+                        }}
+                    >
+                        <XCircle className="w-4 h-4 mr-2" />
+                        Cancelar
+                    </Button>
+                )}
             </CardFooter>
         </Card>
     );

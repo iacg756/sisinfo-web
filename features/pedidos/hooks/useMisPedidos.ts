@@ -31,10 +31,22 @@ export function useMisPedidos() {
         }
     }, [user, fetchPedidos]);
 
+    const cancelarPedido = async (id: number) => {
+        try {
+            await pedidosService.cancelarPedido(id);
+            await fetchPedidos();
+            return true;
+        } catch (err: any) {
+            console.error(err);
+            return false;
+        }
+    };
+
     return {
         pedidos,
         loading,
         error,
         fetchPedidos,
+        cancelarPedido,
     };
 }

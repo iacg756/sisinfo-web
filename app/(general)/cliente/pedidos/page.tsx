@@ -5,18 +5,22 @@ import { useMisPedidos } from "@/features/pedidos/hooks/useMisPedidos";
 import { PedidoCard } from "@/features/pedidos/components/cliente/PedidoCard";
 import { ClientePedidoDetallesDialog } from "@/features/pedidos/components/cliente/ClientePedidoDetallesDialog";
 import { Pedido } from "@/types";
-import { Loader2, ShoppingBag } from "lucide-react";
+import { Loader2, ShoppingBag, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 export default function MisPedidosPage() {
-    const { pedidos, loading, error } = useMisPedidos();
+    const { pedidos, loading, error, cancelarPedido } = useMisPedidos();
     const [selectedPedido, setSelectedPedido] = useState<Pedido | null>(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
     const handleViewDetails = (pedido: Pedido) => {
         setSelectedPedido(pedido);
         setIsDetailsOpen(true);
+    };
+
+    const handleCancelPedido = async (id: number) => {
+        await cancelarPedido(id);
     };
 
     if (loading) {
@@ -80,6 +84,7 @@ export default function MisPedidosPage() {
                             key={pedido.id}
                             pedido={pedido}
                             onViewDetails={handleViewDetails}
+                            onCancel={handleCancelPedido}
                         />
                     ))}
                 </div>
