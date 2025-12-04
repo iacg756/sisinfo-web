@@ -4,6 +4,8 @@ import { Devolucion } from "@/types";
 import { useEffect, useMemo, useState } from "react";
 import { FormDialog } from "@/components/shared/Dialogs/FormDialog";
 import { FormSelect } from "@/components/shared/Form/FormSelect";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 
 interface DevolucionFormDialogProps {
     open: boolean;
@@ -16,11 +18,13 @@ interface DevolucionFormDialogProps {
 type DevolucionFormData = {
     estado?: 'pendiente' | 'aprobado' | 'rechazado';
     estadoStockDevuelto?: 'buen_estado' | 'roto' | 'vencido';
+    motivo?: string;
 }
 
 const initialState: DevolucionFormData = {
     estado: 'pendiente',
     estadoStockDevuelto: 'buen_estado',
+    motivo: '',
 };
 
 export function DevolucionFormDialog({ open, onOpenChange, loading, onSubmit, initialData }: DevolucionFormDialogProps) {
@@ -32,6 +36,7 @@ export function DevolucionFormDialog({ open, onOpenChange, loading, onSubmit, in
                 setFormData({
                     estado: initialData.estado,
                     estadoStockDevuelto: initialData.estadoStockDevuelto,
+                    motivo: initialData.motivo || '',
                 });
             } else {
                 setFormData(initialState);
@@ -41,6 +46,10 @@ export function DevolucionFormDialog({ open, onOpenChange, loading, onSubmit, in
 
     const handleSelectChange = (id: keyof DevolucionFormData, value: string) => {
         setFormData(prev => ({ ...prev, [id]: value }));
+    };
+
+    const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        setFormData(prev => ({ ...prev, motivo: e.target.value }));
     };
 
     const handleSubmit = async () => {
@@ -63,7 +72,8 @@ export function DevolucionFormDialog({ open, onOpenChange, loading, onSubmit, in
         if (!initialData) return false;
         return (
             formData.estado !== initialData.estado ||
-            formData.estadoStockDevuelto !== initialData.estadoStockDevuelto
+            formData.estadoStockDevuelto !== initialData.estadoStockDevuelto ||
+            formData.motivo !== (initialData.motivo || '')
         );
     }, [formData, initialData]);
 
@@ -97,6 +107,16 @@ export function DevolucionFormDialog({ open, onOpenChange, loading, onSubmit, in
                 placeholder="Selecciona el estado del stock"
                 disabled={loading}
             />
+            <div className="grid w-full gap-1.5">
+                <Label htmlFor="motivo">Motivo</Label>
+                <Textarea
+                    id="motivo"
+                    placeholder="Escribe el motivo de la devolución..."
+                    value={formData.motivo}
+                    onChange={handleTextChange}
+                    disabled={loading}
+                />
+            </div>
         </FormDialog>
     );
 }
