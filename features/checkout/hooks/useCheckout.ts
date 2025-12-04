@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useCarrito } from "@/features/carrito/hooks/useCarrito";
 import { usePedido } from "@/features/pedidos/hooks/usePedido";
 import { CreatePedidoDto } from "@/types";

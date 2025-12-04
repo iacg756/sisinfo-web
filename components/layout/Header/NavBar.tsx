@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Bell, X, User, LogOut, Shield, ShoppingBag, Warehouse } from "lucide-react"
+import { Bell, X, User, LogOut, Shield, ShoppingBag, Warehouse, Bike } from "lucide-react"
 
 import { NavigationMenu, NavigationMenuItem, NavigationMenuList, } from "@/components/ui/navigation-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -95,6 +95,14 @@ export function NavBar() {
                 </NavigationMenu>
                 <div className="ml-auto flex items-center space-x-4">
                     <ModeToggle />
+
+                    {isAuthenticated && (
+                        <Link href="/cliente/pedidos" passHref>
+                            <Button variant="ghost" size="icon" title="Mis Pedidos">
+                                <Bike className="h-5 w-5" />
+                            </Button>
+                        </Link>
+                    )}
 
                     {isAuthenticated && (
                         <Link href="/cliente/carrito" passHref>
