@@ -29,7 +29,7 @@ class DevolucionesService extends BaseService {
     }
 
     async updateDevolucion(id: number, data: Partial<Devolucion>): Promise<Devolucion> {
-        return this.patch<Devolucion, Partial<Devolucion>>(`/${id}`, data);
+        return this.put<Devolucion, Partial<Devolucion>>(`/${id}`, data);
     }
 
     async deleteDevolucion(id: number): Promise<void> {
