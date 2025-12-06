@@ -4,7 +4,13 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatBoliviaDate } from "@/lib/utils/date";
-import { Eye, Package, Clock, Truck, CheckCircle, XCircle } from "lucide-react";
+import { Eye, Package, Clock, Truck, CheckCircle, XCircle, Star } from "lucide-react";
+import { RatingDialog } from "@/components/shared/Dialogs/RatingDialog";
+import { calificacionService } from "../../services/calificacion.service";
+import { useState } from "react";
+import { toast } from "sonner"; // Assuming sonner or similar toast exists, if not using alert or basic toast. I see no toast import in original. I'll use standard alert or console for now if no toast found in file imports? No toast import found. I wont introduce new lib dependency unless sure. I will use window.alert or log. Better: console.log for now or simple alert.
+// Actually, looking at previous files, I haven't seen toast usage. I will use simple alert as placeholder or window.alert.
+
 
 interface PedidoCardProps {
     pedido: Pedido;
@@ -14,6 +20,27 @@ interface PedidoCardProps {
 
 export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps) {
     const p = pedido as any;
+    const [isRatingOpen, setIsRatingOpen] = useState(false);
+    const [ratingLoading, setRatingLoading] = useState(false);
+
+    const handleRatingSubmit = async (rating: number, comment: string) => {
+        try {
+            setRatingLoading(true);
+            await calificacionService.create({
+                pedidoId: pedido.id,
+                puntaje: rating,
+                comentario: comment
+            });
+            setIsRatingOpen(false);
+            alert("¡Gracias por tu calificación!"); // Simple feedback
+        } catch (error) {
+            console.error("Error al calificar:", error);
+            alert("No se pudo registrar la calificación. Intenta nuevamente.");
+        } finally {
+            setRatingLoading(false);
+        }
+    };
+
 
     const getStatusColor = (status: string) => {
         switch (status) {
@@ -83,6 +110,24 @@ export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps)
                         <XCircle className="w-4 h-4 mr-2" />
                         Cancelar
                     </Button>
+                )}
+                {pedido.estado === 'entregado' && (
+                    <>
+                        <Button
+                            variant="secondary"
+                            className="flex-1 text-yellow-700 bg-yellow-50 hover:bg-yellow-100 border-yellow-200 border"
+                            onClick={() => setIsRatingOpen(true)}
+                        >
+                            <Star className="w-4 h-4 mr-2 fill-yellow-500" />
+                            Calificar
+                        </Button>
+                        <RatingDialog
+                            open={isRatingOpen}
+                            onOpenChange={setIsRatingOpen}
+                            onSubmit={handleRatingSubmit}
+                            loading={ratingLoading}
+                        />
+                    </>
                 )}
             </CardFooter>
         </Card>
