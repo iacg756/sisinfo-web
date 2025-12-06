@@ -44,6 +44,7 @@ export function GestionarDevolucionVentaDialog({
         const data: CreateDevolucionDto = {
             venta_pos_id: venta.id,
             motivo: motivo,
+            estado: 'pendiente',
             estadoStockDevuelto: estadoStock,
         };
 
@@ -51,7 +52,7 @@ export function GestionarDevolucionVentaDialog({
             await createDevolucionVenta(data);
             onSuccess();
             onOpenChange(false);
-        } catch (error) {
+        } catch {
             // Error is handled by the hook
         }
     };
