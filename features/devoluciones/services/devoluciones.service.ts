@@ -1,5 +1,5 @@
 import { BaseService } from '@/services/api/base.service';
-import { Devolucion, PaginatedResponse, PaginationQueryDto } from '@/types';
+import { Devolucion, PaginatedResponse, PaginationQueryDto, CreateDevolucionDto } from '@/types';
 
 class DevolucionesService extends BaseService {
     constructor() {
@@ -26,6 +26,10 @@ class DevolucionesService extends BaseService {
 
     async getDevolucionById(id: number): Promise<Devolucion> {
         return this.get<Devolucion>(`/${id}`);
+    }
+
+    async createDevolucion(data: CreateDevolucionDto): Promise<Devolucion> {
+        return this.post<Devolucion, CreateDevolucionDto>('', data);
     }
 
     async updateDevolucion(id: number, data: Partial<Devolucion>): Promise<Devolucion> {

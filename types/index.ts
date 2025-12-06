@@ -1,3 +1,4 @@
+export * from './create-devolucion.dto.type';
 export * from './add-producto-carrito.dto.type';
 export * from './update-producto-carrito.dto.type';
 export * from './alerta.type';

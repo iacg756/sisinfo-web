@@ -1,6 +1,8 @@
 "use client";
 
 import React, {useCallback} from 'react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card';
 import {usePos} from '@/features/ventas-pos/hooks/usePos';
 import {PosProductSearch} from '@/features/ventas-pos/components/PosProductSearch';
@@ -66,7 +68,7 @@ export default function PosPage() {
         </div>
     );
     const renderSidebar = () => (
-        <div className="lg:col-span-1 sticky top-20">
+        <div className="lg:col-span-1 sticky top-20 space-y-4">
             <PosStatusAlerts error={error} lastSale={lastSale}/>
             <PosSummary
                 subtotal={subtotal}
@@ -79,6 +81,11 @@ export default function PosPage() {
                 onCompleteSale={handleCompleteSale}
                 onCancelSale={clearCart}
             />
+            <Link href="/ventas/pos/historial" passHref>
+                <Button variant="outline" className="w-full">
+                    Historial de Ventas
+                </Button>
+            </Link>
         </div>
     );
 
