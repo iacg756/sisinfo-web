@@ -3,7 +3,7 @@ import { BaseService } from '@/services/api/base.service';
 interface CreateCalificacionDto {
     puntaje: number;
     comentario?: string;
-    pedidoId: number;
+    pedido_id: number;
 }
 
 class CalificacionService extends BaseService {

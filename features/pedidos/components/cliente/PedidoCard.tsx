@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { formatBoliviaDate } from "@/lib/utils/date";
 import { Eye, Package, Clock, Truck, CheckCircle, XCircle, Star } from "lucide-react";
 import { RatingDialog } from "@/components/shared/Dialogs/RatingDialog";
-import { calificacionService } from "../../services/calificacion.service";
+import { useCalificaciones } from "../../hooks/useCalificaciones";
 import { useState } from "react";
 import { toast } from "sonner"; // Assuming sonner or similar toast exists, if not using alert or basic toast. I see no toast import in original. I'll use standard alert or console for now if no toast found in file imports? No toast import found. I wont introduce new lib dependency unless sure. I will use window.alert or log. Better: console.log for now or simple alert.
 // Actually, looking at previous files, I haven't seen toast usage. I will use simple alert as placeholder or window.alert.
@@ -22,23 +22,20 @@ export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps)
     const p = pedido as any;
     const isCancelled = pedido.estado === 'cancelado';
     const [isRatingOpen, setIsRatingOpen] = useState(false);
-    const [ratingLoading, setRatingLoading] = useState(false);
+    const { createCalificacion, loading: ratingLoading } = useCalificaciones();
 
     const handleRatingSubmit = async (rating: number, comment: string) => {
         try {
-            setRatingLoading(true);
-            await calificacionService.create({
-                pedidoId: pedido.id,
+            await createCalificacion({
+                pedido_id: pedido.id,
                 puntaje: rating,
                 comentario: comment
             });
             setIsRatingOpen(false);
-            alert("¡Gracias por tu calificación!"); // Simple feedback
+            alert("¡Gracias por tu calificación!");
         } catch (error) {
             console.error("Error al calificar:", error);
             alert("No se pudo registrar la calificación. Intenta nuevamente.");
-        } finally {
-            setRatingLoading(false);
         }
     };
 
@@ -124,11 +121,11 @@ export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps)
                 {pedido.estado === 'entregado' && (
                     <>
                         <Button
-                            variant="secondary"
-                            className="flex-1 text-yellow-700 bg-yellow-50 hover:bg-yellow-100 border-yellow-200 border"
+                            variant="outline"
+                            className="flex-1 border-yellow-500/50 text-yellow-600 hover:bg-yellow-50 hover:text-yellow-700 dark:text-yellow-400 dark:border-yellow-400/50 dark:hover:bg-yellow-950/50"
                             onClick={() => setIsRatingOpen(true)}
                         >
-                            <Star className="w-4 h-4 mr-2 fill-yellow-500" />
+                            <Star className="w-4 h-4 mr-2 fill-yellow-500 text-yellow-500" />
                             Calificar
                         </Button>
                         <RatingDialog
