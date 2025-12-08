@@ -15,23 +15,34 @@ interface VentaPosCardProps {
 }
 
 export function VentaPosCard({ venta, onViewDetails, onReturn }: VentaPosCardProps) {
+    const isCancelled = venta.estado === 'cancelado';
+
     return (
-        <Card className="overflow-hidden transition-all hover:shadow-md flex flex-col h-full">
-            <CardHeader className="pb-2 bg-muted/20">
-                <div className="flex justify-between items-center">
-                    <CardTitle className="text-lg">Venta #{venta.id}</CardTitle>
-                    <Badge variant="outline" className="bg-background">
-                        <Receipt className="w-3.5 h-3.5 mr-1" />
-                        POS
-                    </Badge>
+        <Card className="overflow-hidden transition-all hover:shadow-md flex flex-col h-full border-muted-foreground/20">
+            <CardHeader className="bg-muted/20 p-4">
+                <div className="flex justify-between items-start">
+                    <div className="flex flex-col gap-1">
+                        <CardTitle className="text-lg">Venta #{venta.id}</CardTitle>
+                        <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="bg-background w-fit">
+                                <Receipt className="w-3.5 h-3.5 mr-1" />
+                                POS
+                            </Badge>
+                            {isCancelled && (
+                                <Badge variant="destructive" className="w-fit">
+                                    Devolución Solicitada
+                                </Badge>
+                            )}
+                        </div>
+                    </div>
                 </div>
-                <div className="text-sm text-muted-foreground flex items-center pt-1">
+                <div className="text-sm text-muted-foreground flex items-center pt-2">
                     <Calendar className="w-3.5 h-3.5 mr-1.5" />
                     {formatBoliviaDate(venta.creadoEn, "dd/MM/yyyy HH:mm")}
                 </div>
             </CardHeader>
-            <CardContent className="pt-4 flex-grow">
-                <div className="space-y-2 text-sm">
+            <CardContent className="p-4 flex-grow">
+                <div className="space-y-3 text-sm">
                     <div className="flex justify-between items-center">
                         <span className="text-muted-foreground flex items-center min-w-0">
                             <User className="w-4 h-4 mr-2 flex-shrink-0" />
@@ -52,7 +63,7 @@ export function VentaPosCard({ venta, onViewDetails, onReturn }: VentaPosCardPro
                     </div>
                 </div>
             </CardContent>
-            <CardFooter className="bg-muted/10 pt-4 gap-2">
+            <CardFooter className="bg-muted/10 p-4 gap-2">
                 <Button
                     variant="outline"
                     className="flex-1"
@@ -61,14 +72,16 @@ export function VentaPosCard({ venta, onViewDetails, onReturn }: VentaPosCardPro
                     <Eye className="w-4 h-4 mr-2" />
                     Ver Detalles
                 </Button>
-                <Button
-                    variant="destructive"
-                    className="flex-1"
-                    onClick={() => onReturn(venta)}
-                >
-                    <ArchiveRestore className="w-4 h-4 mr-2" />
-                    Devolución
-                </Button>
+                {!isCancelled && (
+                    <Button
+                        variant="destructive"
+                        className="flex-1"
+                        onClick={() => onReturn(venta)}
+                    >
+                        <ArchiveRestore className="w-4 h-4 mr-2" />
+                        Devolución
+                    </Button>
+                )}
             </CardFooter>
         </Card>
     );
