@@ -7,4 +7,5 @@ export interface Venta_POS {
   total: number;
   creadoEn: Date;
   detalles?: Detalle_Venta_POS[];
+  estado?: 'completado' | 'cancelado';
 }
