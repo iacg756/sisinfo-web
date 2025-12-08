@@ -14,6 +14,7 @@ interface PedidoCardProps {
 
 export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps) {
     const p = pedido as any;
+    const isCancelled = pedido.estado === 'cancelado';
 
     const getStatusColor = (status: string) => {
         switch (status) {
@@ -36,20 +37,29 @@ export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps)
     };
 
     return (
-        <Card className="overflow-hidden transition-all hover:shadow-md">
-            <CardHeader className="pb-2 bg-muted/20">
-                <div className="flex justify-between items-center">
-                    <CardTitle className="text-lg">Pedido #{pedido.id}</CardTitle>
-                    <Badge className={getStatusColor(pedido.estado)} variant="secondary">
-                        {getStatusIcon(pedido.estado)}
-                        <span className="capitalize">{pedido.estado.replace('_', ' ')}</span>
-                    </Badge>
+        <Card className="overflow-hidden transition-all hover:shadow-md border-muted-foreground/20 p-0">
+            <CardHeader className="bg-muted/20 p-4">
+                <div className="flex justify-between items-start">
+                    <div className="flex flex-col gap-1">
+                        <CardTitle className="text-lg">Pedido #{pedido.id}</CardTitle>
+                        <div className="flex items-center gap-2">
+                            <Badge className={getStatusColor(pedido.estado)} variant="secondary">
+                                {getStatusIcon(pedido.estado)}
+                                <span className="capitalize">{pedido.estado.replace('_', ' ')}</span>
+                            </Badge>
+                            {isCancelled && (
+                                <Badge variant="destructive" className="w-fit">
+                                    Devolución Solicitada
+                                </Badge>
+                            )}
+                        </div>
+                    </div>
                 </div>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground pt-2">
                     {formatBoliviaDate(p.creado_en || p.creadoEn, "dd/MM/yyyy HH:mm")}
                 </p>
             </CardHeader>
-            <CardContent className="pt-4">
+            <CardContent className="p-4">
                 <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                         <span className="text-muted-foreground">Total:</span>
@@ -65,7 +75,7 @@ export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps)
                     </div>
                 </div>
             </CardContent>
-            <CardFooter className="bg-muted/10 pt-4 gap-2">
+            <CardFooter className="bg-muted/10 p-4 gap-2">
                 <Button
                     variant="outline"
                     className="flex-1"

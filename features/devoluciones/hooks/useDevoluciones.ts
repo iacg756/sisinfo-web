@@ -1,7 +1,7 @@
 "use client";
 
 import { useCrud } from "@/hooks/use-crud";
-import { Devolucion } from "@/types";
+import { Devolucion, CreateDevolucionDto } from "@/types";
 import { devolucionesService } from "../services/devoluciones.service";
 
 export function useDevoluciones() {
@@ -31,6 +31,14 @@ export function useDevoluciones() {
         }
     }
 
+    const createDevolucion = async (data: CreateDevolucionDto) => {
+        try {
+            return await devolucionesService.createDevolucion(data);
+        } catch (e) {
+            throw e;
+        }
+    }
+
     return {
         devoluciones,
         setDevoluciones,
@@ -40,6 +48,7 @@ export function useDevoluciones() {
         fetchDevoluciones,
         updateDevolucion,
         deleteDevolucion,
+        createDevolucion,
         clearError,
         getDevolucion,
     };
