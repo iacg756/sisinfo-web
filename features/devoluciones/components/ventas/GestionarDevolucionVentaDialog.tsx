@@ -6,7 +6,8 @@ import { FormDialog } from "@/components/shared/Dialogs/FormDialog";
 import { FormSelect } from "@/components/shared/Form/FormSelect";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { useDevolucionVenta } from "../../hooks/useDevolucionVenta";
+import { useDevoluciones } from "../../hooks/useDevoluciones";
+import { useToast } from "@/hooks/use-toast";
 
 interface GestionarDevolucionVentaDialogProps {
     open: boolean;
@@ -27,7 +28,8 @@ export function GestionarDevolucionVentaDialog({
     venta,
     onSuccess,
 }: GestionarDevolucionVentaDialogProps) {
-    const { createDevolucionVenta, loading } = useDevolucionVenta();
+    const { createDevolucion, loading } = useDevoluciones();
+    const { toast } = useToast();
     const [motivo, setMotivo] = useState("");
     const [estadoStock, setEstadoStock] = useState<CreateDevolucionDto['estadoStockDevuelto']>('buen_estado');
 
@@ -49,11 +51,20 @@ export function GestionarDevolucionVentaDialog({
         };
 
         try {
-            await createDevolucionVenta(data);
+            await createDevolucion(data);
+            toast({
+                title: "Solicitud de Devolución Creada",
+                description: "La solicitud ha sido enviada y está pendiente de aprobación.",
+            });
             onSuccess();
             onOpenChange(false);
-        } catch {
-            // Error is handled by the hook
+        } catch (err: any) {
+            const errorMessage = err.response?.data?.message || "Error al crear la solicitud de devolución.";
+            toast({
+                title: "Error",
+                description: errorMessage,
+                variant: "destructive",
+            });
         }
     };
 
@@ -91,9 +102,9 @@ export function GestionarDevolucionVentaDialog({
                     placeholder="Selecciona el estado del stock"
                     disabled={loading}
                 />
-                 <div className="text-sm text-muted-foreground p-3 bg-muted/50 rounded-md border">
+                <div className="text-sm text-muted-foreground p-3 bg-muted/50 rounded-md border">
                     <p>
-                        Al crear esta solicitud, se generará una devolución con estado <strong>pendiente</strong>. 
+                        Al crear esta solicitud, se generará una devolución con estado <strong>pendiente</strong>.
                         El administrador será notificado para aprobar o rechazar la solicitud y gestionar la reposición del stock si corresponde.
                     </p>
                 </div>

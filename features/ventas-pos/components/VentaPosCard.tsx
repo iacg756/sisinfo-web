@@ -15,29 +15,38 @@ interface VentaPosCardProps {
 }
 
 export function VentaPosCard({ venta, onViewDetails, onReturn }: VentaPosCardProps) {
-
     return (
-        <Card className="overflow-hidden transition-all hover:shadow-md flex flex-col">
+        <Card className="overflow-hidden transition-all hover:shadow-md flex flex-col h-full">
             <CardHeader className="pb-2 bg-muted/20">
-                <div className="flex justify-between items-start">
+                <div className="flex justify-between items-center">
                     <CardTitle className="text-lg">Venta #{venta.id}</CardTitle>
+                    <Badge variant="outline" className="bg-background">
+                        <Receipt className="w-3.5 h-3.5 mr-1" />
+                        POS
+                    </Badge>
                 </div>
-                <div className="text-sm text-muted-foreground pt-1 flex items-center">
+                <div className="text-sm text-muted-foreground flex items-center pt-1">
                     <Calendar className="w-3.5 h-3.5 mr-1.5" />
                     {formatBoliviaDate(venta.creadoEn, "dd/MM/yyyy HH:mm")}
                 </div>
             </CardHeader>
             <CardContent className="pt-4 flex-grow">
-                <div className="space-y-3 text-sm">
-                    <div className="flex justify-between">
-                        <span className="text-muted-foreground flex items-center"><User className="w-4 h-4 mr-2" />Vendedor:</span>
-                        <span className="font-medium truncate">{venta.vendedor.nombre}</span>
+                <div className="space-y-2 text-sm">
+                    <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground flex items-center min-w-0">
+                            <User className="w-4 h-4 mr-2 flex-shrink-0" />
+                            Vendedor:
+                        </span>
+                        <span className="font-medium truncate ml-2">{venta.vendedor.nombre}</span>
                     </div>
-                    <div className="flex justify-between">
-                        <span className="text-muted-foreground flex items-center"><Hash className="w-4 h-4 mr-2" />Items:</span>
+                    <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground flex items-center">
+                            <Hash className="w-4 h-4 mr-2" />
+                            Items:
+                        </span>
                         <span>{venta.detalles?.length || 0} productos</span>
                     </div>
-                    <div className="flex justify-between text-base">
+                    <div className="flex justify-between items-center pt-2 border-t mt-2">
                         <span className="text-muted-foreground font-semibold">Total:</span>
                         <span className="font-bold text-lg">Bs. {Number(venta.total).toFixed(2)}</span>
                     </div>
@@ -58,7 +67,7 @@ export function VentaPosCard({ venta, onViewDetails, onReturn }: VentaPosCardPro
                     onClick={() => onReturn(venta)}
                 >
                     <ArchiveRestore className="w-4 h-4 mr-2" />
-                    Gestionar Devolución
+                    Devolución
                 </Button>
             </CardFooter>
         </Card>
