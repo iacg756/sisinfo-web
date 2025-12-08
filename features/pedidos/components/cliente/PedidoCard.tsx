@@ -37,7 +37,7 @@ export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps)
     };
 
     return (
-        <Card className="overflow-hidden transition-all hover:shadow-md border-muted-foreground/20">
+        <Card className="overflow-hidden transition-all hover:shadow-md border-muted-foreground/20 p-0">
             <CardHeader className="bg-muted/20 p-4">
                 <div className="flex justify-between items-start">
                     <div className="flex flex-col gap-1">

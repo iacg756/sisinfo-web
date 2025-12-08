@@ -10,10 +10,10 @@ import { GestionarDevolucionVentaDialog } from '@/features/devoluciones/componen
 
 export default function HistorialVentasPage() {
     const { ventas, loading, error, fetchVentas } = useVentasPosHistorial();
-    
+
     const [selectedVenta, setSelectedVenta] = useState<Venta_POS | null>(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
-    
+
     const [devolucionVenta, setDevolucionVenta] = useState<Venta_POS | null>(null);
     const [isReturnDialogOpen, setIsReturnDialogOpen] = useState(false);
 
@@ -51,7 +51,7 @@ export default function HistorialVentasPage() {
     if (error) {
         return (
             <div className="container mx-auto p-4 text-center">
-                 <p className="text-red-500">{error}</p>
+                <p className="text-red-500">{error}</p>
             </div>
         );
     }
@@ -68,7 +68,7 @@ export default function HistorialVentasPage() {
             </div>
 
             {ventas.length === 0 ? (
-                 <div className="flex flex-col items-center justify-center py-16 text-center border rounded-xl bg-muted/10 border-dashed">
+                <div className="flex flex-col items-center justify-center py-16 text-center border rounded-xl bg-muted/10 border-dashed">
                     <div className="bg-muted rounded-full p-4 mb-4">
                         <ShoppingBag className="h-8 w-8 text-muted-foreground" />
                     </div>
@@ -78,7 +78,7 @@ export default function HistorialVentasPage() {
                     </p>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {ventas.map((venta) => (
                         <VentaPosCard
                             key={venta.id}
@@ -89,7 +89,7 @@ export default function HistorialVentasPage() {
                     ))}
                 </div>
             )}
-            
+
             <VentaPosDetallesDialog
                 open={isDetailsOpen}
                 onOpenChange={setIsDetailsOpen}
