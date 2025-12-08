@@ -8,6 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, Star } from "lucide-react";
 import { DataTable } from "@/components/shared/DataTable/DataTable";
 import { useDebounce } from "@/hooks/use-debounce";
+import { DataTableServerFacetedFilter } from "@/components/shared/DataTable/DataTableServerFacetedFilter";
 
 export default function CalificacionesManagementPage() {
     const {
@@ -22,15 +23,21 @@ export default function CalificacionesManagementPage() {
     const debouncedSearchTerm = useDebounce(searchTerm, 500);
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
+    const [puntajeFilter, setPuntajeFilter] = useState<string[]>([]);
 
     useEffect(() => {
+        const filters: Record<string, string[]> = {};
+        if (puntajeFilter.length > 0) {
+            filters.puntaje = puntajeFilter;
+        }
+
         fetchCalificaciones({
             page: currentPage,
             limit: pageSize,
             search: debouncedSearchTerm,
+            filter: Object.keys(filters).length > 0 ? filters : undefined,
         });
-    }, [debouncedSearchTerm, currentPage, pageSize, fetchCalificaciones]);
-
+    }, [debouncedSearchTerm, currentPage, pageSize, puntajeFilter, fetchCalificaciones]);
 
     const handlePageChange = (page: number) => setCurrentPage(page);
 
@@ -74,7 +81,25 @@ export default function CalificacionesManagementPage() {
                 onSearchChange={handleSearchChange}
                 searchTerm={searchTerm}
                 searchPlaceholder="Buscar por comentario..."
+                isFiltered={puntajeFilter.length > 0}
+                onClearFilters={() => setPuntajeFilter([])}
                 hasCreateButton={false}
+                toolbarContent={
+                    <div className="flex gap-2">
+                        <DataTableServerFacetedFilter
+                            title="Puntaje"
+                            options={[
+                                { label: "5 Estrellas", value: "5", icon: Star },
+                                { label: "4 Estrellas", value: "4", icon: Star },
+                                { label: "3 Estrellas", value: "3", icon: Star },
+                                { label: "2 Estrellas", value: "2", icon: Star },
+                                { label: "1 Estrella", value: "1", icon: Star },
+                            ]}
+                            selectedValues={puntajeFilter}
+                            onValueChange={setPuntajeFilter}
+                        />
+                    </div>
+                }
             />
 
         </div>

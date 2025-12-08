@@ -7,6 +7,7 @@ interface FetchCalificacionesParams {
     page?: number;
     limit?: number;
     search?: string;
+    filter?: Record<string, any>;
 }
 
 export function useCalificacionesAdmin() {
