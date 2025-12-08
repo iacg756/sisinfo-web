@@ -8,8 +8,7 @@ import { Eye, Package, Clock, Truck, CheckCircle, XCircle, Star } from "lucide-r
 import { RatingDialog } from "@/components/shared/Dialogs/RatingDialog";
 import { useCalificaciones } from "../../hooks/useCalificaciones";
 import { useState } from "react";
-import { toast } from "sonner"; // Assuming sonner or similar toast exists, if not using alert or basic toast. I see no toast import in original. I'll use standard alert or console for now if no toast found in file imports? No toast import found. I wont introduce new lib dependency unless sure. I will use window.alert or log. Better: console.log for now or simple alert.
-// Actually, looking at previous files, I haven't seen toast usage. I will use simple alert as placeholder or window.alert.
+import { useToast } from "@/hooks/use-toast";
 
 
 interface PedidoCardProps {
@@ -23,6 +22,7 @@ export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps)
     const isCancelled = pedido.estado === 'cancelado';
     const [isRatingOpen, setIsRatingOpen] = useState(false);
     const { createCalificacion, loading: ratingLoading } = useCalificaciones();
+    const { toast } = useToast();
 
     const handleRatingSubmit = async (rating: number, comment: string) => {
         try {
@@ -32,10 +32,17 @@ export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps)
                 comentario: comment
             });
             setIsRatingOpen(false);
-            alert("¡Gracias por tu calificación!");
+            toast({
+                title: "¡Gracias por tu calificación!",
+                description: "Tu opinión es muy importante para nosotros.",
+            });
         } catch (error) {
             console.error("Error al calificar:", error);
-            alert("No se pudo registrar la calificación. Intenta nuevamente.");
+            toast({
+                title: "Error",
+                description: "No se pudo registrar la calificación. Intenta nuevamente.",
+                variant: "destructive",
+            });
         }
     };
 
