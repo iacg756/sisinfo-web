@@ -180,7 +180,10 @@ export const useCheckout = () => {
 
         const pedidoData: CreatePedidoDto = {
             tipo_entrega: 'domicilio',
-            direccion_envio: `${formData.address} (Ref: ${formData.instructions || 'Sin referencia'}) - Ubicación: ${location?.lat}, ${location?.lng}`,
+            direccion_envio: formData.address,
+            notas: formData.instructions,
+            latitud: location?.lat,
+            longitud: location?.lng,
             metodo_pago: 'contra_entrega',
             zona_id: Number(formData.zona_id),
             fecha_entrega_programada: formData.deliveryTime === 'schedule' && formData.scheduleDate && formData.scheduleTime

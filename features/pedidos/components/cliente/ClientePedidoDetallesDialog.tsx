@@ -20,9 +20,6 @@ interface ClientePedidoDetallesDialogProps {
 export function ClientePedidoDetallesDialog({ open, onOpenChange, pedido }: ClientePedidoDetallesDialogProps) {
     if (!pedido) return null;
 
-    // Cast to any to access backend snake_case properties that might not match the frontend camelCase type
-    const p = pedido as any;
-
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-3xl">
@@ -38,12 +35,12 @@ export function ClientePedidoDetallesDialog({ open, onOpenChange, pedido }: Clie
                         </div>
                         <div>
                             <label className="text-sm font-medium text-muted-foreground">Fecha de Creación</label>
-                            <p className="text-base">{formatBoliviaDate(p.creado_en || p.creadoEn, "dd/MM/yyyy HH:mm")}</p>
+                            <p className="text-base">{formatBoliviaDate(pedido.creado_en, "dd/MM/yyyy HH:mm")}</p>
                         </div>
-                        {(p.fecha_entrega_programada || pedido.fecha_entrega_programada) && (
+                        {pedido.fecha_entrega_programada && (
                             <div>
                                 <label className="text-sm font-medium text-muted-foreground">Fecha Programada</label>
-                                <p className="text-base">{formatBoliviaDate(p.fecha_entrega_programada || pedido.fecha_entrega_programada, "dd/MM/yyyy HH:mm")}</p>
+                                <p className="text-base">{formatBoliviaDate(pedido.fecha_entrega_programada, "dd/MM/yyyy HH:mm")}</p>
                             </div>
                         )}
                         <div>
@@ -52,12 +49,34 @@ export function ClientePedidoDetallesDialog({ open, onOpenChange, pedido }: Clie
                         </div>
                         <div>
                             <label className="text-sm font-medium text-muted-foreground">Método de Pago</label>
-                            <p className="text-base capitalize">{(p.metodo_pago || p.metodoPago || '').replace('_', ' ')}</p>
+                            <p className="text-base capitalize">{(pedido.metodo_pago || '').replace('_', ' ')}</p>
                         </div>
-                        {(p.direccion_envio || p.direccionEnvio) && (
+                        {pedido.direccion_envio && (
                             <div className="col-span-2">
                                 <label className="text-sm font-medium text-muted-foreground">Dirección de Envío</label>
-                                <p className="text-base">{p.direccion_envio || p.direccionEnvio}</p>
+                                <p className="text-base">{pedido.direccion_envio}</p>
+                            </div>
+                        )}
+                         {pedido.notas && (
+                            <div className="col-span-2">
+                                <label className="text-sm font-medium text-muted-foreground">Notas</label>
+                                <p className="text-base">{pedido.notas}</p>
+                            </div>
+                        )}
+                        {(pedido.latitud && pedido.longitud) && (
+                             <div className="col-span-2">
+                                <label className="text-sm font-medium text-muted-foreground">Ubicación</label>
+                                <div className="flex items-center gap-2">
+                                    <p className="text-sm">{pedido.latitud}, {pedido.longitud}</p>
+                                    <a 
+                                        href={`https://www.google.com/maps/search/?api=1&query=${pedido.latitud},${pedido.longitud}`} 
+                                        target="_blank" 
+                                        rel="noreferrer"
+                                        className="text-sm text-blue-600 hover:underline font-medium"
+                                    >
+                                        Ver en Mapa
+                                    </a>
+                                </div>
                             </div>
                         )}
                     </div>
@@ -90,18 +109,18 @@ export function ClientePedidoDetallesDialog({ open, onOpenChange, pedido }: Clie
                             <div className="rounded-b-md border-t bg-muted/30 p-3 space-y-2">
                                 <div className="flex justify-between text-sm">
                                     <span>Subtotal</span>
-                                    <span>Bs. {Number(p.total_original || 0).toFixed(2)}</span>
+                                    <span>Bs. {Number(pedido.total_original || 0).toFixed(2)}</span>
                                 </div>
                                 {pedido.cupon && (
                                     <div className="flex justify-between text-sm text-green-600">
                                         <span>Cupón ({pedido.cupon.codigo})</span>
-                                        <span>- Bs. {(Number(p.total_original || 0) - Number(p.total_con_descuento || 0)).toFixed(2)}</span>
+                                        <span>- Bs. {(Number(pedido.total_original || 0) - Number(pedido.total_con_descuento || 0)).toFixed(2)}</span>
                                     </div>
                                 )}
-                                {Number(p.costo_envio_calculado || p.costoEnvioCalculado) > 0 && (
+                                {Number(pedido.costo_envio_calculado) > 0 && (
                                     <div className="flex justify-between text-sm">
                                         <span>Costo de Envío</span>
-                                        <span>Bs. {Number(p.costo_envio_calculado || p.costoEnvioCalculado).toFixed(2)}</span>
+                                        <span>Bs. {Number(pedido.costo_envio_calculado).toFixed(2)}</span>
                                     </div>
                                 )}
                                 <div className="flex justify-between font-bold text-base border-t pt-2 mt-2">

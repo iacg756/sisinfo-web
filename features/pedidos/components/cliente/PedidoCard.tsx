@@ -18,7 +18,7 @@ interface PedidoCardProps {
 }
 
 export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps) {
-    const p = pedido as any;
+    // Removed unnecessary cast
     const isCancelled = pedido.estado === 'cancelado';
     const [isRatingOpen, setIsRatingOpen] = useState(false);
     const { createCalificacion, loading: ratingLoading } = useCalificaciones();
@@ -87,7 +87,7 @@ export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps)
                     </div>
                 </div>
                 <p className="text-sm text-muted-foreground pt-2">
-                    {formatBoliviaDate(p.creado_en || p.creadoEn, "dd/MM/yyyy HH:mm")}
+                    {formatBoliviaDate(pedido.creado_en, "dd/MM/yyyy HH:mm")}
                 </p>
             </CardHeader>
             <CardContent className="p-4">
