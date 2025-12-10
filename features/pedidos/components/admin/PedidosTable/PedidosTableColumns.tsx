@@ -74,9 +74,9 @@ export const getColumns = (
             cell: ({ row }) => `Bs. ${Number(row.original?.total_final || 0).toFixed(2)}`,
         },
         {
-            accessorKey: "fecha_entrega_programada",
+            accessorKey: "fecha_entrega",
             header: "Fecha de Entrega",
-            cell: ({ row }) => row.original.fecha_entrega_programada ? new Date(row.original.fecha_entrega_programada).toLocaleDateString() : 'No programada'
+            cell: ({ row }) => row.original.fecha_entrega ? new Date(row.original.fecha_entrega).toLocaleDateString() : 'No programada'
         },
         {
             accessorKey: "tipo_entrega",

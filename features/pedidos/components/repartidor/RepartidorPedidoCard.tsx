@@ -39,7 +39,7 @@ export function RepartidorPedidoCard({ pedido, onClaim, loading }: RepartidorPed
                 </div>
                 <div className="flex items-start gap-2">
                     <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                    <span className="line-clamp-2">{pedido.direccion_envio || 'Sin dirección'}</span>
+                    <span className="line-clamp-2">{pedido.direccion || 'Sin dirección'}</span>
                 </div>
                 {pedido.notas && (
                     <div className="flex items-start gap-2">

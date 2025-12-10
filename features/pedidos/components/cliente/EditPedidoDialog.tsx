@@ -47,16 +47,15 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
 
     useEffect(() => {
         if (open && pedido) {
-            console.log(pedido)
             // Initialize form with pedido data
             setDetalles(pedido.detalles?.map(d => ({
-                productoId: d.producto_id,
-                nombre: d.nombre,
+                productoId: d.producto_id || d.producto?.id || 0,
+                nombre: d.nombre || d.producto?.nombre || "",
                 cantidad: d.cantidad,
                 precio: Number(d.precio_unitario_congelado)
             })) || []);
             
-            setAddress(pedido.direccion_envio || "");
+            setAddress(pedido.direccion || "");
             setNotes(pedido.notas || "");
             
             if (pedido.latitud && pedido.longitud) {
@@ -65,8 +64,8 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
                 setLocation(null);
             }
 
-            if (pedido.fecha_entrega_programada) {
-                const dateObj = new Date(pedido.fecha_entrega_programada);
+            if (pedido.fecha_entrega) {
+                const dateObj = new Date(pedido.fecha_entrega);
                 setDeliveryDate(dateObj.toISOString().split('T')[0]);
                 setDeliveryTime(dateObj.toTimeString().slice(0, 5));
             } else {

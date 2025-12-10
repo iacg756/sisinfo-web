@@ -4,25 +4,24 @@ import { Detalle_Pedido } from './detalle_pedido.type';
 
 export interface Pedido {
   id: number;
-  cliente: Usuario;
-  repartidor?: Usuario;
-  cupon?: Cupon_Descuento;
-  detalles?: Detalle_Pedido[];
-
-  direccion_envio: string;
-  notas?: string;
-  latitud?: number;
-  longitud?: number;
-
-  costo_envio_calculado: number;
-  total_original?: number;
-  total_con_descuento?: number;
-  total_final: number;
-
+  direccion: string;
+  costo_envio: number | string; // API sends string "10.00"
+  creado_en: Date | string; // API sends string
+  cupon: Cupon_Descuento | null;
+  descuento_aplicado: number;
+  detalles: Detalle_Pedido[];
   estado: 'pendiente' | 'en_camino' | 'entregado' | 'cancelado';
-  tipo_entrega: 'domicilio' | 'retiro_tienda';
+  latitud: number | string;
+  longitud: number | string;
   metodo_pago: 'contra_entrega' | 'pago_local';
-  
-  fecha_entrega_programada?: Date;
-  creado_en: Date;
+  notas: string;
+  tipo_entrega: 'domicilio' | 'retiro_tienda';
+  total_con_descuento: number | string;
+  total_final: number | string;
+  total_original: number | string;
+  fecha_entrega: Date | string;
+
+  // Keeping these optional as they might be populated in some endpoints or legacy
+  cliente?: Usuario; 
+  repartidor?: Usuario;
 }

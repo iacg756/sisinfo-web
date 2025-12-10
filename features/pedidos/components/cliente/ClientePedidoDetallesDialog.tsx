@@ -37,10 +37,10 @@ export function ClientePedidoDetallesDialog({ open, onOpenChange, pedido }: Clie
                             <label className="text-sm font-medium text-muted-foreground">Fecha de Creación</label>
                             <p className="text-base">{formatBoliviaDate(pedido.creado_en, "dd/MM/yyyy HH:mm")}</p>
                         </div>
-                        {pedido.fecha_entrega_programada && (
+                        {pedido.fecha_entrega && (
                             <div>
                                 <label className="text-sm font-medium text-muted-foreground">Fecha Programada</label>
-                                <p className="text-base">{formatBoliviaDate(pedido.fecha_entrega_programada, "dd/MM/yyyy HH:mm")}</p>
+                                <p className="text-base">{formatBoliviaDate(pedido.fecha_entrega, "dd/MM/yyyy HH:mm")}</p>
                             </div>
                         )}
                         <div>
@@ -51,10 +51,10 @@ export function ClientePedidoDetallesDialog({ open, onOpenChange, pedido }: Clie
                             <label className="text-sm font-medium text-muted-foreground">Método de Pago</label>
                             <p className="text-base capitalize">{(pedido.metodo_pago || '').replace('_', ' ')}</p>
                         </div>
-                        {pedido.direccion_envio && (
+                        {pedido.direccion && (
                             <div className="col-span-2">
                                 <label className="text-sm font-medium text-muted-foreground">Dirección de Envío</label>
-                                <p className="text-base">{pedido.direccion_envio}</p>
+                                <p className="text-base">{pedido.direccion}</p>
                             </div>
                         )}
                          {pedido.notas && (
@@ -97,10 +97,10 @@ export function ClientePedidoDetallesDialog({ open, onOpenChange, pedido }: Clie
                                         key={index}
                                         className="grid grid-cols-[1fr_100px_120px_120px] gap-4 p-3 border-t items-center text-sm"
                                     >
-                                        <div className="font-medium">{detalle.producto?.nombre || detalle.nombre}</div>
+                                        <div className="font-medium">{detalle.nombre || detalle.producto?.nombre}</div>
                                         <div className="text-right">{detalle.cantidad}</div>
-                                        <div className="text-right">Bs. {Number(detalle.precio_unitario_congelado || detalle.precioUnitarioCongelado).toFixed(2)}</div>
-                                        <div className="text-right">Bs. {Number(detalle.cantidad * (detalle.precio_unitario_congelado || detalle.precioUnitarioCongelado)).toFixed(2)}</div>
+                                        <div className="text-right">Bs. {Number(detalle.precio_unitario_congelado).toFixed(2)}</div>
+                                        <div className="text-right">Bs. {Number(detalle.cantidad * Number(detalle.precio_unitario_congelado)).toFixed(2)}</div>
                                     </div>
                                 ))}
                             </ScrollArea>
@@ -117,10 +117,10 @@ export function ClientePedidoDetallesDialog({ open, onOpenChange, pedido }: Clie
                                         <span>- Bs. {(Number(pedido.total_original || 0) - Number(pedido.total_con_descuento || 0)).toFixed(2)}</span>
                                     </div>
                                 )}
-                                {Number(pedido.costo_envio_calculado) > 0 && (
+                                {Number(pedido.costo_envio) > 0 && (
                                     <div className="flex justify-between text-sm">
                                         <span>Costo de Envío</span>
-                                        <span>Bs. {Number(pedido.costo_envio_calculado).toFixed(2)}</span>
+                                        <span>Bs. {Number(pedido.costo_envio).toFixed(2)}</span>
                                     </div>
                                 )}
                                 <div className="flex justify-between font-bold text-base border-t pt-2 mt-2">
