@@ -1,5 +1,3 @@
-import { DetallePedidoDto } from './detalle-venta-pos.dto.type'; // Assuming generic name or create one
-
 export interface UpdatePedidoDto {
   tipo_entrega?: 'domicilio' | 'retiro_tienda';
   metodo_pago?: 'contra_entrega' | 'pago_local';
