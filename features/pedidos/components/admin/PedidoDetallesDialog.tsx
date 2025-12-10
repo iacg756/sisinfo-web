@@ -31,9 +31,9 @@ export function PedidoDetallesDialog({ open, onOpenChange, pedido }: PedidoDetal
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="text-sm font-medium text-muted-foreground">Cliente</label>
-                            <p className="text-base font-semibold">{pedido.cliente.nombre}</p>
-                            <p className="text-sm text-muted-foreground">{pedido.cliente.email}</p>
-                            <p className="text-sm text-muted-foreground">{pedido.cliente.telefono}</p>
+                            <p className="text-base font-semibold">{pedido.cliente?pedido.cliente.nombre:""}</p>
+                            <p className="text-sm text-muted-foreground">{pedido.cliente?pedido.cliente.email:""}</p>
+                            <p className="text-sm text-muted-foreground">{pedido.cliente?pedido.cliente.telefono:""}</p>
                         </div>
                         <div>
                             <label className="text-sm font-medium text-muted-foreground">Estado</label>
@@ -104,7 +104,7 @@ export function PedidoDetallesDialog({ open, onOpenChange, pedido }: PedidoDetal
                                 <div className="text-right">Subtotal</div>
                             </div>
                             <ScrollArea className="max-h-80">
-                                {pedido.detalles?.map((detalle: any, index) => (
+                                {pedido.detalles?.map((detalle, index) => (
                                     <div
                                         key={index}
                                         className="grid grid-cols-[1fr_100px_120px_120px] gap-4 p-3 border-t items-center text-sm"

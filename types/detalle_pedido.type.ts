@@ -2,6 +2,7 @@ import { Pedido } from './pedido.type';
 import { Producto } from './producto.type';
 
 export interface Detalle_Pedido {
+    precioUnitarioCongelado: number; //TODO API gives diff names PedidoDetallesDialg and ClientePedidoDetallesDialog
   producto_id: number;
   nombre: string;
   cantidad: number;
