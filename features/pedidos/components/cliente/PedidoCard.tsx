@@ -1,23 +1,23 @@
-import React from "react";
-import { Pedido } from "@/types";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { formatBoliviaDate } from "@/lib/utils/date";
-import { Eye, Package, Clock, Truck, CheckCircle, XCircle, Star } from "lucide-react";
-import { RatingDialog } from "@/components/shared/Dialogs/RatingDialog";
-import { useCalificaciones } from "../../hooks/useCalificaciones";
-import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
+import {CheckCircle, Clock, Eye, Package, Pencil, Star, Truck, XCircle} from "lucide-react";
+import React, {useState} from "react";
+import {Pedido} from "@/types";
+import {Card, CardContent, CardFooter, CardHeader, CardTitle} from "@/components/ui/card";
+import {Badge} from "@/components/ui/badge";
+import {Button} from "@/components/ui/button";
+import {formatBoliviaDate} from "@/lib/utils/date";
+import {RatingDialog} from "@/components/shared/Dialogs/RatingDialog";
+import {useCalificaciones} from "../../hooks/useCalificaciones";
+import {useToast} from "@/hooks/use-toast";
 
 
 interface PedidoCardProps {
     pedido: Pedido;
     onViewDetails: (pedido: Pedido) => void;
     onCancel: (id: number) => void;
+    onEdit?: (pedido: Pedido) => void;
 }
 
-export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps) {
+export function PedidoCard({ pedido, onViewDetails, onCancel, onEdit }: PedidoCardProps) {
     // Removed unnecessary cast
     const isCancelled = pedido.estado === 'cancelado';
     const [isRatingOpen, setIsRatingOpen] = useState(false);
@@ -106,19 +106,29 @@ export function PedidoCard({ pedido, onViewDetails, onCancel }: PedidoCardProps)
                     </div>
                 </div>
             </CardContent>
-            <CardFooter className="bg-muted/10 p-4 gap-2">
+            <CardFooter className="bg-muted/10 p-4 gap-2 flex-wrap">
                 <Button
                     variant="outline"
-                    className="flex-1"
+                    className="flex-1 min-w-[100px]"
                     onClick={() => onViewDetails(pedido)}
                 >
                     <Eye className="w-4 h-4 mr-2" />
-                    Ver Detalles
+                    Ver
                 </Button>
+                {pedido.estado === 'pendiente' && onEdit && (
+                    <Button
+                        variant="outline"
+                        className="flex-1 min-w-[100px]"
+                        onClick={() => onEdit(pedido)}
+                    >
+                        <Pencil className="w-4 h-4 mr-2" />
+                        Editar
+                    </Button>
+                )}
                 {pedido.estado === 'pendiente' && (
                     <Button
                         variant="destructive"
-                        className="flex-1"
+                        className="flex-1 min-w-[100px]"
                         onClick={() => onCancel(pedido.id)}
                     >
                         <XCircle className="w-4 h-4 mr-2" />

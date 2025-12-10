@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useMisPedidos } from "@/features/pedidos/hooks/useMisPedidos";
 import { PedidoCard } from "@/features/pedidos/components/cliente/PedidoCard";
 import { ClientePedidoDetallesDialog } from "@/features/pedidos/components/cliente/ClientePedidoDetallesDialog";
-import { Pedido } from "@/types";
+import { Pedido, UpdatePedidoDto } from "@/types";
 import { Loader2, ShoppingBag, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,11 +19,13 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { EditPedidoDialog } from "@/features/pedidos/components/cliente/EditPedidoDialog";
 
 export default function MisPedidosPage() {
-    const { pedidos, loading, error, cancelarPedido } = useMisPedidos();
+    const { pedidos, loading, error, cancelarPedido, updatePedido } = useMisPedidos();
     const [selectedPedido, setSelectedPedido] = useState<Pedido | null>(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+    const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [pedidoToCancel, setPedidoToCancel] = useState<number | null>(null);
     const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
     const [motivoCancelacion, setMotivoCancelacion] = useState("");
@@ -31,6 +33,11 @@ export default function MisPedidosPage() {
     const handleViewDetails = (pedido: Pedido) => {
         setSelectedPedido(pedido);
         setIsDetailsOpen(true);
+    };
+
+    const handleEditClick = (pedido: Pedido) => {
+        setSelectedPedido(pedido);
+        setIsEditDialogOpen(true);
     };
 
     const handleCancelClick = (id: number) => {
@@ -46,6 +53,16 @@ export default function MisPedidosPage() {
             setPedidoToCancel(null);
             setMotivoCancelacion("");
         }
+    };
+
+    const handleUpdatePedido = async (id: number, data: UpdatePedidoDto) => {
+         try {
+            await updatePedido(id, data);
+            return true;
+         } catch (error) {
+             console.error(error);
+             return false;
+         }
     };
 
     if (loading) {
@@ -110,6 +127,7 @@ export default function MisPedidosPage() {
                             pedido={pedido}
                             onViewDetails={handleViewDetails}
                             onCancel={handleCancelClick}
+                            onEdit={handleEditClick}
                         />
                     ))}
                 </div>
@@ -119,6 +137,13 @@ export default function MisPedidosPage() {
                 open={isDetailsOpen}
                 onOpenChange={setIsDetailsOpen}
                 pedido={selectedPedido}
+            />
+            
+            <EditPedidoDialog
+                open={isEditDialogOpen}
+                onOpenChange={setIsEditDialogOpen}
+                pedido={selectedPedido}
+                onUpdate={handleUpdatePedido}
             />
 
             <AlertDialog open={isCancelDialogOpen} onOpenChange={setIsCancelDialogOpen}>

@@ -42,11 +42,23 @@ export function useMisPedidos() {
         }
     };
 
+    const updatePedido = async (id: number, data: any) => {
+        try {
+            await pedidosService.updatePedido(id, data);
+            await fetchPedidos();
+            return true;
+        } catch (err: any) {
+            console.error(err);
+            throw err;
+        }
+    };
+
     return {
         pedidos,
         loading,
         error,
         fetchPedidos,
         cancelarPedido,
+        updatePedido,
     };
 }
