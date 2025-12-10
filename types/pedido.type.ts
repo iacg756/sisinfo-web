@@ -3,6 +3,7 @@ import { Cupon_Descuento } from './cupon_descuento.type';
 import { Detalle_Pedido } from './detalle_pedido.type';
 
 export interface Pedido {
+    fecha_entrega_programada: Date|string; //TODO again diff names
   id: number;
   direccion: string;
   costo_envio: number | string; // API sends string "10.00"

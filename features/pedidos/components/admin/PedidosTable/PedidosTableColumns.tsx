@@ -17,7 +17,7 @@ export const getColumns = (
             header: "ID",
         },
         {
-            accessorFn: row => row.cliente.nombre,
+            accessorFn: row => row.cliente?row.cliente.nombre:{},
             id: "cliente",
             header: "Cliente",
         },
@@ -76,7 +76,7 @@ export const getColumns = (
         {
             accessorKey: "fecha_entrega",
             header: "Fecha de Entrega",
-            cell: ({ row }) => row.original.fecha_entrega ? new Date(row.original.fecha_entrega).toLocaleDateString() : 'No programada'
+            cell: ({ row }) => row.original.fecha_entrega_programada ? new Date(row.original.fecha_entrega_programada).toLocaleDateString() : 'No programada'
         },
         {
             accessorKey: "tipo_entrega",

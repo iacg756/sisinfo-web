@@ -224,7 +224,7 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
                                             <div key={idx} className="flex items-center justify-between gap-3 p-3 border rounded-lg bg-card">
                                                 <div className="flex-1 overflow-hidden">
                                                     <p className="font-medium truncate">{item.nombre}</p>
-                                                    <p className="text-xs text-muted-foreground">Bs. {item.precio.toFixed(2)} c/u</p>
+                                                    <p className="text-xs text-muted-foreground">Bs. {Number(item.precio).toFixed(2)} c/u</p>
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                     <Input 
