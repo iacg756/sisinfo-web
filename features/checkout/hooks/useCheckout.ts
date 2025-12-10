@@ -70,7 +70,12 @@ export const useCheckout = () => {
             // Sort zones by distance ascending
             const sortedZonas = [...zonas].sort((a, b) => Number(a.distancia) - Number(b.distancia));
 
-            const matchingZona = sortedZonas.find(z => Number(z.distancia) >= distInMeters);
+            const matchingZona = sortedZonas.find(z => {
+                const zDist = Number(z.distancia);
+                // Heuristic: if distance > 100, assume meters. Else assume KM.
+                const zDistMeters = zDist > 100 ? zDist : zDist * 1000;
+                return zDistMeters >= distInMeters;
+            });
 
             if (matchingZona) {
                 setFormData(prev => ({ ...prev, zona_id: String(matchingZona.id) }));
@@ -178,10 +183,12 @@ export const useCheckout = () => {
             return;
         }
 
+        const notas = `${formData.instructions || ''} ${formData.phone ? `(Tel: ${formData.phone})` : ''}`.trim();
+
         const pedidoData: CreatePedidoDto = {
             tipo_entrega: 'domicilio',
             direccion_envio: formData.address,
-            notas: formData.instructions,
+            notas: notas,
             latitud: location?.lat,
             longitud: location?.lng,
             metodo_pago: 'contra_entrega',

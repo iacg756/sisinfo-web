@@ -80,7 +80,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ formData, onChange, 
                         {errors.address && <p className="text-red-500 text-xs mt-1">{errors.address}</p>}
                     </div>
                     <div>
-                        <Label htmlFor="instructions">Instrucciones de referencia</Label>
+                        <Label htmlFor="instructions">Notas / Referencias</Label>
                         <Input
                             id="instructions"
                             name="instructions"
