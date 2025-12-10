@@ -41,6 +41,13 @@ class PedidosService extends BaseService {
         return this.put<void, { motivo: string }>((`pedido/cancelar/${id}`), { motivo });
     }
 
+    async claimPedido(id: number, repartidorId: number): Promise<Pedido> {
+        return this.updatePedido(id, {
+            repartidorId,
+            estado: 'en_camino'
+        });
+    }
+
     async deletePedido(id: number): Promise<void> {
         return this.cancelarPedido(id);
     }

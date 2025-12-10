@@ -91,6 +91,16 @@ export function NavBar() {
                                 </Link>
                             </NavigationMenuItem>
                         )}
+                        {user?.rol === Role.REPARTIDOR && (
+                            <NavigationMenuItem className="ml-4">
+                                <Link href="/repartidor/pedidos">
+                                    <Button variant="ghost" className="gap-2">
+                                        <Bike className="h-4 w-4" />
+                                        Pedidos
+                                    </Button>
+                                </Link>
+                            </NavigationMenuItem>
+                        )}
                     </NavigationMenuList>
                 </NavigationMenu>
                 <div className="ml-auto flex items-center space-x-4">
