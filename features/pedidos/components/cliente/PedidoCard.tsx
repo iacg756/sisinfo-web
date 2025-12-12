@@ -1,13 +1,13 @@
-import {CheckCircle, Clock, Eye, Package, Pencil, Star, Truck, XCircle} from "lucide-react";
-import React, {useState} from "react";
-import {Pedido} from "@/types";
-import {Card, CardContent, CardFooter, CardHeader, CardTitle} from "@/components/ui/card";
-import {Badge} from "@/components/ui/badge";
-import {Button} from "@/components/ui/button";
-import {formatBoliviaDate} from "@/lib/utils/date";
-import {RatingDialog} from "@/components/shared/Dialogs/RatingDialog";
-import {useCalificaciones} from "../../hooks/useCalificaciones";
-import {useToast} from "@/hooks/use-toast";
+import { CheckCircle, Clock, Eye, Package, Pencil, Star, Truck, XCircle } from "lucide-react";
+import React, { useState } from "react";
+import { Pedido } from "@/types";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { formatBoliviaDate } from "@/lib/utils/date";
+import { RatingDialog } from "@/components/shared/Dialogs/RatingDialog";
+import { useCalificaciones } from "../../hooks/useCalificaciones";
+import { useToast } from "@/hooks/use-toast";
 
 
 interface PedidoCardProps {
@@ -15,9 +15,10 @@ interface PedidoCardProps {
     onViewDetails: (pedido: Pedido) => void;
     onCancel: (id: number) => void;
     onEdit?: (pedido: Pedido) => void;
+    readonlyRating?: boolean;
 }
 
-export function PedidoCard({ pedido, onViewDetails, onCancel, onEdit }: PedidoCardProps) {
+export function PedidoCard({ pedido, onViewDetails, onCancel, onEdit, readonlyRating }: PedidoCardProps) {
     // Removed unnecessary cast
     const isCancelled = pedido.estado === 'cancelado';
     const [isRatingOpen, setIsRatingOpen] = useState(false);
@@ -135,7 +136,7 @@ export function PedidoCard({ pedido, onViewDetails, onCancel, onEdit }: PedidoCa
                         Cancelar
                     </Button>
                 )}
-                {pedido.estado === 'entregado' && (
+                {pedido.estado === 'entregado' && !readonlyRating && (
                     <>
                         <Button
                             variant="outline"
