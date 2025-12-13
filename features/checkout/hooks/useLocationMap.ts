@@ -12,9 +12,10 @@ export interface Location {
 
 interface UseLocationMapProps {
     onLocationSelect: (location: Location | null) => void;
+    initialLocation?: Location | null;
 }
 
-export const useLocationMap = ({ onLocationSelect }: UseLocationMapProps) => {
+export const useLocationMap = ({ onLocationSelect, initialLocation }: UseLocationMapProps) => {
     const mapContainer = useRef<HTMLDivElement>(null);
     const map = useRef<maplibregl.Map | null>(null);
     const marker = useRef<maplibregl.Marker | null>(null);
@@ -22,11 +23,11 @@ export const useLocationMap = ({ onLocationSelect }: UseLocationMapProps) => {
     const { theme, resolvedTheme } = useTheme();
 
     // Coordenadas iniciales (Cochabamba)
-    const [initialLng] = useState(-66.14662023519244);
-    const [initialLat] = useState(-17.37158102429531);
+    const [initialLng] = useState(initialLocation?.lng || -66.14662023519244);
+    const [initialLat] = useState(initialLocation?.lat || -17.37158102429531);
     const [initialZoom] = useState(13);
 
-    const [hasMarker, setHasMarker] = useState(false);
+    const [hasMarker, setHasMarker] = useState(!!initialLocation);
 
     // 1. Lógica para crear el PIN HTML (SVG)
     const createPinElement = useCallback(() => {
@@ -113,11 +114,28 @@ export const useLocationMap = ({ onLocationSelect }: UseLocationMapProps) => {
             .setLngLat([STORE_LOCATION.lng, STORE_LOCATION.lat])
             .addTo(map.current);
 
+        // Add Initial Marker if exists
+        if (initialLocation) {
+            marker.current = new maplibregl.Marker({
+                element: createPinElement(),
+                draggable: true
+            })
+                .setLngLat([initialLocation.lng, initialLocation.lat])
+                .addTo(map.current);
+
+            marker.current.on('dragend', () => {
+                const newPos = marker.current?.getLngLat();
+                if (newPos) {
+                    onLocationSelect({ lat: newPos.lat, lng: newPos.lng });
+                }
+            });
+        }
+
         map.current.on('click', (e) => {
             addOrUpdateMarker(e.lngLat.lng, e.lngLat.lat);
         });
 
-    }, [initialLng, initialLat, initialZoom, addOrUpdateMarker, createStorePinElement, resolvedTheme]);
+    }, [initialLng, initialLat, initialZoom, addOrUpdateMarker, createStorePinElement, resolvedTheme, initialLocation]);
 
     // Update map style when theme changes
     useEffect(() => {
