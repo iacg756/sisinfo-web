@@ -92,7 +92,7 @@ export default function PedidoFisicoPage() {
 
       // Add programmed delivery date if required and available
       if (fechaHoraCompleta) {
-        finalPayload.fecha_entrega_programada = fechaHoraCompleta;
+        finalPayload.fecha_entrega = fechaHoraCompleta;
       }
       finalPayload.tipo_entrega = 'retiro_tienda'; // Ensure this is always set for this page
 
@@ -167,7 +167,7 @@ export default function PedidoFisicoPage() {
               onPlaceOrder={() => {
                 handleSubmit({
                   metodo_pago: 'pago_local',
-                  fecha_entrega_programada: undefined, // Se maneja en el hook si es necesario
+                  fecha_entrega: undefined, // Se maneja en el hook si es necesario
                   codigo_cupon: cuponPreview?.cupon?.codigo
                 });
               }}
