@@ -52,7 +52,7 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
                 productoId: d.producto_id || d.producto?.id || 0,
                 nombre: d.nombre || d.producto?.nombre || "",
                 cantidad: d.cantidad,
-                precio: Number(d.precio_unitario_congelado)
+                precio: Number(d.precioUnitarioCongelado)
             })) || []);
             
             setAddress(pedido.direccion || "");
@@ -81,7 +81,7 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
                 sortOrder: SortOrder.ASC,
             });
         }
-    }, [open, pedido]);
+    }, [open, pedido, fetchProductos]);
 
     useEffect(() => {
         if (open) {
@@ -94,7 +94,7 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
                 sortOrder: SortOrder.ASC,
             });
         }
-    }, [productSearch, open]);
+    }, [productSearch, open, fetchProductos]);
 
 
     const handleAddProduct = (value: string) => {
@@ -277,7 +277,7 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
                                 <MapPin className="h-4 w-4" /> Ubicación (Opcional)
                             </Label>
                             <div className="h-48 w-full rounded-md border overflow-hidden relative">
-                                <LocationMap onLocationSelect={setLocation} /> 
+                                <LocationMap onLocationSelect={setLocation} />
                             </div>
                              {location && (
                                 <p className="text-xs text-muted-foreground text-center">

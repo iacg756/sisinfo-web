@@ -6,7 +6,7 @@ export interface Pedido {
     fecha_entrega_programada: Date|string; //TODO again diff names
   id: number;
   direccion: string;
-  costo_envio: number | string; // API sends string "10.00"
+  costo_envio_calculado: number | string; // API sends string "10.00"
   creado_en: Date | string; // API sends string
   cupon: Cupon_Descuento | null;
   descuento_aplicado: number;
