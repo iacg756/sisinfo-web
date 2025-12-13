@@ -31,9 +31,9 @@ class PedidosService extends BaseService {
     async updatePedido(id: number, data: UpdatePedidoDto): Promise<Pedido> {
         const payload = {
             ...data,
-            repartidor_id: data.repartidorId,
+            repartidor_id: data.repartidor_id,
         };
-        delete (payload as any).repartidorId;
+        // delete (payload as any).repartidorId; // No longer needed if we use correct types
         return this.patch<Pedido, any>(`pedido/${id}/editardetalles`, payload);
     }
 
@@ -43,7 +43,7 @@ class PedidosService extends BaseService {
 
     async claimPedido(id: number, repartidorId: number): Promise<Pedido> {
         return this.updatePedido(id, {
-            repartidorId,
+            repartidor_id: repartidorId,
             estado: 'en_camino'
         });
     }

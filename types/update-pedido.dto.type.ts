@@ -7,12 +7,12 @@ export interface UpdatePedidoDto {
   latitud?: number;
   longitud?: number;
   codigo_cupon?: string;
-  fecha_entrega_programada?: Date;
+  fecha_entrega?: Date; // Renamed from fecha_entrega_programada
   cambios?: {
     producto_id: number;
     cantidad: number;
     precio_unitario?: number;
   }[];
-  repartidorId?: number;
+  repartidor_id?: number; // Renamed from repartidorId
   estado?: 'pendiente' | 'en_camino' | 'entregado' | 'cancelado';
 }
