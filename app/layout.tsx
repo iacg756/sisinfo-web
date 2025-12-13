@@ -7,6 +7,7 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 
 import { AuthProvider } from "@/features/auth/context/AuthContext";
+import { CarritoProvider } from "@/features/carrito/context/CarritoContext";
 
 // ... existing imports
 
@@ -42,9 +43,11 @@ export default function RootLayout({
                         disableTransitionOnChange
                     >
                         <AuthProvider>
-                            <SidebarProvider className="flex flex-col">
-                                {children}
-                            </SidebarProvider>
+                            <CarritoProvider>
+                                <SidebarProvider className="flex flex-col">
+                                    {children}
+                                </SidebarProvider>
+                            </CarritoProvider>
                         </AuthProvider>
                         <Toaster />
                     </ThemeProvider>

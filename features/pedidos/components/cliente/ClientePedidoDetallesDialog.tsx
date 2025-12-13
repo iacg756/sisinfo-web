@@ -51,26 +51,26 @@ export function ClientePedidoDetallesDialog({ open, onOpenChange, pedido }: Clie
                             <label className="text-sm font-medium text-muted-foreground">Método de Pago</label>
                             <p className="text-base capitalize">{(pedido.metodo_pago || '').replace('_', ' ')}</p>
                         </div>
-                        {pedido.direccion && (
+                        {pedido.direccion_envio && pedido.direccion_envio !== 'retiro_tienda' && (
                             <div className="col-span-2">
                                 <label className="text-sm font-medium text-muted-foreground">Dirección de Envío</label>
-                                <p className="text-base">{pedido.direccion}</p>
+                                <p className="text-base">{pedido.direccion_envio}</p>
                             </div>
                         )}
-                         {pedido.notas && (
+                        {pedido.notas && (
                             <div className="col-span-2">
                                 <label className="text-sm font-medium text-muted-foreground">Notas</label>
                                 <p className="text-base">{pedido.notas}</p>
                             </div>
                         )}
-                        {(pedido.latitud && pedido.longitud) && (
-                             <div className="col-span-2">
+                        {pedido.latitud && pedido.longitud && pedido.direccion_envio !== 'retiro_tienda' && (
+                            <div className="col-span-2">
                                 <label className="text-sm font-medium text-muted-foreground">Ubicación</label>
                                 <div className="flex items-center gap-2">
                                     <p className="text-sm">{pedido.latitud}, {pedido.longitud}</p>
-                                    <a 
-                                        href={`https://www.google.com/maps/search/?api=1&query=${pedido.latitud},${pedido.longitud}`} 
-                                        target="_blank" 
+                                    <a
+                                        href={`https://www.google.com/maps/search/?api=1&query=${pedido.latitud},${pedido.longitud}`}
+                                        target="_blank"
                                         rel="noreferrer"
                                         className="text-sm text-blue-600 hover:underline font-medium"
                                     >
