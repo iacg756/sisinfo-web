@@ -31,9 +31,9 @@ export function PedidoDetallesDialog({ open, onOpenChange, pedido }: PedidoDetal
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="text-sm font-medium text-muted-foreground">Cliente</label>
-                            <p className="text-base font-semibold">{pedido.cliente?pedido.cliente.nombre:""}</p>
-                            <p className="text-sm text-muted-foreground">{pedido.cliente?pedido.cliente.email:""}</p>
-                            <p className="text-sm text-muted-foreground">{pedido.cliente?pedido.cliente.telefono:""}</p>
+                            <p className="text-base font-semibold">{pedido.cliente ? pedido.cliente.nombre : ""}</p>
+                            <p className="text-sm text-muted-foreground">{pedido.cliente ? pedido.cliente.email : ""}</p>
+                            <p className="text-sm text-muted-foreground">{pedido.cliente ? pedido.cliente.telefono : ""}</p>
                         </div>
                         <div>
                             <label className="text-sm font-medium text-muted-foreground">Estado</label>
@@ -63,10 +63,10 @@ export function PedidoDetallesDialog({ open, onOpenChange, pedido }: PedidoDetal
                                 <p className="text-base font-semibold">{pedido.repartidor.nombre}</p>
                             </div>
                         )}
-                         {pedido.direccion && (
+                        {pedido.direccion_envio && (
                             <div className="col-span-2">
                                 <label className="text-sm font-medium text-muted-foreground">Dirección de Envío</label>
-                                <p className="text-base">{pedido.direccion}</p>
+                                <p className="text-base">{pedido.direccion_envio}</p>
                             </div>
                         )}
                         {pedido.notas && (
@@ -75,14 +75,14 @@ export function PedidoDetallesDialog({ open, onOpenChange, pedido }: PedidoDetal
                                 <p className="text-base">{pedido.notas}</p>
                             </div>
                         )}
-                         {(pedido.latitud && pedido.longitud) && (
-                             <div className="col-span-2">
+                        {(pedido.latitud && pedido.longitud) && (
+                            <div className="col-span-2">
                                 <label className="text-sm font-medium text-muted-foreground">Ubicación</label>
                                 <div className="flex items-center gap-2">
                                     <p className="text-sm">{pedido.latitud}, {pedido.longitud}</p>
-                                    <a 
-                                        href={`https://www.google.com/maps/search/?api=1&query=${pedido.latitud},${pedido.longitud}`} 
-                                        target="_blank" 
+                                    <a
+                                        href={`https://www.google.com/maps/search/?api=1&query=${pedido.latitud},${pedido.longitud}`}
+                                        target="_blank"
                                         rel="noreferrer"
                                         className="text-sm text-blue-600 hover:underline font-medium"
                                     >
@@ -111,8 +111,8 @@ export function PedidoDetallesDialog({ open, onOpenChange, pedido }: PedidoDetal
                                     >
                                         <div className="font-medium">{detalle.nombre || detalle.producto?.nombre}</div>
                                         <div className="text-right">{detalle.cantidad}</div>
-                                        <div className="text-right">Bs. {detalle.precioUnitarioCongelado}</div>
-                                        <div className="text-right">Bs. {Number(detalle.cantidad * Number(detalle.precioUnitarioCongelado)).toFixed(2)}</div>
+                                        <div className="text-right">Bs. {detalle.precio_unitario_congelado}</div>
+                                        <div className="text-right">Bs. {Number(detalle.cantidad * Number(detalle.precio_unitario_congelado)).toFixed(2)}</div>
                                     </div>
                                 ))}
                             </ScrollArea>
