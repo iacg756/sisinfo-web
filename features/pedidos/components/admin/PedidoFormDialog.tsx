@@ -15,12 +15,12 @@ interface PedidoFormDialogProps {
 }
 
 type PedidoFormData = {
-    repartidorId?: number;
+    repartidor_id?: number;
     estado?: 'pendiente' | 'en_camino' | 'entregado' | 'cancelado';
 }
 
 const initialState: PedidoFormData = {
-    repartidorId: undefined,
+    repartidor_id: undefined,
     estado: 'pendiente',
 };
 
@@ -33,7 +33,7 @@ export function PedidoFormDialog({ open, onOpenChange, loading, onSubmit, initia
         if (open) {
             if (isEditMode && initialData) {
                 setFormData({
-                    repartidorId: initialData.repartidor?.id,
+                    repartidor_id: initialData.repartidor?.id,
                     estado: initialData.estado,
                 });
             } else {
@@ -70,7 +70,7 @@ export function PedidoFormDialog({ open, onOpenChange, loading, onSubmit, initia
         if (!initialData) return true; // Always dirty if creating
         return (
             formData.estado !== initialData.estado ||
-            formData.repartidorId !== initialData.repartidor?.id
+            formData.repartidor_id !== initialData.repartidor?.id
         );
     }, [formData, initialData]);
 
@@ -98,10 +98,10 @@ export function PedidoFormDialog({ open, onOpenChange, loading, onSubmit, initia
                 disabled={loading || isFinalized}
             />
             <FormSelect
-                id="repartidorId"
+                id="repartidor_id"
                 label="Repartidor"
-                value={formData.repartidorId?.toString()}
-                onValueChange={(value) => handleNumericSelectChange("repartidorId", value)}
+                value={formData.repartidor_id?.toString()}
+                onValueChange={(value) => handleNumericSelectChange("repartidor_id", value)}
                 options={repartidorOptions}
                 placeholder="Selecciona un repartidor"
                 disabled={loading || isFinalized}
