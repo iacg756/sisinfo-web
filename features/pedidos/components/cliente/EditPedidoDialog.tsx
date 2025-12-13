@@ -251,15 +251,19 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
                     </TabsContent>
 
                     <TabsContent value="delivery" className="flex-1 overflow-y-auto p-6 space-y-4 m-0">
-                        <div className="space-y-2">
-                            <Label>Dirección</Label>
-                            <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Dirección de entrega" />
-                        </div>
+                        {pedido?.tipo_entrega !== 'retiro_tienda' && (
+                            <>
+                                <div className="space-y-2">
+                                    <Label>Dirección</Label>
+                                    <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Dirección de entrega" />
+                                </div>
 
-                        <div className="space-y-2">
-                            <Label>Notas / Referencias</Label>
-                            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Instrucciones para el repartidor" className="resize-none h-20" />
-                        </div>
+                                <div className="space-y-2">
+                                    <Label>Notas / Referencias</Label>
+                                    <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Instrucciones para el repartidor" className="resize-none h-20" />
+                                </div>
+                            </>
+                        )}
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
@@ -272,19 +276,21 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
                             </div>
                         </div>
 
-                        <div className="space-y-2 pt-2">
-                            <Label className="flex items-center gap-2">
-                                <MapPin className="h-4 w-4" /> Ubicación (Opcional)
-                            </Label>
-                            <div className="h-48 w-full rounded-md border overflow-hidden relative">
-                                <LocationMap onLocationSelect={setLocation} initialLocation={location} />
+                        {pedido?.tipo_entrega !== 'retiro_tienda' && (
+                            <div className="space-y-2 pt-2">
+                                <Label className="flex items-center gap-2">
+                                    <MapPin className="h-4 w-4" /> Ubicación (Opcional)
+                                </Label>
+                                <div className="h-48 w-full rounded-md border overflow-hidden relative">
+                                    <LocationMap onLocationSelect={setLocation} initialLocation={location} />
+                                </div>
+                                {location && (
+                                    <p className="text-xs text-muted-foreground text-center">
+                                        Lat: {location.lat.toFixed(6)}, Lng: {location.lng.toFixed(6)}
+                                    </p>
+                                )}
                             </div>
-                            {location && (
-                                <p className="text-xs text-muted-foreground text-center">
-                                    Lat: {location.lat.toFixed(6)}, Lng: {location.lng.toFixed(6)}
-                                </p>
-                            )}
-                        </div>
+                        )}
                     </TabsContent>
                 </Tabs>
 
