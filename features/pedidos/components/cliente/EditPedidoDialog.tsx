@@ -22,7 +22,7 @@ interface EditPedidoDialogProps {
 }
 
 interface DetalleItem {
-    productoId: number;
+    producto_id: number;
     nombre: string;
     cantidad: number;
     precio: number;
@@ -49,7 +49,7 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
         if (open && pedido) {
             // Initialize form with pedido data
             setDetalles(pedido.detalles?.map(d => ({
-                productoId: d.productoId || d.producto?.id || 0,
+                producto_id: d.producto_id,
                 nombre: d.nombre || d.producto?.nombre || "",
                 cantidad: d.cantidad,
                 precio: Number(d.precio_unitario_congelado)
@@ -102,12 +102,12 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
         const product = productos.find(p => p.id === prodId);
         if (product) {
             // Check if already exists
-            const existing = detalles.find(d => d.productoId === prodId);
+            const existing = detalles.find(d => d.producto_id === prodId);
             if (existing) {
-                setDetalles(detalles.map(d => d.productoId === prodId ? { ...d, cantidad: d.cantidad + 1 } : d));
+                setDetalles(detalles.map(d => d.producto_id === prodId ? { ...d, cantidad: d.cantidad + 1 } : d));
             } else {
                 setDetalles([...detalles, {
-                    productoId: product.id,
+                    producto_id: product.id,
                     nombre: product.nombre,
                     cantidad: 1,
                     precio: product.precio
@@ -136,7 +136,7 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
                 latitud: location?.lat,
                 longitud: location?.lng,
                 cambios: detalles.map(d => ({
-                    producto_id: d.productoId,
+                    producto_id: d.producto_id,
                     cantidad: d.cantidad,
                     precio_unitario: d.precio
                 }))
