@@ -126,10 +126,10 @@ export function useRepartidorPedidos() {
     };
 
     const handleArrival = (pedidoId: number) => {
-        const expirationTime = Date.now() + 10 * 1000; // 10 seconds in milliseconds
+        const expirationTime = Date.now() + 15 * 60 * 1000; // 15 minutes in milliseconds
         localStorage.setItem(getLocalStorageKey(pedidoId), String(expirationTime));
         setArrivalState('arrived');
-        setCountdown(10); // 10 seconds
+        setCountdown(900); // 15 minutes in seconds
     }
 
     const marcarComoEntregado = async (pedidoId: number) => {
