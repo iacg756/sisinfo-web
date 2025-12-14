@@ -25,4 +25,8 @@ export interface Pedido {
   // Relations
   cliente?: Usuario;
   repartidor?: Usuario;
+  calificacion?: {
+    puntaje: number;
+    comentario?: string;
+  };
 }

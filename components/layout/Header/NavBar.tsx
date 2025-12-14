@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Bell, X, User, LogOut, Shield, ShoppingBag, Warehouse, Bike } from "lucide-react"
+import { Bell, X, User, LogOut, Shield, ShoppingBag, Warehouse, Bike, History } from "lucide-react"
 
 import { NavigationMenu, NavigationMenuItem, NavigationMenuList, } from "@/components/ui/navigation-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -49,6 +49,10 @@ export function NavBar() {
 
     const handleProfileClick = () => {
         router.push('/cliente/perfil')
+    }
+
+    const handleHistoryClick = () => {
+        router.push('/cliente/historial')
     }
 
     const avatarSrc = user?.foto_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.nombre || "")}&background=random`;
@@ -207,6 +211,13 @@ export function NavBar() {
                                         >
                                             <User className="h-4 w-4" />
                                             Mi Perfil
+                                        </button>
+                                        <button
+                                            onClick={handleHistoryClick}
+                                            className="flex items-center gap-2 px-4 py-3 hover:bg-accent text-sm font-medium transition-colors border-b"
+                                        >
+                                            <History className="h-4 w-4" />
+                                            Historial
                                         </button>
                                         <button
                                             onClick={handleLogout}

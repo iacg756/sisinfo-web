@@ -56,13 +56,13 @@ export default function MisPedidosPage() {
     };
 
     const handleUpdatePedido = async (id: number, data: UpdatePedidoDto) => {
-         try {
+        try {
             await updatePedido(id, data);
             return true;
-         } catch (error) {
-             console.error(error);
-             return false;
-         }
+        } catch (error) {
+            console.error(error);
+            return false;
+        }
     };
 
     if (loading) {
@@ -92,9 +92,9 @@ export default function MisPedidosPage() {
         <div className="w-full py-8 px-6 md:px-20">
             <div className="flex items-center justify-between mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Mis Pedidos</h1>
+                    <h1 className="text-3xl font-bold tracking-tight">Pedidos Activos</h1>
                     <p className="text-muted-foreground mt-1">
-                        Historial y estado de tus compras
+                        Seguimiento de tus pedidos en curso
                     </p>
                 </div>
                 <Link href="/cliente">
@@ -104,14 +104,14 @@ export default function MisPedidosPage() {
                 </Link>
             </div>
 
-            {pedidos.length === 0 ? (
+            {pedidos.filter(p => ['pendiente', 'en_camino'].includes(p.estado)).length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center border rounded-xl bg-muted/10 border-dashed">
                     <div className="bg-muted rounded-full p-4 mb-4">
                         <ShoppingBag className="h-8 w-8 text-muted-foreground" />
                     </div>
-                    <h3 className="text-xl font-semibold mb-2">No tienes pedidos aún</h3>
+                    <h3 className="text-xl font-semibold mb-2">No tienes pedidos activos</h3>
                     <p className="text-muted-foreground max-w-sm mb-6">
-                        Parece que todavía no has realizado ninguna compra. ¡Explora nuestros productos y haz tu primer pedido!
+                        No tienes pedidos pendientes o en camino en este momento.
                     </p>
                     <Link href="/cliente">
                         <Button size="lg">
@@ -121,7 +121,7 @@ export default function MisPedidosPage() {
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {pedidos.length > 0 && pedidos.map((pedido) => (
+                    {pedidos.filter(p => ['pendiente', 'en_camino'].includes(p.estado)).map((pedido) => (
                         <PedidoCard
                             key={pedido.id}
                             pedido={pedido}
@@ -138,7 +138,7 @@ export default function MisPedidosPage() {
                 onOpenChange={setIsDetailsOpen}
                 pedido={selectedPedido}
             />
-            
+
             <EditPedidoDialog
                 open={isEditDialogOpen}
                 onOpenChange={setIsEditDialogOpen}
