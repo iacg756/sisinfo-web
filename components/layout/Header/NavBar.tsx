@@ -206,18 +206,18 @@ export function NavBar() {
                                 <PopoverContent className="w-48 p-0" align="end">
                                     <div className="flex flex-col">
                                         <button
-                                            onClick={handleHistoryClick}
-                                            className="flex items-center gap-2 px-4 py-3 hover:bg-accent text-sm font-medium transition-colors border-b"
-                                        >
-                                            <History className="h-4 w-4" />
-                                            Historial
-                                        </button>
-                                        <button
                                             onClick={handleProfileClick}
                                             className="flex items-center gap-2 px-4 py-3 hover:bg-accent text-sm font-medium transition-colors border-b"
                                         >
                                             <User className="h-4 w-4" />
                                             Mi Perfil
+                                        </button>
+                                        <button
+                                            onClick={handleHistoryClick}
+                                            className="flex items-center gap-2 px-4 py-3 hover:bg-accent text-sm font-medium transition-colors border-b"
+                                        >
+                                            <History className="h-4 w-4" />
+                                            Historial
                                         </button>
                                         <button
                                             onClick={handleLogout}
