@@ -63,7 +63,6 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
             } else {
                 setLocation(null);
             }
-
             if (pedido.fecha_entrega) {
                 const dateObj = new Date(pedido.fecha_entrega);
                 setDeliveryDate(dateObj.toISOString().split('T')[0]);
@@ -145,7 +144,6 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
             if (deliveryDate && deliveryTime) {
                 updateData.fecha_entrega = new Date(`${deliveryDate}T${deliveryTime}`);
             }
-
             const success = await onUpdate(pedido.id, updateData);
             if (success) {
                 toast({ title: "Pedido actualizado", description: "Los cambios se han guardado correctamente." });

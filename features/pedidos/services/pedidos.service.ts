@@ -1,9 +1,9 @@
 import { BaseService } from '@/services/api/base.service';
-import type { CreatePedidoDto, PaginatedResponse, PaginationQueryDto, Pedido, UpdatePedidoDto } from '@/types';
+import type { CreatePedidoDto, PaginatedResponse, PaginationQueryDto, Pedido, UpdatePedidoDto, ZonaGeografica } from '@/types';
 
 class PedidosService extends BaseService {
     constructor() {
-        super('/');
+        super('/pedido');
     }
 
     async getAllPedidos(params?: PaginationQueryDto): Promise<PaginatedResponse<Pedido>> {
@@ -16,16 +16,30 @@ class PedidosService extends BaseService {
         if (params?.sortOrder) queryParams.append('sortOrder', params.sortOrder);
         if (params?.filter) {
             Object.entries(params.filter).forEach(([key, value]) => {
-                queryParams.append(`filter[${key}]`, String(value));
+                if (value)
+                    queryParams.append(`filter[${key}]`, String(value));
             });
         }
 
         const queryString = queryParams.toString();
-        return this.get<PaginatedResponse<Pedido>>('pedido' + (queryString ? `?${queryString}` : ''));
+        return this.get<PaginatedResponse<Pedido>>((queryString ? `?${queryString}` : ''));
+    }
+
+    async getActivePedido(repartidorId: number): Promise<Pedido | null> {
+        const params: PaginationQueryDto = {
+            page: 1,
+            limit: 1,
+            filter: {
+                'repartidor.id': repartidorId,
+                'estado': 'en_camino'
+            }
+        };
+        const response = await this.getAllPedidos(params);
+        return response.data.length > 0 ? response.data[0] : null;
     }
 
     async createPedido(data: CreatePedidoDto): Promise<Pedido> {
-        return this.post<Pedido, CreatePedidoDto>('pedido', data);
+        return this.post<Pedido, CreatePedidoDto>('', data);
     }
 
     async updatePedido(id: number, data: UpdatePedidoDto): Promise<Pedido> {
@@ -33,19 +47,19 @@ class PedidosService extends BaseService {
             ...data,
             repartidor_id: data.repartidor_id,
         };
-        // delete (payload as any).repartidorId; // No longer needed if we use correct types
-        return this.patch<Pedido, any>(`pedido/${id}/editardetalles`, payload);
+        return this.patch<Pedido, any>(`/${id}/editardetalles`, payload);
     }
 
     async cancelarPedido(id: number, motivo: string = 'Cancelación por usuario'): Promise<void> {
-        return this.put<void, { motivo: string }>((`pedido/cancelar/${id}`), { motivo });
+        return this.put<void, { motivo: string }>((`/cancelar/${id}`), { motivo });
     }
 
-    async claimPedido(id: number, repartidorId: number): Promise<Pedido> {
-        return this.updatePedido(id, {
-            repartidor_id: repartidorId,
-            estado: 'en_camino'
-        });
+    async tomarPedido(pedidoId: number, repartidorId: number): Promise<Pedido> {
+        return this.post<Pedido, {}>(`/${pedidoId}/tomar/${repartidorId}`, {});
+    }
+
+    async marcarComoEntregado(pedidoId: number, repartidorId: number): Promise<Pedido> {
+        return this.post<Pedido, {}>(`/${pedidoId}/entregado/${repartidorId}`, {});
     }
 
     async deletePedido(id: number): Promise<void> {
@@ -53,20 +67,20 @@ class PedidosService extends BaseService {
     }
 
     async getPedidoById(id: number): Promise<Pedido> {
-        return this.get<Pedido>(`pedido/${id}`);
+        return this.get<Pedido>(`/${id}`);
     }
 
 
-    async getZonas(): Promise<any[]> {
-        return this.get<any[]>('zona-geografica');
+    async getZonas(): Promise<ZonaGeografica[]> {
+        return this.get<ZonaGeografica[]>('/../zona-geografica');
     }
 
     async getPedidosUsuario(usuarioId: number): Promise<Pedido[]> {
-        return this.get<Pedido[]>(`pedido/usuario/${usuarioId}`);
+        return this.get<Pedido[]>(`/usuario/${usuarioId}`);
     }
 
     async createPedidoUsuario(usuarioId: number, data: CreatePedidoDto): Promise<any> {
-        return this.post<any, CreatePedidoDto>(`pedido/usuario/${usuarioId}`, data);
+        return this.post<any, CreatePedidoDto>(`/usuario/${usuarioId}`, data);
     }
 }
 
