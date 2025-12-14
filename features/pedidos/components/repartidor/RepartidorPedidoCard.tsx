@@ -39,7 +39,7 @@ export function RepartidorPedidoCard({ pedido, onClaim, loading }: RepartidorPed
                 </div>
                 <div className="flex items-start gap-2">
                     <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                    <span className="line-clamp-2">{pedido.direccion || 'Sin dirección'}</span>
+                    <span className="line-clamp-2">{pedido.direccion_envio || 'Sin dirección'}</span>
                 </div>
                 {pedido.notas && (
                     <div className="flex items-start gap-2">
@@ -53,15 +53,15 @@ export function RepartidorPedidoCard({ pedido, onClaim, loading }: RepartidorPed
                 </div>
 
                 {pedido.latitud && pedido.longitud && (
-                     <Button 
-                        variant="outline" 
-                        size="sm" 
+                    <Button
+                        variant="outline"
+                        size="sm"
                         className="w-full mt-2 gap-2 text-cyan-600 border-cyan-200 hover:bg-cyan-50 hover:text-cyan-700"
                         asChild
                     >
-                        <a 
-                            href={`https://www.google.com/maps/search/?api=1&query=${pedido.latitud},${pedido.longitud}`} 
-                            target="_blank" 
+                        <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${pedido.latitud},${pedido.longitud}`}
+                            target="_blank"
                             rel="noreferrer"
                         >
                             <Navigation className="h-4 w-4" />

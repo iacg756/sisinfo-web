@@ -7,7 +7,7 @@ export interface CreatePedidoDto {
   notas?: string;
   latitud?: number;
   longitud?: number;
-  costo_envio_calculado?: number;
   codigo_cupon?: string;
-  fecha_entrega_programada?: Date | string;
+  fecha_entrega?: Date | string; // Renamed from fecha_entrega_programada
+
 }

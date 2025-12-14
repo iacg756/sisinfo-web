@@ -16,15 +16,15 @@ class PedidosService extends BaseService {
         if (params?.sortOrder) queryParams.append('sortOrder', params.sortOrder);
         if (params?.filter) {
             Object.entries(params.filter).forEach(([key, value]) => {
-                if(value)
-                queryParams.append(`filter[${key}]`, String(value));
+                if (value)
+                    queryParams.append(`filter[${key}]`, String(value));
             });
         }
 
         const queryString = queryParams.toString();
         return this.get<PaginatedResponse<Pedido>>((queryString ? `?${queryString}` : ''));
     }
-    
+
     async getActivePedido(repartidorId: number): Promise<Pedido | null> {
         const params: PaginationQueryDto = {
             limit: 1,
@@ -44,10 +44,10 @@ class PedidosService extends BaseService {
     async updatePedido(id: number, data: UpdatePedidoDto): Promise<Pedido> {
         const payload = {
             ...data,
-            repartidor_id: data.repartidorId,
+            repartidor_id: data.repartidor_id,
         };
-        delete (payload as any).repartidorId;
-        return this.patch<Pedido, any>(`/${id}/editardetalles`, payload);
+        // delete (payload as any).repartidorId; // No longer needed if we use correct types
+        return this.patch<Pedido, any>(`pedido/${id}/editardetalles`, payload);
     }
 
     async cancelarPedido(id: number, motivo: string = 'Cancelación por usuario'): Promise<void> {
@@ -57,7 +57,7 @@ class PedidosService extends BaseService {
     async tomarPedido(pedidoId: number, repartidorId: number): Promise<Pedido> {
         return this.post<Pedido, {}>(`/${pedidoId}/tomar/${repartidorId}`, {});
     }
-    
+
     async marcarComoEntregado(pedidoId: number, repartidorId: number): Promise<Pedido> {
         return this.post<Pedido, {}>(`/${pedidoId}/entregado/${repartidorId}`, {});
     }
