@@ -1,18 +1,18 @@
 "use client";
 
-import React, {useEffect, useMemo, useState} from "react";
-import {Pedido, SortOrder, UpdatePedidoDto} from "@/types";
-import {Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle} from "@/components/ui/dialog";
-import {Button} from "@/components/ui/button";
-import {Input} from "@/components/ui/input";
-import {Label} from "@/components/ui/label";
-import {useProductos} from "@/features/productos/hooks/useProductos";
-import {ServerPaginatedCombobox} from "@/components/shared/Form/ServerPaginatedCombobox";
-import {MapPin, Trash2} from "lucide-react";
-import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
-import {Textarea} from "@/components/ui/textarea";
-import {useToast} from "@/hooks/use-toast";
-import {LocationMap} from "@/features/checkout/components/LocationMap";
+import React, { useEffect, useMemo, useState } from "react";
+import { Pedido, SortOrder, UpdatePedidoDto } from "@/types";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useProductos } from "@/features/productos/hooks/useProductos";
+import { ServerPaginatedCombobox } from "@/components/shared/Form/ServerPaginatedCombobox";
+import { MapPin, Trash2 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { LocationMap } from "@/features/checkout/components/LocationMap";
 
 interface EditPedidoDialogProps {
     open: boolean;
@@ -22,7 +22,7 @@ interface EditPedidoDialogProps {
 }
 
 interface DetalleItem {
-    productoId: number;
+    producto_id: number;
     nombre: string;
     cantidad: number;
     precio: number;
@@ -31,7 +31,7 @@ interface DetalleItem {
 export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditPedidoDialogProps) {
     const { toast } = useToast();
     const [loading, setLoading] = useState(false);
-    
+
     // Form States
     const [detalles, setDetalles] = useState<DetalleItem[]>([]);
     const [address, setAddress] = useState("");
@@ -49,21 +49,20 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
         if (open && pedido) {
             // Initialize form with pedido data
             setDetalles(pedido.detalles?.map(d => ({
-                productoId: d.producto_id || d.producto?.id || 0,
+                producto_id: d.producto_id,
                 nombre: d.nombre || d.producto?.nombre || "",
                 cantidad: d.cantidad,
                 precio: Number(d.precio_unitario_congelado)
             })) || []);
-            
-            setAddress(pedido.direccion || "");
+
+            setAddress(pedido.direccion_envio || "");
             setNotes(pedido.notas || "");
-            
+
             if (pedido.latitud && pedido.longitud) {
                 setLocation({ lat: Number(pedido.latitud), lng: Number(pedido.longitud) });
             } else {
                 setLocation(null);
             }
-
             if (pedido.fecha_entrega) {
                 const dateObj = new Date(pedido.fecha_entrega);
                 setDeliveryDate(dateObj.toISOString().split('T')[0]);
@@ -74,7 +73,7 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
             }
 
             // Fetch initial products
-             fetchProductos({
+            fetchProductos({
                 page: 1,
                 limit: 10,
                 sortField: "nombre",
@@ -85,7 +84,7 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
 
     useEffect(() => {
         if (open) {
-             fetchProductos({
+            fetchProductos({
                 page: 1,
                 limit: 10,
                 search: productSearch,
@@ -102,12 +101,12 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
         const product = productos.find(p => p.id === prodId);
         if (product) {
             // Check if already exists
-            const existing = detalles.find(d => d.productoId === prodId);
+            const existing = detalles.find(d => d.producto_id === prodId);
             if (existing) {
-                setDetalles(detalles.map(d => d.productoId === prodId ? { ...d, cantidad: d.cantidad + 1 } : d));
+                setDetalles(detalles.map(d => d.producto_id === prodId ? { ...d, cantidad: d.cantidad + 1 } : d));
             } else {
                 setDetalles([...detalles, {
-                    productoId: product.id,
+                    producto_id: product.id,
                     nombre: product.nombre,
                     cantidad: 1,
                     precio: product.precio
@@ -136,16 +135,15 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
                 latitud: location?.lat,
                 longitud: location?.lng,
                 cambios: detalles.map(d => ({
-                    producto_id: d.productoId,
+                    producto_id: d.producto_id,
                     cantidad: d.cantidad,
                     precio_unitario: d.precio
                 }))
             };
 
             if (deliveryDate && deliveryTime) {
-                updateData.fecha_entrega_programada = new Date(`${deliveryDate}T${deliveryTime}`);
+                updateData.fecha_entrega = new Date(`${deliveryDate}T${deliveryTime}`);
             }
-
             const success = await onUpdate(pedido.id, updateData);
             if (success) {
                 toast({ title: "Pedido actualizado", description: "Los cambios se han guardado correctamente." });
@@ -165,16 +163,16 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
         productos.map(p => ({ value: p.id.toString(), label: `${p.nombre} - Bs. ${p.precio}` })),
         [productos]
     );
-    
+
     const loadMoreProducts = () => {
-         if (!paginationMeta || productos.length >= paginationMeta.totalItems) return;
+        if (!paginationMeta || productos.length >= paginationMeta.totalItems) return;
         fetchProductos({
             page: productPage + 1,
             limit: 10,
             search: productSearch,
             append: true,
-             sortField: "nombre",
-             sortOrder: SortOrder.ASC,
+            sortField: "nombre",
+            sortOrder: SortOrder.ASC,
         });
         setProductPage(prev => prev + 1);
     };
@@ -227,11 +225,11 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
                                                     <p className="text-xs text-muted-foreground">Bs. {Number(item.precio).toFixed(2)} c/u</p>
                                                 </div>
                                                 <div className="flex items-center gap-2">
-                                                    <Input 
-                                                        type="number" 
-                                                        min="1" 
-                                                        className="w-16 h-8" 
-                                                        value={item.cantidad} 
+                                                    <Input
+                                                        type="number"
+                                                        min="1"
+                                                        className="w-16 h-8"
+                                                        value={item.cantidad}
                                                         onChange={(e) => handleQuantityChange(idx, parseInt(e.target.value) || 1)}
                                                     />
                                                     <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleRemoveProduct(idx)}>
@@ -251,15 +249,19 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
                     </TabsContent>
 
                     <TabsContent value="delivery" className="flex-1 overflow-y-auto p-6 space-y-4 m-0">
-                        <div className="space-y-2">
-                            <Label>Dirección</Label>
-                            <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Dirección de entrega" />
-                        </div>
-                        
-                        <div className="space-y-2">
-                            <Label>Notas / Referencias</Label>
-                            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Instrucciones para el repartidor" className="resize-none h-20" />
-                        </div>
+                        {pedido?.tipo_entrega !== 'retiro_tienda' && (
+                            <>
+                                <div className="space-y-2">
+                                    <Label>Dirección</Label>
+                                    <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Dirección de entrega" />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label>Notas / Referencias</Label>
+                                    <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Instrucciones para el repartidor" className="resize-none h-20" />
+                                </div>
+                            </>
+                        )}
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
@@ -272,19 +274,21 @@ export function EditPedidoDialog({ open, onOpenChange, pedido, onUpdate }: EditP
                             </div>
                         </div>
 
-                        <div className="space-y-2 pt-2">
-                            <Label className="flex items-center gap-2">
-                                <MapPin className="h-4 w-4" /> Ubicación (Opcional)
-                            </Label>
-                            <div className="h-48 w-full rounded-md border overflow-hidden relative">
-                                <LocationMap onLocationSelect={setLocation} /> 
+                        {pedido?.tipo_entrega !== 'retiro_tienda' && (
+                            <div className="space-y-2 pt-2">
+                                <Label className="flex items-center gap-2">
+                                    <MapPin className="h-4 w-4" /> Ubicación (Opcional)
+                                </Label>
+                                <div className="h-48 w-full rounded-md border overflow-hidden relative">
+                                    <LocationMap onLocationSelect={setLocation} initialLocation={location} />
+                                </div>
+                                {location && (
+                                    <p className="text-xs text-muted-foreground text-center">
+                                        Lat: {location.lat.toFixed(6)}, Lng: {location.lng.toFixed(6)}
+                                    </p>
+                                )}
                             </div>
-                             {location && (
-                                <p className="text-xs text-muted-foreground text-center">
-                                    Lat: {location.lat.toFixed(6)}, Lng: {location.lng.toFixed(6)}
-                                </p>
-                            )}
-                        </div>
+                        )}
                     </TabsContent>
                 </Tabs>
 

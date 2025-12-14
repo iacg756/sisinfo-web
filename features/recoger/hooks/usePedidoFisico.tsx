@@ -67,13 +67,13 @@ export function usePedidoFisico() {
 
     try {
       // Validación adicional para pedidos programados
-      if (requiereProgramacion && !payload.fecha_entrega_programada) {
+      if (requiereProgramacion && !payload.fecha_entrega) {
         throw new Error('Para pedidos mayores a 500 Bs, debe seleccionar una fecha y hora de entrega');
       }
 
       // Validar que la fecha no exceda una semana
-      if (payload.fecha_entrega_programada) {
-        const fechaProgramada = new Date(payload.fecha_entrega_programada);
+      if (payload.fecha_entrega) {
+        const fechaProgramada = new Date(payload.fecha_entrega);
         const fechaMaxima = new Date();
         fechaMaxima.setDate(fechaMaxima.getDate() + 7);
 
@@ -90,11 +90,14 @@ export function usePedidoFisico() {
         // cliente_id is handled by usePedido -> createPedidoUsuario
         tipo_entrega: 'retiro_tienda',
         metodo_pago: payload.metodo_pago,
-        fecha_entrega_programada: payload.fecha_entrega_programada,
+        fecha_entrega: payload.fecha_entrega,
         direccion_envio: 'Retiro en tienda', // Default for pickup
-        costo_envio_calculado: 0,
+        // costo_envio_calculado: 0, // Removed
         codigo_cupon: payload.codigo_cupon,
-        zona_id: 1 // Default zone for pickup, or maybe undefined? Let's use 1 for now as it might be required.
+        zona_id: 1, // Default zone for pickup, or maybe undefined? Let's use 1 for now as it might be required.
+        notas: payload.notas,
+        latitud: payload.latitud,
+        longitud: payload.longitud
       };
 
       await createPedido(body);

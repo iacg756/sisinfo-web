@@ -193,11 +193,11 @@ export const useCheckout = () => {
             longitud: location?.lng,
             metodo_pago: 'contra_entrega',
             zona_id: Number(formData.zona_id),
-            fecha_entrega_programada: formData.deliveryTime === 'schedule' && formData.scheduleDate && formData.scheduleTime
+            fecha_entrega: formData.deliveryTime === 'schedule' && formData.scheduleDate && formData.scheduleTime
                 ? new Date(`${formData.scheduleDate}T${formData.scheduleTime}`)
                 : undefined,
             codigo_cupon: cuponPreview?.cupon?.codigo,
-            costo_envio_calculado: deliveryFee
+            // costo_envio_calculado: deliveryFee // Removed as not in backend DTO
         };
 
         await createPedido(pedidoData);
