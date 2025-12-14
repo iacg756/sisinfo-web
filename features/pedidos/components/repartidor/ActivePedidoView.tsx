@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -6,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { User, Phone, MapPin, DollarSign, Calendar, FileText, TimerIcon } from "lucide-react";
+import { User, Phone, MapPin, DollarSign, Calendar, FileText, TimerIcon, MapPinIcon } from "lucide-react";
 import { DisplayOnlyLocationMap } from "./DisplayOnlyLocationMap";
 import { formatBoliviaDate } from "@/lib/utils/date";
 import {
@@ -37,7 +38,7 @@ interface ActivePedidoViewProps {
 const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+    return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')} `;
 };
 
 
@@ -55,131 +56,166 @@ export function ActivePedidoView({ pedido, onMarcarEntregado, onCancelar, loadin
     }
 
     return (
-        <div className="h-full w-full grid grid-cols-1 lg:grid-cols-2 gap-4 p-4">
+        <div className="h-full w-full grid grid-cols-1 lg:grid-cols-2 gap-6 p-6">
             {/* Columna del Mapa */}
-            <div className="lg:col-span-1 h-[calc(100vh-120px)]">
+            <div className="lg:col-span-1 h-[500px] lg:h-auto min-h-[400px] rounded-xl overflow-hidden border shadow-sm">
                 {pedido.latitud && pedido.longitud ? (
                     <DisplayOnlyLocationMap customerLocation={{ lat: Number(pedido.latitud), lng: Number(pedido.longitud) }} />
                 ) : (
-                    <div className="flex items-center justify-center h-full bg-muted rounded-lg">
-                        <p className="text-muted-foreground">La ubicación no está disponible.</p>
+                    <div className="flex flex-col items-center justify-center h-full bg-muted/30">
+                        <MapPinIcon className="h-12 w-12 text-muted-foreground/50 mb-2" />
+                        <p className="text-muted-foreground font-medium">Ubicación no disponible</p>
                     </div>
                 )}
             </div>
 
             {/* Columna de Detalles */}
-            <div className="lg:col-span-1 flex flex-col gap-4">
-                <Card className="flex flex-col !gap-2 !py-2">
-                    <CardHeader className="!pb-2 !px-4">
-                        <CardTitle>Detalles del Pedido #{pedido.id}</CardTitle>
+            <div className="lg:col-span-1 flex flex-col h-full overflow-hidden">
+                <Card className="flex flex-col h-full shadow-md border-muted">
+                    <CardHeader className="pb-4 border-b bg-muted/10">
+                        <div className="flex justify-between items-center">
+                            <CardTitle className="text-xl">Pedido #{pedido.id}</CardTitle>
+                            <Badge variant={pedido.metodo_pago === 'contra_entrega' ? 'default' : 'secondary'} className="capitalize">
+                                {pedido.metodo_pago.replace("_", " ")}
+                            </Badge>
+                        </div>
                     </CardHeader>
-                    <CardContent className="flex-1 overflow-hidden space-y-4 !pt-2 !px-4">
-                        <ScrollArea className="h-full pr-4">
-                            {/* Detalles del Cliente */}
-                            <div className="space-y-3">
-                                <h3 className="font-semibold">Cliente</h3>
-                                <div className="flex items-start gap-3 text-sm">
-                                    <User className="h-4 w-4 mt-1 text-muted-foreground" />
-                                    <span>{pedido.cliente?.nombre || 'N/A'}</span>
-                                </div>
-                                <div className="flex items-start gap-3 text-sm">
-                                    <Phone className="h-4 w-4 mt-1 text-muted-foreground" />
-                                    <span>{pedido.cliente?.telefono || 'N/A'}</span>
-                                </div>
-                                <div className="flex items-start gap-3 text-sm">
-                                    <span className="font-semibold">{pedido.direccion}</span>
-                                </div>
-                                {pedido.notas && (
-                                    <div className="flex items-start gap-3 text-sm">
-                                        <FileText className="h-4 w-4 mt-1 text-muted-foreground" />
-                                        <span className="italic">{pedido.notas}</span>
-                                    </div>
-                                )}
-                            </div>
 
-                            <Separator className="my-4" />
-
-                            {/* Detalles de Productos */}
-                            <div className="space-y-3">
-                                <h3 className="font-semibold">Productos</h3>
-                                {pedido.detalles.map((detalle, index) => (
-                                    <div key={index} className="flex justify-between text-sm">
-                                        <span>x{detalle.cantidad} {detalle.nombre || detalle.producto?.nombre}</span>
-                                        <span className="font-mono">Bs. {(Number(detalle.precioUnitarioCongelado) * detalle.cantidad).toFixed(2)}</span>
+                    <CardContent className="flex-1 overflow-hidden p-0">
+                        <ScrollArea className="h-full">
+                            <div className="p-6 space-y-6">
+                                {/* Detalles del Cliente */}
+                                <div className="space-y-4">
+                                    <div className="flex items-center gap-2 text-primary font-semibold">
+                                        <User className="h-5 w-5" />
+                                        <h3>Información del Cliente</h3>
                                     </div>
-                                ))}
-                            </div>
-
-                            <Separator className="my-4" />
-
-                            <div className="space-y-3">
-                                <h3 className="font-semibold">Resumen de Cobro</h3>
-                                <div className="space-y-2 text-sm">
-                                    <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Subtotal Productos</span>
-                                        <span>Bs. {Number(pedido.total_original).toFixed(2)}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Costo de Envío</span>
-                                        <span>Bs. {Number(pedido.costo_envio_calculado).toFixed(2)}</span>
-                                    </div>
-                                    {Number(pedido.total_original) - Number(pedido.total_con_descuento) > 0 && (
-                                        <div className="flex justify-between text-destructive">
-                                            <span className="text-muted-foreground">Descuento</span>
-                                            <span>- Bs. {(Number(pedido.total_original) - Number(pedido.total_con_descuento)).toFixed(2)}</span>
+                                    <div className="grid gap-3 pl-2 border-l-2 border-primary/20 ml-2">
+                                        <div className="flex items-center gap-3">
+                                            <span className="font-medium">{pedido.cliente?.nombre || 'Cliente sin nombre'}</span>
                                         </div>
-                                    )}
+                                        <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                                            <Phone className="h-4 w-4" />
+                                            <span>{pedido.cliente?.telefono || 'Sin teléfono'}</span>
+                                        </div>
+                                        <div className="flex items-start gap-3 text-sm">
+                                            <MapPin className="h-4 w-4 mt-0.5 shrink-0" />
+                                            <span>{pedido.direccion_envio}</span>
+                                        </div>
+                                        {pedido.notas && (
+                                            <div className="flex items-start gap-3 text-sm bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-md mt-1">
+                                                <FileText className="h-4 w-4 mt-0.5 text-yellow-600 dark:text-yellow-400 shrink-0" />
+                                                <span className="italic text-foreground">{pedido.notas}</span>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
-                                <Separator className="my-2" />
-                                <div className="flex justify-between items-baseline text-xl font-bold">
-                                    <span>Total a Cobrar</span>
-                                    <span className="text-green-600">Bs. {Number(pedido.total_final).toFixed(2)}</span>
+
+                                <Separator />
+
+                                {/* Detalles de Productos */}
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-2 text-primary font-semibold">
+                                        <DollarSign className="h-5 w-5" />
+                                        <h3>Productos</h3>
+                                    </div>
+                                    <div className="space-y-2">
+                                        {pedido.detalles.map((detalle, index) => (
+                                            <div key={index} className="flex justify-between items-start text-sm p-3 bg-muted/30 rounded-lg">
+                                                <div className="flex gap-3">
+                                                    <span className="font-bold min-w-[2rem] text-center bg-background border rounded px-1">x{detalle.cantidad}</span>
+                                                    <span className="font-medium">{detalle.nombre || detalle.producto?.nombre}</span>
+                                                </div>
+                                                <span className="font-mono font-medium">
+                                                    Bs. {(Number(detalle.precio_unitario_congelado) * detalle.cantidad).toFixed(2)}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
-                                <div className="text-right">
-                                    <Badge>{pedido.metodo_pago.replace("_", " ")}</Badge>
+
+                                <Separator />
+
+                                {/* Resumen de Cobro */}
+                                <div className="space-y-2 bg-muted/20 p-2 rounded-lg">
+                                    <div className="space-y-2 text-sm">
+                                        <div className="flex justify-between">
+                                            <span className="text-muted-foreground">Subtotal</span>
+                                            <span>Bs. {Number(pedido.total_original).toFixed(2)}</span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span className="text-muted-foreground">Envío</span>
+                                            <span>Bs. {Number(pedido.costo_envio).toFixed(2)}</span>
+                                        </div>
+                                        {Number(pedido.total_original) - Number(pedido.total_con_descuento) > 0 && (
+                                            <div className="flex justify-between text-green-600 font-medium">
+                                                <span>Descuento</span>
+                                                <span>- Bs. {(Number(pedido.total_original) - Number(pedido.total_con_descuento)).toFixed(2)}</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                    <Separator className="bg-border/50" />
+                                    <div className="flex justify-between items-baseline">
+                                        <span className="text-lg font-bold">Total a Cobrar</span>
+                                        <span className="text-2xl font-bold text-primary">Bs. {Number(pedido.total_final).toFixed(2)}</span>
+                                    </div>
                                 </div>
                             </div>
                         </ScrollArea>
                     </CardContent>
-                </Card>
 
-                {/* Botones de Acción */}
-                {arrivalState === 'idle' && (
-                    <div className="grid grid-cols-2 gap-2">
-                        <Button variant="destructive" onClick={() => setIsCancelDialogOpen(true)} disabled={loading}>
-                            Cancelar Pedido
-                        </Button>
-                        <Button variant="default" onClick={() => onArrival(pedido.id)} disabled={loading}>
-                            Llegué
-                        </Button>
-                    </div>
-                )}
-
-                {arrivalState === 'arrived' && (
-                    <div className="space-y-2">
-                        <div className="p-3 bg-blue-100 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg text-center">
-                            <div className="flex items-center justify-center gap-2 font-mono text-xl font-semibold text-blue-700 dark:text-blue-300">
-                                <TimerIcon className="h-5 w-5"/>
-                                <span>{formatTime(countdown)}</span>
+                    {/* Footer con Acciones */}
+                    <div className="p-4 border-t bg-background">
+                        {arrivalState === 'idle' && (
+                            <div className="grid grid-cols-2 gap-3">
+                                <Button variant="outline" className="border-destructive text-destructive hover:bg-destructive/10" onClick={() => setIsCancelDialogOpen(true)} disabled={loading}>
+                                    Cancelar
+                                </Button>
+                                <Button size="lg" className="font-semibold" onClick={() => onArrival(pedido.id)} disabled={loading}>
+                                    <MapPin className="mr-2 h-4 w-4" /> Llegué al destino
+                                </Button>
                             </div>
-                            <p className="text-xs text-blue-600 dark:text-blue-400">Tiempo restante para entregar</p>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                            <Button variant="destructive" onClick={() => setIsCancelDialogOpen(true)} disabled={loading}>
-                                Cancelar Pedido
-                            </Button>
-                            <Button variant="default" onClick={() => onMarcarEntregado(pedido.id)} disabled={loading}>
-                                Entregado
-                            </Button>
-                        </div>
+                        )}
+
+                        {arrivalState === 'arrived' && (
+                            <div className="space-y-4">
+                                <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-lg">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-full animate-pulse">
+                                            <TimerIcon className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                                        </div>
+                                        <div>
+                                            <p className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wider">Tiempo Restante</p>
+                                            <p className="font-mono text-2xl font-bold text-blue-700 dark:text-blue-300">{formatTime(countdown)}</p>
+                                        </div>
+                                    </div>
+                                    <div className="text-right text-xs text-muted-foreground max-w-[120px]">
+                                        Espera al cliente para entregar
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <Button variant="outline" className="border-destructive text-destructive hover:bg-destructive/10" onClick={() => setIsCancelDialogOpen(true)} disabled={loading}>
+                                        Cancelar
+                                    </Button>
+                                    <Button size="lg" variant="default" className="bg-green-600 hover:bg-green-700" onClick={() => onMarcarEntregado(pedido.id)} disabled={loading}>
+                                        Confirmar Entrega
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
+
+                        {arrivalState === 'expired' && (
+                            <div className="space-y-3">
+                                <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg text-center">
+                                    <p className="text-destructive font-medium">El tiempo de espera ha terminado</p>
+                                </div>
+                                <Button variant="destructive" size="lg" className="w-full" onClick={handleAutoCancel} disabled={loading}>
+                                    Cancelar Pedido (No entregado)
+                                </Button>
+                            </div>
+                        )}
                     </div>
-                )}
-                
-                {arrivalState === 'expired' && (
-                    <Button variant="destructive" className="w-full h-12 text-lg" onClick={handleAutoCancel} disabled={loading}>
-                        Cancelar por Tiempo Expirado
-                    </Button>
-                )}
+                </Card>
             </div>
 
             {/* Dialogo de Cancelación */}
@@ -188,17 +224,17 @@ export function ActivePedidoView({ pedido, onMarcarEntregado, onCancelar, loadin
                     <AlertDialogHeader>
                         <AlertDialogTitle>Cancelar Pedido #{pedido.id}</AlertDialogTitle>
                         <AlertDialogDescription>
-                            ¿Estás seguro de que quieres cancelar este pedido? Esta acción no se puede deshacer.
+                            ¿Estás seguro de que quieres cancelar este pedido? Esta acción no se puede deshacer y afectará tu historial.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <div className="py-2">
-                        <Label htmlFor="motivo-cancelacion">Motivo (opcional)</Label>
-                        <Textarea 
+                    <div className="py-4">
+                        <Label htmlFor="motivo-cancelacion" className="mb-2 block">Motivo de cancelación</Label>
+                        <Textarea
                             id="motivo-cancelacion"
                             value={motivoCancelacion}
                             onChange={(e) => setMotivoCancelacion(e.target.value)}
-                            placeholder="Ej: No encontré la dirección, el cliente no responde..."
-                            className="mt-2"
+                            placeholder="Describe por qué no se pudo entregar el pedido..."
+                            className="min-h-[100px]"
                         />
                     </div>
                     <AlertDialogFooter>
