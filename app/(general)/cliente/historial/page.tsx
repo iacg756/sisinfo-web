@@ -98,7 +98,7 @@ export default function MisPedidosPage() {
                 // Check if any product in detalles matches (checking both direct name and relation name)
                 const matchesProduct = p.detalles?.some(d =>
                     d.producto?.nombre.toLowerCase().includes(searchLower) ||
-                    d.nombre.toLowerCase().includes(searchLower)
+                    (d.nombre && d.nombre.toLowerCase().includes(searchLower))
                 );
                 return matchesId || matchesProduct;
             });
@@ -197,7 +197,6 @@ export default function MisPedidosPage() {
                             onViewDetails={handleViewDetails}
                             onCancel={handleCancelClick}
                             onEdit={handleEditClick}
-                            readonlyRating={true}
                         />
                     ))}
                 </div>

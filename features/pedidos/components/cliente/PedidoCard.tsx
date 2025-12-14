@@ -136,23 +136,41 @@ export function PedidoCard({ pedido, onViewDetails, onCancel, onEdit, readonlyRa
                         Cancelar
                     </Button>
                 )}
-                {pedido.estado === 'entregado' && !readonlyRating && (
-                    <>
-                        <Button
-                            variant="outline"
-                            className="flex-1 border-yellow-500/50 text-yellow-600 hover:bg-yellow-50 hover:text-yellow-700 dark:text-yellow-400 dark:border-yellow-400/50 dark:hover:bg-yellow-950/50"
-                            onClick={() => setIsRatingOpen(true)}
-                        >
-                            <Star className="w-4 h-4 mr-2 fill-yellow-500 text-yellow-500" />
-                            Calificar
-                        </Button>
-                        <RatingDialog
-                            open={isRatingOpen}
-                            onOpenChange={setIsRatingOpen}
-                            onSubmit={handleRatingSubmit}
-                            loading={ratingLoading}
-                        />
-                    </>
+                {pedido.estado === 'entregado' && (
+                    pedido.calificacion ? (
+                        <div className="flex-1 flex flex-col items-center justify-center p-2 bg-yellow-50/50 dark:bg-yellow-900/10 rounded border border-yellow-200/50 dark:border-yellow-800/50">
+                            <div className="flex items-center gap-1">
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                    <Star
+                                        key={star}
+                                        className={`w-3 h-3 ${star <= pedido.calificacion!.puntaje ? "fill-yellow-500 text-yellow-500" : "text-muted-foreground/30"}`}
+                                    />
+                                ))}
+                            </div>
+                            {pedido.calificacion.comentario && (
+                                <span className="text-xs text-muted-foreground mt-1 line-clamp-1 italic">"{pedido.calificacion.comentario}"</span>
+                            )}
+                        </div>
+                    ) : (
+                        !readonlyRating && (
+                            <>
+                                <Button
+                                    variant="outline"
+                                    className="flex-1 border-yellow-500/50 text-yellow-600 hover:bg-yellow-50 hover:text-yellow-700 dark:text-yellow-400 dark:border-yellow-400/50 dark:hover:bg-yellow-950/50"
+                                    onClick={() => setIsRatingOpen(true)}
+                                >
+                                    <Star className="w-4 h-4 mr-2 fill-yellow-500 text-yellow-500" />
+                                    Calificar
+                                </Button>
+                                <RatingDialog
+                                    open={isRatingOpen}
+                                    onOpenChange={setIsRatingOpen}
+                                    onSubmit={handleRatingSubmit}
+                                    loading={ratingLoading}
+                                />
+                            </>
+                        )
+                    )
                 )}
             </CardFooter>
         </Card>
