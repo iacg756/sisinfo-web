@@ -27,6 +27,7 @@ class PedidosService extends BaseService {
 
     async getActivePedido(repartidorId: number): Promise<Pedido | null> {
         const params: PaginationQueryDto = {
+            page: 1,
             limit: 1,
             filter: {
                 'repartidor.id': repartidorId,
@@ -46,8 +47,7 @@ class PedidosService extends BaseService {
             ...data,
             repartidor_id: data.repartidor_id,
         };
-        // delete (payload as any).repartidorId; // No longer needed if we use correct types
-        return this.patch<Pedido, any>(`pedido/${id}/editardetalles`, payload);
+        return this.patch<Pedido, any>(`/${id}/editardetalles`, payload);
     }
 
     async cancelarPedido(id: number, motivo: string = 'Cancelación por usuario'): Promise<void> {
