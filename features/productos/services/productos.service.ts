@@ -1,5 +1,5 @@
-import {BaseService} from '@/services/api/base.service';
-import type {Producto, CreateProductoDto, UpdateProductoDto, PaginatedResponse, PaginationQueryDto} from '@/types';
+import { BaseService } from '@/services/api/base.service';
+import type { Producto, CreateProductoDto, UpdateProductoDto, PaginatedResponse, PaginationQueryDto, ReporteCompleto } from '@/types';
 
 class ProductosService extends BaseService {
     constructor() {
@@ -35,6 +35,10 @@ class ProductosService extends BaseService {
 
     async deleteProducto(id: number): Promise<void> {
         return this.delete<void>(`/${id}`);
+    }
+
+    async getReporteCompleto(): Promise<ReporteCompleto> {
+        return this.get<ReporteCompleto>('/reporte/general');
     }
 }
 
