@@ -6,9 +6,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, } from "@/co
 import { Tabs, TabsContent, TabsList, TabsTrigger, } from "@/components/ui/tabs"
 import { Overview } from "./_components/overview"
 import { LowStockProducts } from "./_components/recent-sales"
-import { AnalyticsTab } from "./_components/analytics-tab"
-import { ReportsTab } from "./_components/reports-tab"
-import { NotificationsTab } from "./_components/notifications-tab"
 import { useEffect, useState } from "react"
 import { ReporteCompleto } from "@/types"
 import { productosService } from "@/features/productos/services/productos.service"
@@ -36,19 +33,16 @@ export default function DashboardPage() {
     return (
         <div className="flex-1 space-y-4 p-8 pt-6">
             <div className="flex items-center justify-between space-y-2">
-                <h2 className="text-3xl font-bold tracking-tight">Dashboard de Inventario</h2>
+                <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
                 <div className="flex items-center space-x-2">
                     <Button>Descargar Reporte</Button>
                 </div>
             </div>
-            <Tabs defaultValue="overview" className="space-y-4">
+            <Tabs defaultValue="productos" className="space-y-4">
                 <TabsList>
-                    <TabsTrigger value="overview">Resumen</TabsTrigger>
-                    <TabsTrigger value="analytics">Analíticas</TabsTrigger>
-                    <TabsTrigger value="reports">Reportes</TabsTrigger>
-                    <TabsTrigger value="notifications">Notificaciones</TabsTrigger>
+                    <TabsTrigger value="productos">Productos</TabsTrigger>
                 </TabsList>
-                <TabsContent value="overview" className="space-y-4">
+                <TabsContent value="productos" className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -116,15 +110,6 @@ export default function DashboardPage() {
                             </CardContent>
                         </Card>
                     </div>
-                </TabsContent>
-                <TabsContent value="analytics" className="space-y-4">
-                    <AnalyticsTab />
-                </TabsContent>
-                <TabsContent value="reports" className="space-y-4">
-                    <ReportsTab />
-                </TabsContent>
-                <TabsContent value="notifications" className="space-y-4">
-                    <NotificationsTab />
                 </TabsContent>
             </Tabs>
         </div>
