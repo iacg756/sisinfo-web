@@ -197,6 +197,9 @@ export default function ProductosManagementPage() {
                 searchTerm={productosSearchTerm}
                 createText="Crear Producto"
                 searchPlaceholder="Buscar por nombre, código o descripción..."
+                initialColumnVisibility={{
+                    descripcion: false
+                }}
                 isFiltered={productosEstadoFilter.length > 0}
                 onClearFilters={() => setProductosEstadoFilter([])}
                 toolbarContent={
