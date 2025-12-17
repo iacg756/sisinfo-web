@@ -53,3 +53,4 @@ export * from './role.enum';
 export * from './create-pedido.dto.type';
 export * from './update-pedido.dto.type';
 export * from './reporte-completo.type';
+export * from './reporte-ventas-pos.type';

@@ -28,6 +28,7 @@ export function Overview({ data }: OverviewProps) {
           tickLine={false}
           axisLine={false}
           tickFormatter={(value) => `${value}`}
+          allowDecimals={false}
         />
         <Bar
           dataKey="total"

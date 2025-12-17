@@ -2,6 +2,7 @@ import {
     CreateVentaPosDto,
     PaginatedResponse,
     PaginationQueryDto,
+    ReporteVentasPos,
     UpdateVentaPosDto,
     Venta_POS
 } from "@/types";
@@ -42,6 +43,10 @@ class VentasPosService extends BaseService {
 
     async deleteVenta(id: number): Promise<void> {
         return this.delete<void>(`/${id}`);
+    }
+
+    async getReporteVentas(): Promise<ReporteVentasPos> {
+        return this.get<ReporteVentasPos>('/reporte/general');
     }
 
 }
