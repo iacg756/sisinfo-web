@@ -1,4 +1,4 @@
-import {BaseService} from '@/services/api/base.service';
+import { BaseService } from '@/services/api/base.service';
 import type {
     Orden_Compra,
     CreateOrdenCompraDto,
@@ -44,6 +44,10 @@ class OrdenCompraService extends BaseService {
 
     async deleteOrdenCompra(id: number): Promise<void> {
         return this.delete<void>(`/${id}`);
+    }
+
+    async obtenerResumenProveedores(): Promise<any[]> {
+        return this.get<any[]>('/resumenproveedores');
     }
 }
 

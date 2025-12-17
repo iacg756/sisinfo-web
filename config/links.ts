@@ -45,6 +45,12 @@ export const navLinks = [
         allowedRoles: [Role.ADMIN, Role.ALMACEN],
     },
     {
+        href: "/admin/reporte-proveedores",
+        label: "Reporte Proveedores",
+        icon: Logs,
+        allowedRoles: [Role.ADMIN, Role.ALMACEN],
+    },
+    {
         href: "/admin/ventas-pos",
         label: "Ventas POS",
         icon: HandCoins,
