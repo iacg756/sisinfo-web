@@ -13,10 +13,10 @@ import {
     useReactTable,
     VisibilityState,
 } from "@tanstack/react-table"
-import {DataTablePagination} from "@/components/shared/DataTable/DataTablePagination";
-import {PaginationMeta} from "@/types";
-import {DataTableContent} from "@/components/shared/DataTable/DataTableContent";
-import {DataTableToolbar} from "@/components/shared/DataTable/DataTableToolbar";
+import { DataTablePagination } from "@/components/shared/DataTable/DataTablePagination";
+import { PaginationMeta } from "@/types";
+import { DataTableContent } from "@/components/shared/DataTable/DataTableContent";
+import { DataTableToolbar } from "@/components/shared/DataTable/DataTableToolbar";
 
 
 interface DataTableProps<TData, TValue> {
@@ -33,29 +33,31 @@ interface DataTableProps<TData, TValue> {
     toolbarContent?: React.ReactNode;
     isFiltered?: boolean;
     onClearFilters?: () => void;
+    initialColumnVisibility?: VisibilityState;
     hasCreateButton?: boolean;
 }
 
 export function DataTable<TData, TValue>({
-                                             columns,
-                                             data,
-                                             handleCreate,
-                                             paginationMeta,
-                                             onPageChange,
-                                             onPageSizeChange,
-                                             onSearchChange,
-                                             searchTerm,
-                                             createText,
-                                             searchPlaceholder,
-                                             toolbarContent,
-                                             isFiltered,
-                                             onClearFilters,
-                                             hasCreateButton = true,
-                                         }: DataTableProps<TData, TValue>) {
+    columns,
+    data,
+    handleCreate,
+    paginationMeta,
+    onPageChange,
+    onPageSizeChange,
+    onSearchChange,
+    searchTerm,
+    createText,
+    searchPlaceholder,
+    toolbarContent,
+    isFiltered,
+    onClearFilters,
+    hasCreateButton = true,
+    initialColumnVisibility = {},
+}: DataTableProps<TData, TValue>) {
 
     const [rowSelection, setRowSelection] = React.useState({})
     const [columnVisibility, setColumnVisibility] =
-        React.useState<VisibilityState>({})
+        React.useState<VisibilityState>(initialColumnVisibility)
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
         []
     )
@@ -97,7 +99,7 @@ export function DataTable<TData, TValue>({
             >
                 {toolbarContent}
             </DataTableToolbar>
-            <DataTableContent table={table} columns={columns}/>
+            <DataTableContent table={table} columns={columns} />
             <DataTablePagination
                 table={table}
                 paginationMeta={paginationMeta}

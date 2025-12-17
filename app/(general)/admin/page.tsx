@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, } from "@/co
 import { Tabs, TabsContent, TabsList, TabsTrigger, } from "@/components/ui/tabs"
 import { Overview } from "./_components/overview"
 import { LowStockProducts } from "./_components/recent-sales"
+import { ProveedoresTab } from "./_components/proveedores-tab"
 import { RecentPosSales } from "./_components/recent-pos-sales"
 import { VentasPorEstadoChart } from "./_components/ventas-por-estado-chart"
 import { useEffect, useState, useMemo } from "react"
@@ -68,6 +69,7 @@ export default function DashboardPage() {
                 <TabsList>
                     <TabsTrigger value="productos">Productos</TabsTrigger>
                     <TabsTrigger value="ventas-pos">Ventas POS</TabsTrigger>
+                    <TabsTrigger value="proveedores">Proveedores</TabsTrigger>
                 </TabsList>
                 <TabsContent value="productos" className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -161,7 +163,7 @@ export default function DashboardPage() {
                                 <div className="text-2xl font-bold">+{reporteVentas.resumen.total_ventas}</div>
                             </CardContent>
                         </Card>
-                         <Card>
+                        <Card>
                             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                                 <CardTitle className="text-sm font-medium">Promedio por Venta</CardTitle>
                                 <Activity className="h-4 w-4 text-muted-foreground" />
@@ -194,7 +196,7 @@ export default function DashboardPage() {
                     </div>
                     {/* Section 3: Detailed Data */}
                     <div className="grid grid-cols-1">
-                         <Card>
+                        <Card>
                             <CardHeader>
                                 <CardTitle>Ventas Recientes</CardTitle>
                                 <CardDescription>Últimas 5 ventas realizadas en POS.</CardDescription>
@@ -204,6 +206,9 @@ export default function DashboardPage() {
                             </CardContent>
                         </Card>
                     </div>
+                </TabsContent>
+                <TabsContent value="proveedores" className="space-y-4">
+                    <ProveedoresTab />
                 </TabsContent>
             </Tabs>
         </div>
