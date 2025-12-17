@@ -44,6 +44,7 @@ export const navLinks = [
         icon: Logs,
         allowedRoles: [Role.ADMIN, Role.ALMACEN],
     },
+
     {
         href: "/admin/ventas-pos",
         label: "Ventas POS",
