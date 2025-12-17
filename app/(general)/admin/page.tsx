@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, } from "@/co
 import { Tabs, TabsContent, TabsList, TabsTrigger, } from "@/components/ui/tabs"
 import { Overview } from "./_components/overview"
 import { LowStockProducts } from "./_components/recent-sales"
+import { ProveedoresTab } from "./_components/proveedores-tab"
 import { useEffect, useState } from "react"
 import { ReporteCompleto } from "@/types"
 import { productosService } from "@/features/productos/services/productos.service"
@@ -38,6 +39,7 @@ export default function DashboardPage() {
             <Tabs defaultValue="productos" className="space-y-4">
                 <TabsList>
                     <TabsTrigger value="productos">Productos</TabsTrigger>
+                    <TabsTrigger value="proveedores">Proveedores</TabsTrigger>
                 </TabsList>
                 <TabsContent value="productos" className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -107,6 +109,9 @@ export default function DashboardPage() {
                             </CardContent>
                         </Card>
                     </div>
+                </TabsContent>
+                <TabsContent value="proveedores" className="space-y-4">
+                    <ProveedoresTab />
                 </TabsContent>
             </Tabs>
         </div>
