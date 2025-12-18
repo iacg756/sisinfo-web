@@ -27,7 +27,7 @@ export function SupplierStatsCards({ data }: SupplierStatsCardsProps) {
                     <DollarSign className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">${totalSpent.toLocaleString()}</div>
+                    <div className="text-2xl font-bold">Bs. {totalSpent.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                     <p className="text-xs text-muted-foreground">
                         En órdenes de compra
                     </p>
