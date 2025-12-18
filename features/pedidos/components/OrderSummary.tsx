@@ -59,7 +59,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
                 {discount !== undefined && discount > 0 && (
                     <div className="flex justify-between text-green-600 font-medium">
                         <span>Descuento {couponCode ? `(${couponCode})` : ''}</span>
-                        <span>- {discount.toFixed(2)} Bs.</span>
+                        <span>- {Number(discount).toFixed(2)} Bs.</span>
                     </div>
                 )}
             </div>
